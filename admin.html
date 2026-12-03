@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | โรงเรียนวัดไร่ขิงวิทยา</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+  <!-- DataTables -->
+  <link rel="stylesheet" href="https://cdn.datatables.net/2.3.7/css/dataTables.tailwindcss.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.2.6/css/buttons.tailwindcss.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    body {
+      font-family: 'Anuphan', sans-serif;
+    }
+
+    /* ซ่อนช่องค้นหาของ DataTables เพราะเรามีช่องค้นหาของตัวเอง */
+    .dataTables_filter {
+      display: none !important;
+    }
+
+    table.dataTable.no-footer {
+      border-bottom: none !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+      padding: 0;
+      margin: 0;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+  <div class="flex h-screen overflow-hidden">
+
+    <!-- ================= Sidebar ================= -->
+    <aside id="sidebar"
+      class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 transition-transform duration-300 transform -translate-x-full lg:translate-x-0 flex flex-col">
+      <div class="flex items-center justify-center h-20 border-b border-gray-100">
+        <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" alt="Logo" class="h-10 mr-3">
+        <span class="text-xl font-bold text-blue-700">วัดไร่ขิงวิทยา</span>
+      </div>
+
+      <div class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 px-2">เมนูหลัก</p>
+        <a href="admin.html"
+          class="flex items-center gap-3 px-4 py-3 bg-blue-50 text-blue-700 rounded-xl font-semibold transition-colors">
+          <i class="fa-solid fa-gauge w-5 text-center"></i> แดชบอร์ด
+        </a>
+        <a href="admin-walkin.html"
+          class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-medium transition-colors">
+          <i class="fa-solid fa-user-plus w-5 text-center"></i> เพิ่มผู้สมัคร (Walk-in)
+        </a>
+        <a data-super-only href="admin-staff.html"
+          class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-medium transition-colors">
+          <i class="fa-solid fa-users-gear w-5 text-center"></i> จัดการเจ้าหน้าที่
+        </a>
+        <a data-super-only href="admin-settings.html"
+          class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-medium transition-colors">
+          <i class="fa-solid fa-sliders w-5 text-center"></i> ตั้งค่าระบบ
+        </a>
+      </div>
+    </aside>
+
+    <!-- ================= Main Content ================= -->
+    <div class="flex flex-col flex-1 w-full lg:ml-64 transition-all duration-300">
+
+      <!-- Topbar -->
+      <header class="bg-white border-b border-gray-200 h-20 flex items-center justify-between px-6 sticky top-0 z-30">
+        <div class="flex items-center gap-4">
+          <button onclick="toggleSidebar()" class="lg:hidden text-gray-500 hover:text-blue-600 text-xl"><i
+              class="fa-solid fa-bars"></i></button>
+          <h1 class="text-xl font-bold text-gray-800 hidden sm:block">ภาพรวมระบบรับสมัคร</h1>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="text-right hidden sm:block">
+            <p class="text-sm font-bold text-gray-800" id="adminName">-</p>
+            <p class="text-xs text-blue-600 font-medium">ผู้ดูแลระบบ</p>
+          </div>
+          <button onclick="Auth.logout()"
+            class="w-10 h-10 rounded-full bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center transition-colors"
+            title="ออกจากระบบ">
+            <i class="fa-solid fa-power-off"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-4 md:p-6">
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex items-center gap-4">
+            <div class="w-14 h-14 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-2xl"><i
+                class="fa-solid fa-users"></i></div>
+            <div>
+              <p class="text-sm text-gray-500 font-medium mb-1">ผู้สมัครทั้งหมด</p>
+              <h3 class="text-2xl font-bold text-gray-800" id="statTotal">0</h3>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex items-center gap-4">
+            <div class="w-14 h-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-2xl"><i
+                class="fa-solid fa-hourglass-half"></i></div>
+            <div>
+              <p class="text-sm text-gray-500 font-medium mb-1">รอตรวจสอบ</p>
+              <h3 class="text-2xl font-bold text-gray-800" id="statPending">0</h3>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex items-center gap-4">
+            <div
+              class="w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl"><i
+                class="fa-solid fa-check-circle"></i></div>
+            <div>
+              <p class="text-sm text-gray-500 font-medium mb-1">อนุมัติแล้ว</p>
+              <h3 class="text-2xl font-bold text-gray-800" id="statApproved">0</h3>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex items-center gap-4">
+            <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-2xl"><i
+                class="fa-solid fa-times-circle"></i></div>
+            <div>
+              <p class="text-sm text-gray-500 font-medium mb-1">ไม่อนุมัติ</p>
+              <h3 class="text-2xl font-bold text-gray-800" id="statRejected">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <div class="p-6 border-b border-gray-200 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-4 border-b border-gray-100 pb-4">
+              <h2 class="text-lg font-bold text-gray-800">รายชื่อผู้สมัคร</h2>
+              <div class="flex gap-2">
+                <button onclick="filterTable('ม.1')" id="tab-m1"
+                  class="px-4 py-1.5 rounded-lg font-bold text-sm bg-blue-600 text-white transition-colors">ม.1</button>
+                <button onclick="filterTable('ม.4')" id="tab-m4"
+                  class="px-4 py-1.5 rounded-lg font-bold text-sm bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors">ม.4</button>
+              </div>
+            </div>
+            <div class="relative w-full md:w-72">
+              <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+              <input type="text" id="globalSearch" placeholder="ค้นหาชื่อ, เลข ปชช..."
+                class="w-full pl-11 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all">
+            </div>
+          </div>
+
+          <div class="p-6 overflow-x-auto">
+            <table id="appsTable" class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-gray-50 text-gray-500 text-sm">
+                  <th class="px-4 py-4 font-medium rounded-l-lg">เลขสอบ</th>
+                  <th class="px-4 py-4 font-medium">ปชช.</th>
+                  <th class="px-4 py-4 font-medium">ชื่อ-สกุล</th>
+                  <th class="px-4 py-4 font-medium">ระดับชั้น/เขต</th>
+                  <th class="px-4 py-4 font-medium">วันที่รับ</th>
+                  <th class="px-4 py-4 font-medium">สถานะ</th>
+                  <th class="px-4 py-4 font-medium text-center rounded-r-lg">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody class="text-sm border-t border-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal ดู/แก้ไข (แบบ Tailwind) -->
+  <div id="appModal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-gray-900/50 backdrop-blur-sm" onclick="closeAppModal()"></div>
+    <div
+      class="relative bg-white w-full h-full md:max-w-6xl md:h-auto md:max-h-[90vh] md:rounded-2xl md:shadow-2xl md:m-auto flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+        <h3 id="appModalTitle" class="font-bold text-lg text-gray-800">จัดการใบสมัคร</h3>
+        <button onclick="closeAppModal()" class="text-gray-400 hover:text-red-500"><i
+            class="fa-solid fa-times text-xl"></i></button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-6" id="appModalBody"></div>
+      <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3" id="appModalActions"></div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/2.3.7/js/dataTables.js"></script>
+  <script src="https://cdn.datatables.net/2.3.7/js/dataTables.tailwindcss.js"></script>
+  <script src="https://cdn.datatables.net/buttons/3.2.6/js/dataTables.buttons.js"></script>
+  <script src="https://cdn.datatables.net/buttons/3.2.6/js/buttons.tailwindcss.js"></script>
+  <script src="https://cdn.datatables.net/buttons/3.2.6/js/buttons.html5.min.js"></script>
+  <script src="https://cdn.datatables.net/buttons/3.2.6/js/buttons.print.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/application.js"></script>
+  <script src="assets/js/admin.js"></script>
+
+  <script>
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
+  </script>
+</body>
+
+</html>

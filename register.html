@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ลงทะเบียน ม.1 และ ม.4 | โรงเรียนวัดไร่ขิงวิทยา</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://earthchie.github.io/jquery.Thailand.js/jquery.Thailand.js/dist/jquery.Thailand.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <style>
+    body { font-family: 'Anuphan', sans-serif; background:#f9fafb; color:#101828; }
+    input[type=checkbox], input[type=radio] { accent-color:#465fff; }
+    .ta-input { width:100%; height:44px; border:1px solid #d0d5dd; border-radius:8px; padding:0 1rem; background:#fff; font-size:.875rem; color:#101828; outline:none; box-shadow:0 1px 2px rgba(16,24,40,.05); transition:border-color .15s, box-shadow .15s; }
+    .ta-input::placeholder { color:#98a2b3; }
+    .ta-input:focus { border-color:#a3b3ff; box-shadow:0 0 0 4px rgba(70,95,255,.12); }
+    .ta-input[readonly] { background:#f9fafb; }
+    select.ta-input { appearance:none; padding-right:2.5rem; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23667085' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 1rem center; }
+    .ta-label { display:block; font-size:.875rem; font-weight:500; color:#344054; margin-bottom:.375rem; }
+    
+    .ts-wrapper .ts-control { min-height:44px; border:1px solid #d0d5dd; border-radius:8px; padding:0 1rem; font-size:.875rem; box-shadow:0 1px 2px rgba(16,24,40,.05); align-items:center; }
+    .ts-wrapper.focus .ts-control { border-color:#a3b3ff; box-shadow:0 0 0 4px rgba(70,95,255,.12); }
+    .ts-dropdown { border-radius:8px; border-color:#e4e7ec; box-shadow:0 8px 24px rgba(16,24,40,.1); }
+    
+    .form-section { background:#fff; border:1px solid #e4e7ec; border-radius:16px; margin-bottom:24px; }
+    .form-section h6 { font-weight:500; color:#1d2939; font-size:1rem; margin:0; display:flex; align-items:center; gap:8px; }
+    .form-section h6 i { color:#465fff !important; }
+    .form-section > h6:first-child, .form-section > div.flex:first-child { padding:18px 24px; margin:0 !important; border-bottom:1px solid #e4e7ec; }
+    .form-section > h6:first-child + *, .form-section > div.flex:first-child + * { margin-top:24px; }
+    .form-section > *:not(:first-child) { margin-left:24px; margin-right:24px; }
+    .form-section > *:last-child { margin-bottom:24px; }
+    .swal2-container { backdrop-filter: blur(4px); }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-800 py-8 px-4">
+
+  <div class="max-w-5xl mx-auto">
+    <div class="bg-white rounded-2xl border border-[#e4e7ec] p-6 md:p-8 mb-6 text-center relative">
+      <div class="relative z-10">
+        <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" alt="Logo" class="w-16 h-16 mx-auto mb-3 object-contain">
+        <h1 id="pageTitle" class="text-2xl font-semibold text-[#101828] mb-1">ใบสมัครเข้าศึกษาต่อ โรงเรียนวัดไร่ขิงวิทยา</h1>
+        <p class="text-[#667085]">ชั้นมัธยมศึกษาปีที่ 1 และ 4 (ห้องเรียนพิเศษ) | ปีการศึกษา 2570</p>
+      </div>
+    </div>
+
+    <form id="regForm" class="">
+      
+      <!-- 1. ข้อมูลการสมัคร -->
+      <div class="form-section">
+        <h6><i class="fa-solid fa-tag text-blue-500"></i> 1. ข้อมูลการสมัคร</h6>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="ta-label">ระดับชั้นที่สมัคร <span class="text-rose-500">*</span></label>
+            <select name="grade_level" id="gradeLevel" required class="ta-input">
+              <option value="">-- เลือก --</option>
+              <option value="ม.1">มัธยมศึกษาปีที่ 1 (ห้องเรียนพิเศษ)</option>
+              <option value="ม.4">มัธยมศึกษาปีที่ 4 (ห้องเรียนพิเศษ)</option>
+            </select>
+          </div>
+          <div id="zoneTypeContainer" class="hidden">
+            <label class="ta-label">สถานะนักเรียน (เขตพื้นที่บริการ) <span class="text-rose-500">*</span></label>
+            <select name="zone_type" id="zoneType" class="ta-input">
+              <option value="">-- เลือก --</option>
+              <option value="ในเขต">ในเขตพื้นที่บริการ</option>
+              <option value="นอกเขต">นอกเขตพื้นที่บริการ</option>
+            </select>
+          </div>
+          <input type="hidden" name="room_type" value="ห้องเรียนพิเศษ">
+        </div>
+      </div>
+
+      <!-- 2. ข้อมูลส่วนตัว -->
+      <div class="form-section">
+        <h6><i class="fa-solid fa-user text-blue-500"></i> 2. ข้อมูลผู้สมัคร</h6>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div>
+            <label class="ta-label">คำนำหน้า <span class="text-rose-500">*</span></label>
+            <select name="prefix" required class="ta-input">
+              <option value="">-- เลือก --</option>
+              <option value="เด็กชาย">เด็กชาย</option>
+              <option value="เด็กหญิง">เด็กหญิง</option>
+              <option value="นาย">นาย</option>
+              <option value="นางสาว">นางสาว</option>
+            </select>
+          </div>
+          <div><label class="ta-label">ชื่อ <span class="text-rose-500">*</span></label><input name="first_name" required class="ta-input"></div>
+          <div><label class="ta-label">นามสกุล <span class="text-rose-500">*</span></label><input name="last_name" required class="ta-input"></div>
+          <div><label class="ta-label">เลขบัตรประชาชน (13 หลัก) <span class="text-rose-500">*</span></label><input name="citizen_id" maxlength="13" pattern="[0-9]{13}" required class="ta-input"></div>
+          
+          <div><label class="ta-label">วัน/เดือน/ปีเกิด (พ.ศ.) <span class="text-rose-500">*</span></label><input type="text" id="dobPicker" name="dob" required class="ta-input" placeholder="คลิกเลือกวันที่"></div>
+          <div><label class="ta-label">เชื้อชาติ <span class="text-rose-500">*</span></label><input name="race" value="ไทย" required class="ta-input"></div>
+          <div><label class="ta-label">สัญชาติ <span class="text-rose-500">*</span></label><input name="nationality" value="ไทย" required class="ta-input"></div>
+          <div><label class="ta-label">ศาสนา <span class="text-rose-500">*</span></label><input name="religion" value="พุทธ" required class="ta-input"></div>
+        </div>
+      </div>
+
+      <!-- 3. ที่อยู่ -->
+      <div class="form-section relative">
+        <h6><i class="fa-solid fa-house text-blue-500"></i> 3. ที่อยู่ตามทะเบียนบ้าน</h6>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div><label class="ta-label">เลขที่ <span class="text-rose-500">*</span></label><input name="house_no" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
+          <div><label class="ta-label">หมู่ <span class="text-rose-500">*</span></label><input name="moo" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
+          <div class="md:col-span-2"><label class="ta-label">ถนน/ซอย <span class="text-rose-500">*</span></label><input name="soi" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
+          
+          <div><label class="ta-label">ตำบล <span class="text-rose-500">*</span></label><input type="text" id="reg_sub_district" name="sub_district" required class="ta-input"></div>
+          <div><label class="ta-label">อำเภอ <span class="text-rose-500">*</span></label><input type="text" id="reg_district" name="district" required class="ta-input"></div>
+          <div><label class="ta-label">จังหวัด <span class="text-rose-500">*</span></label><input type="text" id="reg_province" name="province" required class="ta-input"></div>
+          <div><label class="ta-label">รหัสไปรษณีย์ <span class="text-rose-500">*</span></label><input type="text" id="reg_zipcode" name="zipcode" required class="ta-input"></div>
+          
+          <div class="md:col-span-2"><label class="ta-label">โทรศัพท์ (นักเรียน) <span class="text-rose-500">*</span></label><input name="student_phone" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
+        </div>
+      </div>
+
+      <!-- 3.1 ที่อยู่ปัจจุบัน -->
+      <div class="form-section relative">
+        <div class="flex justify-between items-center mb-4 border-b pb-2">
+          <h6 class="!mb-0 border-none"><i class="fa-solid fa-location-dot text-blue-500"></i> 4. ที่อยู่ปัจจุบัน</h6>
+          <label class="flex items-center gap-2 cursor-pointer bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200">
+            <input type="checkbox" id="copyAddress" class="w-4 h-4 text-blue-600 rounded">
+            <span class="text-sm font-bold text-blue-700">คัดลอกจากที่อยู่ตามทะเบียนบ้าน</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div><label class="ta-label">เลขที่ <span class="text-rose-500">*</span></label><input name="current_house_no" required class="ta-input current-address" placeholder="หากไม่มีให้ใส่ -"></div>
+          <div><label class="ta-label">หมู่ <span class="text-rose-500">*</span></label><input name="current_moo" required class="ta-input current-address" placeholder="หากไม่มีให้ใส่ -"></div>
+          <div class="md:col-span-2"><label class="ta-label">ถนน/ซอย <span class="text-rose-500">*</span></label><input name="current_soi" required class="ta-input current-address" placeholder="หากไม่มีให้ใส่ -"></div>
+          <div><label class="ta-label">ตำบล <span class="text-rose-500">*</span></label><input id="cur_sub_district" name="current_sub_district" required class="ta-input current-address"></div>
+          <div><label class="ta-label">อำเภอ <span class="text-rose-500">*</span></label><input id="cur_district" name="current_district" required class="ta-input current-address"></div>
+          <div><label class="ta-label">จังหวัด <span class="text-rose-500">*</span></label><input id="cur_province" name="current_province" required class="ta-input current-address"></div>
+          <div><label class="ta-label">รหัสไปรษณีย์ <span class="text-rose-500">*</span></label><input id="cur_zipcode" name="current_zipcode" required class="ta-input current-address"></div>
+        </div>
+      </div>
+
+      <!-- 4. โรงเรียนเดิม และผลการเรียน -->
+      <div class="form-section">
+        <h6><i class="fa-solid fa-school text-blue-500"></i> 5. โรงเรียนเดิม และผลการเรียน</h6>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6">
+          <div class="md:col-span-2">
+            <label class="ta-label">ชื่อโรงเรียนเดิม <span class="text-rose-500">*</span></label>
+            <select id="oldSchoolSelect" name="old_school" required placeholder="พิมพ์เพื่อค้นหา..."></select>
+          </div>
+          <div><label class="ta-label">ตำบล <span class="text-rose-500">*</span></label><input id="os_sub_district" name="old_school_sub_district" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
+          <div><label class="ta-label">อำเภอ <span class="text-rose-500">*</span></label><input id="os_district" name="old_school_district" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
+          <div><label class="ta-label">จังหวัด <span class="text-rose-500">*</span></label><input id="os_province" name="old_school_province" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
+          <div>
+            <label class="ta-label">ประเภทโรงเรียนเดิม <span class="text-rose-500">*</span></label>
+            <select name="old_school_type" required class="ta-input">
+              <option value="รัฐบาล">รัฐบาล</option>
+              <option value="เอกชน">เอกชน</option>
+            </select>
+          </div>
+        </div>
+        
+        <label class="ta-label !text-[#3641f5]"><i class="fa-solid fa-star"></i> ผลการเรียนเฉลี่ย (ไม่เกิน 4.00)</label>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div><label class="ta-label">GPA รวม <span class="text-rose-500">*</span></label><input type="number" step="0.01" min="0" max="4" name="gpa_total" required class="ta-input"></div>
+          <div><label class="ta-label">คณิตศาสตร์ <span class="text-rose-500">*</span></label><input type="number" step="0.01" min="0" max="4" name="gpa_math" required class="ta-input"></div>
+          <div><label class="ta-label">วิทยาศาสตร์ <span class="text-rose-500">*</span></label><input type="number" step="0.01" min="0" max="4" name="gpa_science" required class="ta-input"></div>
+          <div><label class="ta-label">ภาษาอังกฤษ <span class="text-rose-500">*</span></label><input type="number" step="0.01" min="0" max="4" name="gpa_english" required class="ta-input"></div>
+        </div>
+      </div>
+
+      <!-- 5. ผู้ปกครอง -->
+      <div class="form-section">
+        <h6><i class="fa-solid fa-users text-blue-500"></i> 6. ข้อมูลผู้ปกครอง</h6>
+        
+        <!-- บิดา -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-4 border-b pb-6">
+          <div><label class="ta-label">ชื่อ-สกุล บิดา <span class="text-rose-500">*</span></label><input name="father_name" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
+          <div>
+            <label class="ta-label">อาชีพ <span class="text-rose-500">*</span></label>
+            <!-- ลบ required ออก เพื่อใช้ Custom Validation ใน JS -->
+            <select id="fatherJobSelect" name="father_job"></select>
+          </div>
+          <div><label class="ta-label">รายได้ต่อปี (บาท) <span class="text-rose-500">*</span></label><input type="number" name="father_income" required class="ta-input" placeholder="0"></div>
+          <div><label class="ta-label">โทรศัพท์ <span class="text-rose-500">*</span></label><input name="father_phone" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
+        </div>
+
+        <!-- มารดา -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6 border-b pb-6">
+          <div><label class="ta-label">ชื่อ-สกุล มารดา <span class="text-rose-500">*</span></label><input name="mother_name" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
+          <div>
+            <label class="ta-label">อาชีพ <span class="text-rose-500">*</span></label>
+            <select id="motherJobSelect" name="mother_job"></select>
+          </div>
+          <div><label class="ta-label">รายได้ต่อปี (บาท) <span class="text-rose-500">*</span></label><input type="number" name="mother_income" required class="ta-input" placeholder="0"></div>
+          <div><label class="ta-label">โทรศัพท์ <span class="text-rose-500">*</span></label><input name="mother_phone" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
+        </div>
+
+        <!-- ผู้ปกครอง -->
+        <div class="flex flex-wrap gap-3 justify-between items-center mb-4 mt-6">
+          <h6 class="font-bold text-blue-700 mb-0"><i class="fa-solid fa-user-shield mr-1"></i> ข้อมูลผู้ปกครอง</h6>
+          <div class="flex flex-wrap gap-2">
+            <label class="flex items-center gap-2 cursor-pointer bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200">
+              <input type="checkbox" id="copyFather" class="w-4 h-4 text-blue-600 rounded">
+              <span class="text-sm font-bold text-blue-700">คัดลอกข้อมูลจากบิดา</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer bg-pink-50 px-3 py-1.5 rounded-lg border border-pink-200">
+              <input type="checkbox" id="copyMother" class="w-4 h-4 text-pink-600 rounded">
+              <span class="text-sm font-bold text-pink-700">คัดลอกข้อมูลจากมารดา</span>
+            </label>
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
+          <div class="md:col-span-2"><label class="ta-label">ชื่อ-สกุล ผู้ปกครอง <span class="text-rose-500">*</span></label><input name="parent_name" required class="ta-input parent-data" placeholder="หากไม่มีให้ใส่ -"></div>
+          <div>
+            <label class="ta-label">อาชีพ <span class="text-rose-500">*</span></label>
+            <select id="parentJobSelect" name="parent_job" class="parent-data"></select>
+          </div>
+          <div>
+            <label class="ta-label">ความเกี่ยวข้อง <span class="text-rose-500">*</span></label>
+            <select id="parentRelationSelect" name="parent_relation" placeholder="เลือก..."></select>
+          </div>
+          <div><label class="ta-label">รายได้ต่อปี (บาท) <span class="text-rose-500">*</span></label><input type="number" name="parent_income" required class="ta-input parent-data" placeholder="0"></div>
+          <div class="md:col-span-1"><label class="ta-label">โทรศัพท์ <span class="text-rose-500">*</span></label><input name="parent_phone" required class="ta-input parent-data" placeholder="หากไม่มีให้ใส่ -"></div>
+        </div>
+      </div>
+
+      <!-- 7. เอกสารหลักฐาน -->
+      <div class="form-section">
+        <h6><i class="fa-solid fa-file-image text-blue-500"></i> 7. อัปโหลดเอกสารหลักฐาน (บังคับทั้ง 3 รูป)</h6>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white border border-[#e4e7ec] rounded-xl p-4 flex flex-col">
+            <p class="font-bold text-gray-700 mb-1"><i class="fa-solid fa-user text-blue-500 mr-1"></i> 1. รูปนักเรียน <span class="text-rose-500">*</span></p>
+            <p class="text-xs text-gray-500 mb-3">รูปถ่ายหน้าตรง สวมชุดนักเรียน/สุภาพ</p>
+            <label for="photoFile" class="flex-1 min-h-[180px] border-2 border-dashed border-gray-300 hover:border-blue-400 rounded-xl flex items-center justify-center cursor-pointer overflow-hidden bg-gray-50 transition-colors">
+              <img id="photoFilePreview" class="hidden w-full h-full max-h-64 object-contain">
+              <span id="photoFilePlaceholder" class="text-gray-400 text-center text-sm px-3"><i class="fa-solid fa-cloud-arrow-up text-3xl mb-2 block"></i>แตะเพื่อเลือกรูป / ถ่ายภาพ</span>
+            </label>
+            <input type="file" id="photoFile" accept="image/*" required class="sr-only">
+            <p id="photoFileName" class="text-xs text-gray-500 mt-2 truncate"></p>
+          </div>
+          <div class="bg-white border border-[#e4e7ec] rounded-xl p-4 flex flex-col">
+            <p class="font-bold text-gray-700 mb-1"><i class="fa-solid fa-id-card text-blue-500 mr-1"></i> 2. รูปบัตรประชาชน <span class="text-rose-500">*</span></p>
+            <p class="text-xs text-gray-500 mb-3">บัตรประชาชนนักเรียน (หรือสูติบัตร) เห็นข้อความชัดเจน</p>
+            <label for="idcardFile" class="flex-1 min-h-[180px] border-2 border-dashed border-gray-300 hover:border-blue-400 rounded-xl flex items-center justify-center cursor-pointer overflow-hidden bg-gray-50 transition-colors">
+              <img id="idcardFilePreview" class="hidden w-full h-full max-h-64 object-contain">
+              <span id="idcardFilePlaceholder" class="text-gray-400 text-center text-sm px-3"><i class="fa-solid fa-cloud-arrow-up text-3xl mb-2 block"></i>แตะเพื่อเลือกรูป / ถ่ายภาพ</span>
+            </label>
+            <input type="file" id="idcardFile" accept="image/*" required class="sr-only">
+            <p id="idcardFileName" class="text-xs text-gray-500 mt-2 truncate"></p>
+          </div>
+          <div class="bg-white border border-[#e4e7ec] rounded-xl p-4 flex flex-col">
+            <p class="font-bold text-gray-700 mb-1"><i class="fa-solid fa-file-lines text-blue-500 mr-1"></i> 3. รูปหลักฐานผลการเรียน <span class="text-rose-500">*</span></p>
+            <p class="text-xs text-gray-500 mb-3">ปพ.1 / ใบแสดงผลการเรียน เห็นเกรดชัดเจน</p>
+            <label for="transcriptFile" class="flex-1 min-h-[180px] border-2 border-dashed border-gray-300 hover:border-blue-400 rounded-xl flex items-center justify-center cursor-pointer overflow-hidden bg-gray-50 transition-colors">
+              <img id="transcriptFilePreview" class="hidden w-full h-full max-h-64 object-contain">
+              <span id="transcriptFilePlaceholder" class="text-gray-400 text-center text-sm px-3"><i class="fa-solid fa-cloud-arrow-up text-3xl mb-2 block"></i>แตะเพื่อเลือกรูป / ถ่ายภาพ</span>
+            </label>
+            <input type="file" id="transcriptFile" accept="image/*" required class="sr-only">
+            <p id="transcriptFileName" class="text-xs text-gray-500 mt-2 truncate"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-2 mb-10 flex justify-end gap-3">
+        <a id="backLink" href="index.html" class="h-11 px-6 inline-flex items-center bg-white border border-[#d0d5dd] hover:bg-gray-50 text-[#344054] font-medium rounded-lg">
+          <i class="fa-solid fa-arrow-left mr-2"></i>กลับ
+        </a>
+        <button type="submit" class="h-11 px-8 bg-[#465fff] hover:bg-[#3641f5] text-white font-medium rounded-lg">
+          <i class="fa-solid fa-paper-plane mr-2"></i><span id="submitLabel">ส่งใบสมัคร</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/th.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+  
+  <script src="https://earthchie.github.io/jquery.Thailand.js/jquery.Thailand.js/dependencies/JQL.min.js"></script>
+  <script src="https://earthchie.github.io/jquery.Thailand.js/jquery.Thailand.js/dependencies/typeahead.bundle.js"></script>
+  <script src="https://earthchie.github.io/jquery.Thailand.js/jquery.Thailand.js/dist/jquery.Thailand.min.js"></script>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/application.js"></script>
+  <script src="assets/js/form-helpers.js"></script>
+  
+  <script>
+    let oldSchoolTS, parentRelationTS, fatherJobTS, motherJobTS, parentJobTS;
+    const EDIT_MODE = new URLSearchParams(location.search).get('edit') === '1';   // ผู้สมัครแก้ไขใบสมัครตัวเอง
+    let editApp = null;
+    const MAX_FILE_MB = 15;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. ปฏิทินวันเกิด (พ.ศ.)
+      FormHelpers.initThaiDatePicker('#dobPicker');
+
+      // 2. Autocomplete ที่อยู่
+      const syncAddress = FormHelpers.initCopyAddress('copyAddress');
+      FormHelpers.bindThailand({ sub: 'reg_sub_district', dist: 'reg_district', prov: 'reg_province', zip: 'reg_zipcode' }, syncAddress);
+      FormHelpers.bindThailand({ sub: 'cur_sub_district', dist: 'cur_district', prov: 'cur_province', zip: 'cur_zipcode' });
+      FormHelpers.bindThailand({ sub: 'os_sub_district', dist: 'os_district', prov: 'os_province' });
+
+      // 3. โหลด Options
+      try {
+        const schools = await App.getSettings('school');
+        oldSchoolTS = new TomSelect('#oldSchoolSelect', {
+          options: schools.map(s => ({ value: s.value, text: s.label || s.value })),
+          create: true, sortField: { field: 'text', direction: 'asc' }
+        });
+
+        const relations = await App.getSettings('relation');
+        const relOptions = relations.map(s => ({ value: s.value, text: s.label || s.value }));
+        if (relOptions.length === 0) relOptions.push({ value: 'บิดา', text: 'บิดา' }, { value: 'มารดา', text: 'มารดา' }, { value: 'อื่นๆ', text: 'อื่นๆ' });
+        parentRelationTS = new TomSelect('#parentRelationSelect', {
+          options: relOptions, create: true, sortField: { field: 'text', direction: 'asc' }
+        });
+
+        const jobs = await App.getSettings('job');
+        const jobOptions = jobs.map(j => ({ value: j.value, text: j.label || j.value }));
+        const mkJobCfg = () => ({ options: jobOptions.map(o => ({ ...o })), create: true, sortField: { field: 'text', direction: 'asc' } });
+        fatherJobTS = new TomSelect('#fatherJobSelect', mkJobCfg());
+        motherJobTS = new TomSelect('#motherJobSelect', mkJobCfg());
+        parentJobTS = new TomSelect('#parentJobSelect', mkJobCfg());
+
+      } catch (err) { console.warn('โหลด Settings ไม่สำเร็จ', err); }
+
+      // 4. ระบบคัดลอกข้อมูลผู้ปกครอง (Custom Logic)
+      const fCb = document.getElementById('copyFather');
+      const mCb = document.getElementById('copyMother');
+
+      const clearParent = () => {
+        document.querySelector('[name="parent_name"]').value = '';
+        document.querySelector('[name="parent_income"]').value = '';
+        document.querySelector('[name="parent_phone"]').value = '';
+        if (parentJobTS) parentJobTS.clear();
+        if (parentRelationTS) parentRelationTS.clear();
+      };
+
+      const copyFrom = (type) => {
+        const prefix = type === 'father' ? 'father' : 'mother';
+        const sourceJobTS = type === 'father' ? fatherJobTS : motherJobTS;
+        
+        document.querySelector('[name="parent_name"]').value = document.querySelector(`[name="${prefix}_name"]`).value;
+        document.querySelector('[name="parent_income"]').value = document.querySelector(`[name="${prefix}_income"]`).value;
+        document.querySelector('[name="parent_phone"]').value = document.querySelector(`[name="${prefix}_phone"]`).value;
+        
+        if (sourceJobTS && parentJobTS) parentJobTS.setValue(sourceJobTS.getValue(), true);
+        if (parentRelationTS) parentRelationTS.setValue(type === 'father' ? 'บิดา' : 'มารดา', true);
+      };
+
+      if (fCb) fCb.addEventListener('change', () => {
+        if (fCb.checked) { if (mCb) mCb.checked = false; copyFrom('father'); }
+        else clearParent();
+      });
+
+      if (mCb) mCb.addEventListener('change', () => {
+        if (mCb.checked) { if (fCb) fCb.checked = false; copyFrom('mother'); }
+        else clearParent();
+      });
+
+      // 5. ซ่อน/แสดง เขตพื้นที่
+      document.getElementById('gradeLevel').addEventListener('change', function() {
+        const zoneContainer = document.getElementById('zoneTypeContainer');
+        const zoneSelect = document.getElementById('zoneType');
+        if (this.value === 'ม.4') {
+          zoneContainer.classList.add('hidden'); zoneSelect.required = false; zoneSelect.value = '';
+        } else if (this.value === 'ม.1') {
+          zoneContainer.classList.remove('hidden'); zoneSelect.required = true;
+        }
+      });
+
+      // 6. Preview รูปที่เลือก
+      ['photoFile', 'idcardFile', 'transcriptFile'].forEach(id => {
+        const input = document.getElementById(id);
+        input.addEventListener('change', () => {
+          const f = input.files[0];
+          const img = document.getElementById(id + 'Preview');
+          const ph = document.getElementById(id + 'Placeholder');
+          const nm = document.getElementById(id + 'Name');
+          if (!f) { img.classList.add('hidden'); ph.classList.remove('hidden'); nm.textContent = ''; return; }
+          if (!f.type.startsWith('image/')) {
+            input.value = ''; return Swal.fire('ไฟล์ไม่ถูกต้อง', 'กรุณาเลือกไฟล์รูปภาพเท่านั้น', 'warning');
+          }
+          if (f.size > MAX_FILE_MB * 1024 * 1024) {
+            input.value = ''; return Swal.fire('ไฟล์ใหญ่เกินไป', `ขนาดไฟล์ต้องไม่เกิน ${MAX_FILE_MB} MB`, 'warning');
+          }
+          if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+          img.dataset.url = URL.createObjectURL(f);
+          img.src = img.dataset.url;
+          img.classList.remove('hidden'); ph.classList.add('hidden');
+          nm.textContent = f.name;
+        });
+      });
+
+      // 7. โหมดแก้ไขใบสมัคร (เปิดจากปุ่มในหน้าติดตามสถานะ)
+      if (EDIT_MODE) await initEditMode();
+    });
+
+    // ---------- โหมดแก้ไข: โหลดข้อมูลเดิมมาใส่ฟอร์ม ----------
+    async function initEditMode() {
+      const u = Auth.requireAuth();
+      if (!u) return;
+      if (u.role === 'ADMIN' || u.role === 'SUPERUSER') { window.location.href = 'admin.html'; return; }
+      try {
+        const app = await App.getByCitizen(u.citizen_id);
+        if (!app) {
+          await Swal.fire('ไม่พบข้อมูล', 'ไม่พบใบสมัครของคุณ', 'warning');
+          window.location.href = 'dashboard.html'; return;
+        }
+        if (app.status === 'APPROVED') {
+          await Swal.fire('แก้ไขไม่ได้', 'ใบสมัครได้รับการอนุมัติแล้ว ไม่สามารถแก้ไขข้อมูลได้', 'info');
+          window.location.href = 'dashboard.html'; return;
+        }
+        editApp = app;
+        const form = document.getElementById('regForm');
+
+        const tsMap = { old_school: oldSchoolTS, father_job: fatherJobTS, mother_job: motherJobTS,
+                        parent_job: parentJobTS, parent_relation: parentRelationTS };
+        const setTS = (ts, v) => {
+          if (!ts || !v) return;
+          if (!ts.options[v]) ts.addOption({ value: v, text: v });
+          ts.setValue(v, true);
+        };
+
+        // ระดับชั้น: ตั้งค่าแล้วล็อก (เปลี่ยนไม่ได้) และให้ช่องเขตพื้นที่แสดงตามระดับชั้น
+        const grade = document.getElementById('gradeLevel');
+        grade.value = app.grade_level || '';
+        grade.dispatchEvent(new Event('change'));
+        grade.disabled = true;
+
+        Object.keys(app).forEach(k => {
+          if (k === 'grade_level' || app[k] == null) return;
+          if (tsMap[k]) { setTS(tsMap[k], app[k]); return; }
+          if (k === 'dob') {
+            const dp = document.getElementById('dobPicker')._flatpickr;
+            if (dp) dp.setDate(String(app.dob).slice(0, 10), true);
+            return;
+          }
+          const el = form.elements[k];
+          if (el && el.type !== 'file') el.value = app[k];
+        });
+        form.elements['citizen_id'].readOnly = true;   // เลขบัตร = username แก้ไม่ได้
+
+        // รูปเอกสาร: ไม่บังคับเลือกใหม่ ถ้าไม่เลือกจะใช้ไฟล์เดิม
+        [['photoFile','photo_url'], ['idcardFile','id_card_url'], ['transcriptFile','transcript_url']].forEach(([id, col]) => {
+          document.getElementById(id).required = false;
+          const nm = document.getElementById(id + 'Name');
+          if (app[col] && /^https:\/\//.test(app[col])) {
+            nm.innerHTML = '<a href="' + encodeURI(app[col]) + '" target="_blank" rel="noopener" class="text-blue-600 underline">ดูไฟล์เดิม</a> — ไม่ต้องเลือกใหม่ถ้าไม่ต้องการเปลี่ยน';
+          } else {
+            nm.textContent = 'ยังไม่มีไฟล์เดิม';
+          }
+        });
+
+        document.getElementById('pageTitle').textContent = 'แก้ไขใบสมัคร ' + app.app_id;
+        document.getElementById('submitLabel').textContent = 'บันทึกการแก้ไข';
+        document.getElementById('backLink').href = 'dashboard.html';
+
+        if (app.status === 'REJECTED') {
+          Swal.fire('ใบสมัครยังไม่ผ่านการอนุมัติ', 'เมื่อแก้ไขและบันทึก ใบสมัครจะถูกส่งกลับไปรอตรวจสอบใหม่' + (app.reject_reason ? '\n\nเหตุผล: ' + app.reject_reason : ''), 'info');
+        }
+      } catch (err) {
+        Swal.fire('ผิดพลาด', err.message, 'error');
+      }
+    }
+
+    // Submit Form
+    document.getElementById('regForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (EDIT_MODE && !editApp) return;   // ยังโหลดข้อมูลเดิมไม่สำเร็จ
+
+      // 🌟 ตรวจสอบ Tom Select ด้วยตัวเอง (แก้ปัญหากด required แล้วไม่ผ่าน)
+      if (!fatherJobTS.getValue()) return Swal.fire('ข้อมูลไม่ครบ', 'กรุณาเลือกอาชีพบิดา', 'warning');
+      if (!motherJobTS.getValue()) return Swal.fire('ข้อมูลไม่ครบ', 'กรุณาเลือกอาชีพมารดา', 'warning');
+      if (!parentJobTS.getValue()) return Swal.fire('ข้อมูลไม่ครบ', 'กรุณาเลือกอาชีพผู้ปกครอง', 'warning');
+      if (!parentRelationTS.getValue()) return Swal.fire('ข้อมูลไม่ครบ', 'กรุณาเลือกความเกี่ยวข้อง', 'warning');
+
+      const formData = Object.fromEntries(new FormData(e.target).entries());
+      Object.keys(formData).forEach(k => { if (!formData[k]) delete formData[k]; });
+      // อ่านค่าจาก Tom Select โดยตรง (กันค่าอาชีพ/โรงเรียนหายจาก FormData)
+      Object.entries({ old_school: oldSchoolTS, father_job: fatherJobTS, mother_job: motherJobTS, parent_job: parentJobTS, parent_relation: parentRelationTS }).forEach(([k, ts]) => { const v = ts && ts.getValue(); if (v) formData[k] = v; });
+
+      ['gpa_total','gpa_math','gpa_science','gpa_english', 'father_income', 'mother_income', 'parent_income'].forEach(k => {
+        if (formData[k]) formData[k] = parseFloat(formData[k]);
+      });
+
+      if (EDIT_MODE) { formData.grade_level = editApp.grade_level; formData.citizen_id = editApp.citizen_id; }
+      if (formData.grade_level === 'ม.4') delete formData.zone_type;
+
+      // ----- โหมดแก้ไข: บันทึกทับใบสมัครเดิม (รูปเลือกใหม่เฉพาะที่ต้องการเปลี่ยน) -----
+      if (EDIT_MODE) {
+        const chosen = {
+          photo: document.getElementById('photoFile').files[0],
+          id_card: document.getElementById('idcardFile').files[0],
+          transcript: document.getElementById('transcriptFile').files[0],
+        };
+        Swal.fire({ title:'กำลังบันทึก...', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
+        try {
+          let gas = null;
+          if (chosen.photo || chosen.id_card || chosen.transcript) {
+            gas = await App.getGasConfig(editApp.grade_level);
+            if (!gas.url || !gas.folderId) {
+              return Swal.fire('ระบบยังไม่พร้อม', 'ยังไม่ได้ตั้งค่าการอัปโหลดเอกสารของระดับชั้นนี้ กรุณาติดต่อโรงเรียน', 'error');
+            }
+          }
+          await App.updateOwn(editApp.app_id, formData, chosen, gas, msg => Swal.update({ title: msg }));
+          await Swal.fire({ icon:'success', title:'บันทึกการแก้ไขแล้ว', confirmButtonText:'กลับหน้าติดตามสถานะ', confirmButtonColor:'#2563eb' });
+          window.location.href = 'dashboard.html';
+        } catch (err) {
+          Swal.fire('ผิดพลาด', err.message, 'error');
+        }
+        return;
+      }
+
+      const files = {
+        photo: document.getElementById('photoFile').files[0],
+        id_card: document.getElementById('idcardFile').files[0],
+        transcript: document.getElementById('transcriptFile').files[0],
+      };
+      if (!files.photo || !files.id_card || !files.transcript) {
+        return Swal.fire('เอกสารไม่ครบ', 'กรุณาอัปโหลดรูปนักเรียน รูปบัตรประชาชน และรูปหลักฐานผลการเรียนให้ครบทั้ง 3 รูป', 'warning');
+      }
+
+      const isOpen = await Utils.getSystemStatus();
+      if (!isOpen) return Swal.fire('ปิดรับสมัคร', 'ขณะนี้ระบบปิดรับสมัครออนไลน์', 'warning');
+
+      Swal.fire({ title:'กำลังตรวจสอบ...', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
+      try {
+        const gas = await App.getGasConfig(formData.grade_level);
+        if (!gas.url || !gas.folderId) {
+          return Swal.fire('ระบบยังไม่พร้อม', 'ยังไม่ได้ตั้งค่าการอัปโหลดเอกสารของระดับชั้นนี้ กรุณาติดต่อโรงเรียน', 'error');
+        }
+
+        const dup = await App.checkDuplicate(formData.citizen_id);
+        if (dup) return Swal.fire('ซ้ำซ้อน', 'เลขบัตรประชาชนนี้สมัครในระบบแล้ว (ไม่สามารถสมัครซ้ำหรือข้ามชั้นได้)', 'warning');
+
+        const result = await App.create(formData, files, gas, msg => Swal.update({ title: msg }));
+        await Swal.fire({
+          icon:'success', title:'ส่งใบสมัครสำเร็จ!',
+          html:`<p class="text-gray-600 mt-2">รหัสใบสมัครของคุณคือ</p><p class="text-3xl font-bold text-blue-600 my-3">${result.app_id}</p>`,
+          confirmButtonText:'ไปหน้าติดตามสถานะ', confirmButtonColor: '#2563eb'
+        }).then(() => window.location.href = 'dashboard.html');
+      } catch (err) {
+        Swal.fire('ผิดพลาด', err.message, 'error');
+      }
+    };
+  </script>
+</body>
+</html>
