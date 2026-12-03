@@ -322,10 +322,10 @@
 
         const jobs = await App.getSettings('job');
         const jobOptions = jobs.map(j => ({ value: j.value, text: j.label || j.value }));
-        const mkJobCfg = () => ({ options: jobOptions.map(o => ({ ...o })), create: true, sortField: { field: 'text', direction: 'asc' } });
-        fatherJobTS = new TomSelect('#fatherJobSelect', mkJobCfg());
-        motherJobTS = new TomSelect('#motherJobSelect', mkJobCfg());
-        parentJobTS = new TomSelect('#parentJobSelect', mkJobCfg());
+        const jobConfig = { options: jobOptions, create: true, sortField: { field: "text", direction: "asc" } };
+        fatherJobTS = new TomSelect('#fatherJobSelect', jobConfig);
+        motherJobTS = new TomSelect('#motherJobSelect', jobConfig);
+        parentJobTS = new TomSelect('#parentJobSelect', jobConfig);
 
       } catch (err) { console.warn('โหลด Settings ไม่สำเร็จ', err); }
 
@@ -465,8 +465,16 @@
           Swal.fire('ใบสมัครยังไม่ผ่านการอนุมัติ', 'เมื่อแก้ไขและบันทึก ใบสมัครจะถูกส่งกลับไปรอตรวจสอบใหม่' + (app.reject_reason ? '\n\nเหตุผล: ' + app.reject_reason : ''), 'info');
         }
       } catch (err) {
-        Swal.fire('ผิดพลาด', err.message, 'error');
+        uploadFail(err);
       }
+    }
+
+    // แจ้งผลเมื่ออัปโหลดล้มเหลว / ผู้ใช้กดยกเลิก
+    function uploadFail(err) {
+      if (err && err.code === 'UPLOAD_CANCELED') {
+        return Swal.fire({ icon: 'info', title: 'ยกเลิกการอัปโหลดแล้ว', text: 'ใบสมัครยังไม่ถูกบันทึก ข้อมูลในฟอร์มยังอยู่ครบ สามารถกดส่งใหม่ได้', confirmButtonColor: '#465fff' });
+      }
+      Swal.fire('ผิดพลาด', (err && err.message) || String(err), 'error');
     }
 
     // Submit Form
@@ -482,8 +490,6 @@
 
       const formData = Object.fromEntries(new FormData(e.target).entries());
       Object.keys(formData).forEach(k => { if (!formData[k]) delete formData[k]; });
-      // อ่านค่าจาก Tom Select โดยตรง (กันค่าอาชีพ/โรงเรียนหายจาก FormData)
-      Object.entries({ old_school: oldSchoolTS, father_job: fatherJobTS, mother_job: motherJobTS, parent_job: parentJobTS, parent_relation: parentRelationTS }).forEach(([k, ts]) => { const v = ts && ts.getValue(); if (v) formData[k] = v; });
 
       ['gpa_total','gpa_math','gpa_science','gpa_english', 'father_income', 'mother_income', 'parent_income'].forEach(k => {
         if (formData[k]) formData[k] = parseFloat(formData[k]);
@@ -508,11 +514,12 @@
               return Swal.fire('ระบบยังไม่พร้อม', 'ยังไม่ได้ตั้งค่าการอัปโหลดเอกสารของระดับชั้นนี้ กรุณาติดต่อโรงเรียน', 'error');
             }
           }
-          await App.updateOwn(editApp.app_id, formData, chosen, gas, msg => Swal.update({ title: msg }));
+          const ctl = (chosen.photo || chosen.id_card || chosen.transcript) ? UploadUI.open('กำลังอัปโหลดเอกสาร') : null;
+          await App.updateOwn(editApp.app_id, formData, chosen, gas, msg => { if (ctl) ctl.status(msg); else Swal.update({ title: msg }); }, ctl);
           await Swal.fire({ icon:'success', title:'บันทึกการแก้ไขแล้ว', confirmButtonText:'กลับหน้าติดตามสถานะ', confirmButtonColor:'#2563eb' });
           window.location.href = 'dashboard.html';
         } catch (err) {
-          Swal.fire('ผิดพลาด', err.message, 'error');
+          uploadFail(err);
         }
         return;
       }
@@ -539,14 +546,15 @@
         const dup = await App.checkDuplicate(formData.citizen_id);
         if (dup) return Swal.fire('ซ้ำซ้อน', 'เลขบัตรประชาชนนี้สมัครในระบบแล้ว (ไม่สามารถสมัครซ้ำหรือข้ามชั้นได้)', 'warning');
 
-        const result = await App.create(formData, files, gas, msg => Swal.update({ title: msg }));
+        const ctl = UploadUI.open('กำลังส่งใบสมัคร');
+        const result = await App.create(formData, files, gas, msg => ctl.status(msg), ctl);
         await Swal.fire({
           icon:'success', title:'ส่งใบสมัครสำเร็จ!',
           html:`<p class="text-gray-600 mt-2">รหัสใบสมัครของคุณคือ</p><p class="text-3xl font-bold text-blue-600 my-3">${result.app_id}</p>`,
           confirmButtonText:'ไปหน้าติดตามสถานะ', confirmButtonColor: '#2563eb'
         }).then(() => window.location.href = 'dashboard.html');
       } catch (err) {
-        Swal.fire('ผิดพลาด', err.message, 'error');
+        uploadFail(err);
       }
     };
   </script>

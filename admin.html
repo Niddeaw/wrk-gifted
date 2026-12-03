@@ -14,6 +14,9 @@
   <!-- DataTables -->
   <link rel="stylesheet" href="https://cdn.datatables.net/2.3.7/css/dataTables.tailwindcss.css">
   <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.2.6/css/buttons.tailwindcss.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://earthchie.github.io/jquery.Thailand.js/jquery.Thailand.js/dist/jquery.Thailand.min.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
   <style>
@@ -59,6 +62,12 @@
     #appsTable_wrapper .dt-paging .dt-paging-button.disabled { opacity: .45; cursor: default; }
     #appsTable_wrapper .dt-paging .dt-paging-button.first, #appsTable_wrapper .dt-paging .dt-paging-button.last { display: none; }
     #appsTable_wrapper .dt-paging .ellipsis { width: 24px; text-align: center; color: #667085; }
+
+    /* Tom Select ใน modal แก้ไข */
+    #appModal .ts-wrapper .ts-control { min-height: 38px; border: 1px solid #e5e7eb; border-radius: .5rem; background: #f9fafb; font-size: .875rem; padding: .4rem .75rem; box-shadow: none; }
+    #appModal .ts-wrapper.focus .ts-control { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,.3); background: #fff; }
+    .ts-dropdown { z-index: 300 !important; border-radius: .5rem; }
+    #appModal .tt-menu { z-index: 150 !important; }
 
     /* ปุ่ม Excel/พิมพ์ ในหัวการ์ด */
     #exportBox .dt-buttons { display: flex; gap: 8px; }
@@ -174,19 +183,37 @@
                   class="px-4 py-1.5 rounded-lg font-medium text-sm bg-[#f2f4f7] text-[#344054] hover:bg-gray-200 transition-colors">ม.4</button>
               </div>
             </div>
-            <div id="exportBox"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="file" id="importFile" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportFile(this)">
+              <button onclick="downloadTemplate()" class="bg-white border border-[#d0d5dd] hover:bg-gray-50 text-[#344054] px-4 h-10 rounded-lg text-sm font-medium" title="ดาวน์โหลดรายชื่อผู้อนุมัติแล้ว สำหรับกรอกผลสอบ"><i class="fa-solid fa-download mr-1"></i> แม่แบบผลสอบ</button>
+              <button onclick="document.getElementById('importFile').click()" class="bg-[#465fff] hover:bg-[#3641f5] text-white px-4 h-10 rounded-lg text-sm font-medium" title="นำเข้าผลสอบ ผ่าน/ไม่ผ่าน จากไฟล์ Excel"><i class="fa-solid fa-file-import mr-1"></i> นำเข้าผลสอบ</button>
+              <div id="exportBox"></div>
+            </div>
+          </div>
+
+          <!-- แถบเครื่องมือเมื่อติ๊กเลือกหลายรายการ -->
+          <div id="bulkBar" class="hidden px-6 py-3 bg-[#f2f4ff] border-b border-[#dfe5ff] flex flex-wrap items-center gap-2">
+            <span class="text-sm font-medium text-[#3641f5]" id="bulkInfo"></span>
+            <span class="flex-1"></span>
+            <span class="text-sm text-gray-500 mr-1">บันทึกผลสอบ:</span>
+            <button onclick="bulkSetResult('PASS')" class="px-4 h-9 rounded-lg text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white"><i class="fa-solid fa-check mr-1"></i> ผ่าน</button>
+            <button onclick="bulkSetResult('FAIL')" class="px-4 h-9 rounded-lg text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white"><i class="fa-solid fa-xmark mr-1"></i> ไม่ผ่าน</button>
+            <button onclick="bulkSetResult(null)" class="px-4 h-9 rounded-lg text-sm font-medium bg-white border border-[#d0d5dd] text-[#344054] hover:bg-gray-50">ล้างผล</button>
+            <button onclick="clearSelection()" class="px-3 h-9 rounded-lg text-sm text-gray-500 hover:text-gray-800">ยกเลิกการเลือก</button>
           </div>
 
           <div class="p-6">
             <table id="appsTable">
               <thead>
                 <tr>
+                  <th style="width:48px"><input type="checkbox" id="chkAll" class="w-4 h-4 accent-[#465fff] cursor-pointer" title="เลือกทั้งหมดที่แสดงตามตัวกรอง"></th>
                   <th>เลขสอบ</th>
                   <th>ปชช.</th>
                   <th>ชื่อ-สกุล</th>
                   <th>ระดับชั้น/เขต</th>
                   <th>วันที่รับ</th>
                   <th>สถานะ</th>
+                  <th>ผลสอบ</th>
                   <th class="text-center">จัดการ</th>
                 </tr>
               </thead>
@@ -224,11 +251,20 @@
   <script src="https://cdn.datatables.net/buttons/3.2.6/js/buttons.print.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/th.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+  <script src="https://earthchie.github.io/jquery.Thailand.js/jquery.Thailand.js/dependencies/JQL.min.js"></script>
+  <script src="https://earthchie.github.io/jquery.Thailand.js/jquery.Thailand.js/dependencies/typeahead.bundle.js"></script>
+  <script src="https://earthchie.github.io/jquery.Thailand.js/jquery.Thailand.js/dist/jquery.Thailand.min.js"></script>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/auth.js"></script>
   <script src="assets/js/application.js"></script>
+  <script src="assets/js/form-helpers.js"></script>
   <script src="assets/js/admin.js"></script>
 
   <script>

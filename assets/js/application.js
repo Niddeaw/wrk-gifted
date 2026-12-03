@@ -1,6 +1,62 @@
 // ============================================================
 // Application CRUD
 // ============================================================
+// ============================================================
+// UploadUI — SweetAlert แสดงความคืบหน้าอัปโหลด (ไม่มีปุ่ม OK)
+//   แถบโปรเกรส + ปุ่ม หยุดชั่วคราว / อัปโหลดต่อ / ยกเลิก
+//   หมายเหตุ: GAS รับไฟล์แบบ "ทั้งก้อน" จึงไม่สามารถต่อจากไบต์เดิมได้
+//   "หยุดชั่วคราว" = ยกเลิกคำขอของไฟล์ที่กำลังส่ง (ไฟล์ที่เสร็จแล้วยังอยู่) และ "อัปโหลดต่อ" = ส่งไฟล์นั้นใหม่
+// ============================================================
+const UploadUI = {
+  open(title = 'กำลังอัปโหลด') {
+    const cancelErr = () => Object.assign(new Error('ยกเลิกการอัปโหลดแล้ว'), { code: 'UPLOAD_CANCELED' });
+    const $id = id => document.getElementById(id);
+    const ctl = {
+      paused: false, canceled: false, locked: false, xhr: null, _wake: null, cancelErr,
+      status(t) { const e = $id('upText'); if (e) e.textContent = t; },
+      progress(f) {
+        const p = Math.round(Math.max(0, Math.min(1, f)) * 100);
+        const b = $id('upBar'), t = $id('upPct');
+        if (b) b.style.width = p + '%';
+        if (t) t.textContent = p + '%';
+      },
+      buttons() {
+        const set = (id, dis) => { const e = $id(id); if (e) e.disabled = dis; };
+        set('upPause', this.locked || this.paused);
+        set('upResume', this.locked || !this.paused);
+        set('upCancel', this.locked);
+      },
+      async gate() {
+        while (this.paused && !this.canceled) await new Promise(r => { this._wake = r; });
+        if (this.canceled) throw cancelErr();
+      },
+      pause() { if (this.locked || this.paused) return; this.paused = true; this.status('หยุดชั่วคราว — กด "อัปโหลดต่อ" เพื่อดำเนินการต่อ'); if (this.xhr) this.xhr.abort(); this.buttons(); },
+      resume() { if (!this.paused) return; this.paused = false; this.status('กำลังอัปโหลดต่อ...'); this.buttons(); if (this._wake) this._wake(); },
+      cancel() { if (this.locked) return; this.canceled = true; this.paused = false; if (this.xhr) this.xhr.abort(); if (this._wake) this._wake(); },
+      lock(msg) { this.locked = true; this.progress(1); this.status(msg || 'กำลังบันทึกใบสมัคร...'); this.buttons(); },
+    };
+    const btn = 'px-4 h-10 rounded-lg text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
+    Swal.fire({
+      title,
+      html: `<div class="text-left">
+        <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden mb-2"><div id="upBar" class="h-3 bg-[#465fff] rounded-full" style="width:0%;transition:width .2s"></div></div>
+        <div class="flex justify-between text-sm text-gray-600 mb-4"><span id="upText">เตรียมอัปโหลด...</span><b id="upPct" class="text-[#465fff]">0%</b></div>
+        <div class="flex gap-2 justify-center">
+          <button type="button" id="upPause" class="${btn} bg-amber-500 hover:bg-amber-600 text-white"><i class="fa-solid fa-pause mr-1"></i> หยุดชั่วคราว</button>
+          <button type="button" id="upResume" disabled class="${btn} bg-[#465fff] hover:bg-[#3641f5] text-white"><i class="fa-solid fa-play mr-1"></i> อัปโหลดต่อ</button>
+          <button type="button" id="upCancel" class="${btn} bg-white border border-gray-300 hover:bg-gray-50 text-rose-600"><i class="fa-solid fa-xmark mr-1"></i> ยกเลิก</button>
+        </div></div>`,
+      showConfirmButton: false, showCancelButton: false, allowOutsideClick: false, allowEscapeKey: false,
+      didOpen: () => {
+        $id('upPause').onclick = () => ctl.pause();
+        $id('upResume').onclick = () => ctl.resume();
+        $id('upCancel').onclick = () => ctl.cancel();
+      }
+    });
+    return ctl;
+  }
+};
+
 const App = {
   async checkDuplicate(citizenId, excludeAppId = null) {
     let q = sb.from('applications').select('app_id').eq('citizen_id', citizenId);
@@ -80,26 +136,77 @@ const App = {
     return json;
   },
 
+  // ---------- เรียก GAS แบบยกเลิกได้ (fetch + AbortController) ----------
+  // ห้ามใช้ XHR ที่ผูก upload.onprogress: จะทำให้เบราว์เซอร์ส่ง CORS preflight (OPTIONS) ซึ่ง GAS ไม่รองรับ
+  // จึงใช้ fetch แบบ text/plain (ไม่มี preflight) และ "ประมาณ" ความคืบหน้าจากเวลา/ขนาดไฟล์แทน
+  async callGasAbortable(gasUrl, payload, ctl, onFrac) {
+    const ac = new AbortController();
+    ctl.xhr = { abort: () => ac.abort() };
+    const body = JSON.stringify(payload);
+    const t0 = Date.now();
+    const tau = 3000 + body.length / 250;                       // ms — ไฟล์ใหญ่ ใช้เวลาประมาณนานขึ้น
+    const tick = setInterval(() => onFrac(1 - Math.exp(-(Date.now() - t0) / tau)), 150);
+    const killer = setTimeout(() => { ctl._timeout = true; ac.abort(); }, 180000);
+    try {
+      const res = await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body, signal: ac.signal,
+      });
+      if (!res.ok) throw new Error('เชื่อมต่อ GAS ไม่สำเร็จ (HTTP ' + res.status + ')');
+      const j = await res.json();
+      if (j.status !== 'success') throw new Error(j.message || 'GAS ตอบกลับผิดพลาด');
+      return j;
+    } catch (e) {
+      if (e.name === 'AbortError') {
+        if (ctl._timeout) { ctl._timeout = false; throw new Error('การอัปโหลดหมดเวลา กรุณาลองใหม่'); }
+        throw Object.assign(new Error('aborted'), { aborted: true });
+      }
+      throw e;
+    } finally {
+      clearInterval(tick); clearTimeout(killer); ctl.xhr = null;
+    }
+  },
+
   // files = { photo, id_card, transcript } (File) — ส่งมาเฉพาะรูปที่ต้องการอัปโหลดก็ได้
   // คืนค่าเฉพาะ URL ของรูปที่อัปโหลด เช่น { photo_url, id_card_url, transcript_url }
-  async uploadDocuments(citizenId, files, gas) {
+  async uploadDocuments(citizenId, files, gas, ctl = null) {
     const defs = [
-      { key: 'photo',      suffix: 'photo',      col: 'photo_url' },
-      { key: 'id_card',    suffix: 'idcard',     col: 'id_card_url' },
-      { key: 'transcript', suffix: 'transcript', col: 'transcript_url' },
+      { key: 'photo',      suffix: 'photo',      col: 'photo_url',      label: 'รูปนักเรียน' },
+      { key: 'id_card',    suffix: 'idcard',     col: 'id_card_url',    label: 'รูปบัตรประชาชน' },
+      { key: 'transcript', suffix: 'transcript', col: 'transcript_url', label: 'หลักฐานผลการเรียน' },
     ];
     const todo = defs.filter(d => files && files[d.key]);
-    const results = await Promise.all(todo.map(async d => {
+    const out = {};
+    for (let i = 0; i < todo.length; i++) {
+      const d = todo[i];
+      if (ctl) { await ctl.gate(); ctl.status(`กำลังอัปโหลด${d.label} (${i + 1}/${todo.length})`); ctl.progress(i / todo.length); }
       const { base64, mimeType } = await this.compressImage(files[d.key]);
-      const r = await this.callGas(gas.url, {
+      const payload = {
         action: 'upload',
         folderId: gas.folderId,
         fileName: `${citizenId}_${d.suffix}.jpg`,   // ชื่อซ้ำ = GAS ลบไฟล์เก่าให้เอง
         mimeType, base64,
-      });
-      return [d.col, r.url];
-    }));
-    return Object.fromEntries(results);
+      };
+      let r;
+      if (!ctl) {
+        r = await this.callGas(gas.url, payload);
+      } else {
+        for (;;) {
+          await ctl.gate();                                   // หยุดรอถ้ากด "หยุดชั่วคราว"
+          try {
+            r = await this.callGasAbortable(gas.url, payload, ctl, f => ctl.progress((i + f * 0.9) / todo.length));
+            break;
+          } catch (e) {
+            if (e.aborted) { if (ctl.canceled) throw ctl.cancelErr(); continue; }   // ถูกหยุด → วนกลับไปรอที่ gate แล้วส่งไฟล์นี้ใหม่
+            throw e;
+          }
+        }
+      }
+      out[d.col] = r.url;
+      if (ctl) ctl.progress((i + 1) / todo.length);
+    }
+    return out;
   },
 
   // ---------- สร้าง PDF จาก Google Slide Template ----------
@@ -132,7 +239,7 @@ const App = {
 
   // ---------- สร้างใบสมัคร ----------
   // files + gas : ถ้าส่งมา จะอัปโหลดรูป 3 ใบก่อนบันทึก และสร้าง PDF หลังบันทึก
-  async create(formData, files = null, gas = null, onProgress = null) {
+  async create(formData, files = null, gas = null, onProgress = null, ctl = null) {
     const say = (m) => { try { if (onProgress) onProgress(m); } catch (_) {} };
     const user = Auth.getUser();
     const fullName = `${formData.prefix||''}${formData.first_name} ${formData.last_name}`.trim();
@@ -157,7 +264,8 @@ const App = {
     if (files && gas) {
       if (!gas.url || !gas.folderId) throw new Error('ยังไม่ได้ตั้งค่า URL GAS หรือโฟลเดอร์อัปโหลด');
       say('กำลังอัปโหลดเอกสาร...');
-      urls = await this.uploadDocuments(formData.citizen_id, files, gas);
+      urls = await this.uploadDocuments(formData.citizen_id, files, gas, ctl);
+      if (ctl) ctl.lock('กำลังบันทึกใบสมัคร...');
     }
 
     // 3. insert application (RLS อนุญาตให้ anon บันทึกได้)
@@ -174,7 +282,7 @@ const App = {
 
   // ---------- ผู้สมัครแก้ไขใบสมัครของตัวเอง (ได้จนกว่าจะอนุมัติ) ----------
   // files: { photo, id_card, transcript } เลือกมาเฉพาะรูปที่ต้องการเปลี่ยน (ไม่ใส่ = ใช้ไฟล์เดิม)
-  async updateOwn(appId, formData, files = null, gas = null, onProgress = null) {
+  async updateOwn(appId, formData, files = null, gas = null, onProgress = null, ctl = null) {
     const say = (m) => { try { if (onProgress) onProgress(m); } catch (_) {} };
     const user = Auth.getUser();
     if (!user) throw new Error('กรุณาเข้าสู่ระบบก่อน');
@@ -189,13 +297,14 @@ const App = {
     if (files && Object.values(files).some(Boolean)) {
       if (!gas || !gas.url || !gas.folderId) throw new Error('ยังไม่ได้ตั้งค่า URL GAS หรือโฟลเดอร์อัปโหลด');
       say('กำลังอัปโหลดเอกสาร...');
-      urls = await this.uploadDocuments(current.citizen_id, files, gas);
+      urls = await this.uploadDocuments(current.citizen_id, files, gas, ctl);
+      if (ctl) ctl.lock('กำลังบันทึกการแก้ไข...');
     }
 
     const updates = { ...formData, ...urls, updated_at: new Date().toISOString() };
     // ฟิลด์ที่ผู้สมัครแก้เองไม่ได้
     ['id','app_id','created_at','role','citizen_id','grade_level','student_code','reading_eval',
-     'reject_reason','exam_room','recorded_by','status'].forEach(k => delete updates[k]);
+     'reject_reason','exam_room','recorded_by','status','exam_result','exam_result_at'].forEach(k => delete updates[k]);
     // ถ้าเคยถูกปฏิเสธ แล้วผู้สมัครแก้ไข → ส่งกลับไปรอตรวจสอบใหม่
     if (current.status === 'REJECTED') updates.status = 'PENDING';
 
@@ -262,6 +371,18 @@ const App = {
     const logDetail = status === 'REJECTED' ? `${appId} → ${status} (เหตุผล: ${rejectReason})` : `${appId} → ${status}`;
     await Utils.logAction('เปลี่ยนสถานะใบสมัคร', adminName || 'SYSTEM', logDetail);
     return data;
+  },
+
+  // บันทึกผลสอบหลายรายการ (result = 'PASS' | 'FAIL' | null เพื่อล้างผล)
+  async setExamResults(appIds, result, adminName) {
+    const now = new Date().toISOString();
+    const upd = { exam_result: result || null, exam_result_at: result ? now : null, updated_at: now };
+    if (adminName) upd.recorded_by = adminName;
+    for (let i = 0; i < appIds.length; i += 100) {
+      const { error } = await sb.from('applications').update(upd).in('app_id', appIds.slice(i, i + 100));
+      if (error) throw new Error(error.message);
+    }
+    await Utils.logAction('บันทึกผลสอบ (หลายรายการ)', adminName || 'SYSTEM', `${result || 'ล้างผล'}: ${appIds.length} รายการ`);
   },
 
   async delete(appId, adminName) {

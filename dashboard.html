@@ -73,6 +73,7 @@
                 <i class="fa-solid fa-file-circle-check text-lg"></i>
               </div>
               <p class="font-bold text-sm text-gray-800">ส่งใบสมัครแล้ว</p>
+              <p class="text-xs text-gray-400 mt-0.5">สมัครเรียบร้อย</p>
             </div>
             
             <div class="text-center flex-1" id="step2">
@@ -80,6 +81,7 @@
                 <i class="fa-solid fa-magnifying-glass text-lg"></i>
               </div>
               <p class="font-bold text-sm text-gray-400" id="step2-text">ตรวจเอกสาร</p>
+              <p class="text-xs text-gray-400 mt-0.5" id="step2-sub">รอตรวจสอบ</p>
             </div>
 
             <div class="text-center flex-1" id="step3">
@@ -87,8 +89,11 @@
                 <i class="fa-solid fa-check text-lg"></i>
               </div>
               <p class="font-bold text-sm text-gray-400" id="step3-text">ประกาศผล</p>
+              <p class="text-xs text-gray-400 mt-0.5" id="step3-sub">รอประกาศผลสอบ</p>
             </div>
           </div>
+
+          <div id="resultBox" class="hidden mt-8"></div>
         </div>
 
         <!-- School Info -->
@@ -150,11 +155,36 @@
         document.getElementById('schoolName').textContent = data.old_school || '-';
         document.getElementById('schoolType').textContent = data.old_school_type || '-';
         
-        if (data.status === 'APPROVED') {
-          document.getElementById('step2-icon').className = 'w-12 h-12 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-md shadow-emerald-500/30';
-          document.getElementById('step2-text').className = 'font-bold text-sm text-gray-800';
-          document.getElementById('step3-icon').className = 'w-12 h-12 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-md shadow-emerald-500/30';
-          document.getElementById('step3-text').className = 'font-bold text-sm text-gray-800';
+        // ---------- ขั้นตอนการดำเนินการ ----------
+        // 1) ส่งใบสมัครแล้ว  = สมัครเรียบร้อย (เสร็จเสมอเมื่อมีใบสมัคร)
+        // 2) ตรวจเอกสาร      = อนุมัติ + มีเลขที่นั่งสอบ + มีห้องสอบ
+        // 3) ประกาศผล        = แอดมินบันทึกผลสอบ ผ่าน/ไม่ผ่าน
+        const DOT = 'w-12 h-12 text-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-md ';
+        const setStep = (n, state, sub) => {
+          const cls = { ok: 'bg-emerald-500 shadow-emerald-500/30', bad: 'bg-rose-500 shadow-rose-500/30', wait: '!bg-gray-200 !text-gray-400 shadow-none' }[state];
+          document.getElementById(`step${n}-icon`).className = DOT + cls;
+          document.getElementById(`step${n}-text`).className = 'font-bold text-sm ' + (state === 'wait' ? 'text-gray-400' : 'text-gray-800');
+          document.getElementById(`step${n}-sub`).textContent = sub;
+        };
+
+        const docsDone = data.status === 'APPROVED' && !!data.student_code && !!data.exam_room;
+        if (data.status === 'REJECTED') setStep(2, 'bad', 'ไม่ผ่านการตรวจเอกสาร');
+        else if (docsDone) setStep(2, 'ok', 'ตรวจเอกสารเรียบร้อย');
+        else if (data.status === 'APPROVED') setStep(2, 'wait', 'อนุมัติแล้ว รอออกห้องสอบ');
+        else setStep(2, 'wait', 'รอตรวจสอบ');
+
+        const box = document.getElementById('resultBox');
+        if (docsDone && data.exam_result === 'PASS') {
+          setStep(3, 'ok', 'ผ่านการสอบ');
+          box.className = 'mt-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center';
+          box.innerHTML = '<i class="fa-solid fa-circle-check text-3xl text-emerald-500 mb-2"></i><p class="font-bold text-emerald-700 text-lg">ผ่านการสอบวัดความรู้</p><p class="text-sm text-emerald-600">ยินดีด้วย! มีสิทธิ์เข้าเรียน กรุณาติดตามประกาศขั้นตอนการรายงานตัวจากโรงเรียน</p>';
+        } else if (docsDone && data.exam_result === 'FAIL') {
+          setStep(3, 'bad', 'ไม่ผ่านการสอบ');
+          box.className = 'mt-8 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-center';
+          box.innerHTML = '<i class="fa-solid fa-circle-xmark text-3xl text-rose-500 mb-2"></i><p class="font-bold text-rose-700 text-lg">ไม่ผ่านการสอบวัดความรู้</p><p class="text-sm text-rose-600">ขอบคุณที่ให้ความสนใจโรงเรียนของเรา หากมีข้อสงสัยกรุณาติดต่อโรงเรียน</p>';
+        } else {
+          setStep(3, 'wait', 'รอประกาศผลสอบ');
+          box.className = 'hidden mt-8';
         }
       } catch (e) {
         Swal.fire('ผิดพลาด', e.message, 'error');
