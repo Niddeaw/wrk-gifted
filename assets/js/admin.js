@@ -7,8 +7,9 @@ let currentApp = null;
 if (user) {
   const adminNameEl = document.getElementById('adminName');
   if (adminNameEl) adminNameEl.textContent = user.name || user.citizen_id;
+  const roleEl = document.getElementById('adminRole');
+  if (roleEl) roleEl.textContent = user.role === 'SUPERUSER' ? 'Super Admin' : 'ผู้ดูแลระบบ';
   loadAll();
-  document.getElementById('globalSearch').addEventListener('input', e => { if (dt) dt.search(e.target.value).draw(); });
 }
 
 async function loadAll() {
@@ -34,8 +35,8 @@ function renderStats() {
 // ฟังก์ชันสลับแท็บ ม.1 / ม.4
 function filterTable(grade) {
   currentGradeFilter = grade;
-  document.getElementById('tab-m1').className = grade === 'ม.1' ? 'px-4 py-1.5 rounded-lg font-bold text-sm bg-blue-600 text-white transition-colors' : 'px-4 py-1.5 rounded-lg font-bold text-sm bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors';
-  document.getElementById('tab-m4').className = grade === 'ม.4' ? 'px-4 py-1.5 rounded-lg font-bold text-sm bg-blue-600 text-white transition-colors' : 'px-4 py-1.5 rounded-lg font-bold text-sm bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors';
+  document.getElementById('tab-m1').className = grade === 'ม.1' ? 'px-4 py-1.5 rounded-lg font-medium text-sm bg-[#465fff] text-white transition-colors' : 'px-4 py-1.5 rounded-lg font-medium text-sm bg-[#f2f4f7] text-[#344054] hover:bg-gray-200 transition-colors';
+  document.getElementById('tab-m4').className = grade === 'ม.4' ? 'px-4 py-1.5 rounded-lg font-medium text-sm bg-[#465fff] text-white transition-colors' : 'px-4 py-1.5 rounded-lg font-medium text-sm bg-[#f2f4f7] text-[#344054] hover:bg-gray-200 transition-colors';
   
   if (dt) dt.clear().rows.add(buildRows()).draw();
 }
@@ -54,6 +55,8 @@ function buildRows() {
   }));
 }
 
+const escT = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
 function renderTable() {
   const rows = buildRows();
 
@@ -67,7 +70,8 @@ function renderTable() {
     columns: [
       { data: 'student_code', render: d => d !== '-' ? `<span class="font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">${d}</span>` : '<span class="text-gray-400">-</span>' },
       { data: 'citizen_id' },
-      { data: 'full_name', render: d => `<span class="font-bold text-gray-800">${d}</span>` },
+      { data: 'full_name', render: (d, t, row) => t !== 'display' ? d :
+        `<div class="flex items-center gap-3"><span class="w-10 h-10 rounded-full bg-[#ecf3ff] text-[#465fff] grid place-items-center font-semibold shrink-0">${escT((row._raw.first_name || '?').charAt(0))}</span><span class="font-medium text-[#101828]">${escT(d)}</span></div>` },
       { data: 'zone_type' },
       { data: 'created_at', render: d => `<span class="text-xs text-gray-500">${Utils.formatThaiDate(d)}</span>` },
       { 
@@ -90,18 +94,34 @@ function renderTable() {
     ],
     order: [[4,'desc']],
     pageLength: 10,
-    language: { url: 'https://cdn.datatables.net/plug-ins/2.3.7/i18n/th.json' },
+    lengthMenu: [5, 10, 25, 50, 100],
+    language: {
+      lengthMenu: 'แสดง _MENU_ รายการ',
+      search: '',
+      searchPlaceholder: 'ค้นหาชื่อ เลข ปชช. เลขสอบ...',
+      info: 'แสดง _START_ ถึง _END_ จาก _TOTAL_ รายการ',
+      infoEmpty: 'ไม่มีข้อมูล',
+      infoFiltered: '(กรองจากทั้งหมด _MAX_ รายการ)',
+      zeroRecords: 'ไม่พบข้อมูลที่ตรงกัน',
+      emptyTable: 'ยังไม่มีผู้สมัคร',
+      paginate: { previous: '‹', next: '›' }
+    },
     layout: {
-      topStart: { 
-        buttons: [
-          { extend:'excelHtml5', text:'<i class="fa-solid fa-file-excel"></i> Excel', className:'bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm mr-2 transition-all' },
-          { extend:'print', text:'<i class="fa-solid fa-print"></i> พิมพ์', className:'bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm transition-all' },
-        ]
-      },
+      topStart: 'pageLength',
+      topEnd: 'search',
       bottomStart: 'info',
-      bottomEnd: 'paging'
+      bottomEnd: { paging: { firstLast: false } }
     }
   });
+
+  // ปุ่ม Excel / พิมพ์ (ส่งออกเฉพาะ 6 คอลัมน์แรก ไม่รวมปุ่มจัดการ)
+  const exp = { columns: [0, 1, 2, 3, 4, 5] };
+  const Btn = DataTable.Buttons || $.fn.dataTable.Buttons;
+  new Btn(dt, { buttons: [
+    { extend: 'excelHtml5', text: '<i class="fa-solid fa-file-excel"></i> Excel', exportOptions: exp, className: 'bg-emerald-600 hover:bg-emerald-700 text-white px-4 h-10 rounded-lg text-sm font-medium' },
+    { extend: 'print', text: '<i class="fa-solid fa-print"></i> พิมพ์', exportOptions: exp, className: 'bg-white border border-[#d0d5dd] hover:bg-gray-50 text-[#344054] px-4 h-10 rounded-lg text-sm font-medium' }
+  ] });
+  dt.buttons().container().appendTo('#exportBox');
 }
 
 function printApp(id) { window.open('print.html?id=' + encodeURIComponent(id), '_blank'); }

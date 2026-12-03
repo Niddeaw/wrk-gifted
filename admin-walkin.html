@@ -67,6 +67,10 @@
           <h1 class="text-xl font-semibold text-[#101828]">เพิ่มผู้สมัคร (Walk-in)</h1>
         </div>
         <div class="flex items-center gap-4">
+          <div class="text-right hidden sm:block">
+            <p class="text-sm font-bold text-gray-800" id="adminName">-</p>
+            <p class="text-xs text-[#465fff] font-medium" id="adminRole">ผู้ดูแลระบบ</p>
+          </div>
           <button onclick="Auth.logout()" class="w-10 h-10 rounded-full bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center transition-colors" title="ออกจากระบบ"><i class="fa-solid fa-power-off"></i></button>
         </div>
       </header>
@@ -296,6 +300,10 @@
   
   <script>
     const user = Auth.requireAuth(['ADMIN','SUPERUSER']);
+    if (user) {
+      document.getElementById('adminName').textContent = user.name || user.citizen_id;
+      document.getElementById('adminRole').textContent = user.role === 'SUPERUSER' ? 'Super Admin' : 'ผู้ดูแลระบบ';
+    }
     let wOldSchoolTS, wParentRelationTS, wFatherJobTS, wMotherJobTS, wParentJobTS;
 
     if (user) {
