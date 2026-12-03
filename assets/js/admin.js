@@ -10,6 +10,12 @@ if (user) {
   if (adminNameEl) adminNameEl.textContent = user.name || user.citizen_id;
   const roleEl = document.getElementById('adminRole');
   if (roleEl) roleEl.textContent = user.role === 'SUPERUSER' ? 'Super Admin' : 'ผู้ดูแลระบบ';
+  
+  // ซ่อนเมนูสำหรับ ADMIN ทั่วไป
+  if (user.role !== 'SUPERUSER') {
+    document.querySelectorAll('[data-super-only]').forEach(el => el.style.display = 'none');
+  }
+  
   loadAll();
 }
 
@@ -123,7 +129,7 @@ function renderTable() {
     }
   });
 
-  // ปุ่ม Excel / พิมพ์ (ส่งออกเฉพาะ 7 คอลัมน์แรก ไม่รวมปุ่มจัดการ)
+  // ปุ่ม Excel / พิมพ์
   const exp = { columns: [1, 2, 3, 4, 5, 6, 7] };
   const Btn = DataTable.Buttons || $.fn.dataTable.Buttons;
   new Btn(dt, { buttons: [
@@ -266,10 +272,17 @@ async function openView(appId) {
   const actions = document.getElementById('appModalActions');
   let h = `<button class="px-5 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 rounded-xl text-sm font-bold text-gray-700 transition-colors" onclick="closeAppModal()">ปิด</button>
            <button class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold transition-colors" onclick="saveApp()"><i class="fa-solid fa-save mr-1"></i> บันทึกการแก้ไข</button>`;
-  if (d.status === 'PENDING') {
-    h += `<button class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-bold transition-colors" onclick="rejectApp('${appId}')"><i class="fa-solid fa-xmark mr-1"></i> ไม่อนุมัติ</button>
-          <button class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition-colors" onclick="approveModal('${appId}')"><i class="fa-solid fa-check mr-1"></i> อนุมัติ</button>`;
+  
+  // 🌟 ตรวจสอบสิทธิ์: ถ้าเป็น SUPERUSER ให้แก้สถานะได้ตลอดเวลา
+  const canEditStatus = (d.status === 'PENDING') || (user.role === 'SUPERUSER');
+
+  if (canEditStatus) {
+    h += `<div class="flex gap-2">
+            <button class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-bold transition-colors" onclick="rejectApp('${appId}')"><i class="fa-solid fa-xmark mr-1"></i> ไม่อนุมัติ</button>
+            <button class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition-colors" onclick="approveModal('${appId}')"><i class="fa-solid fa-check mr-1"></i> อนุมัติ</button>
+          </div>`;
   }
+  
   actions.innerHTML = h;
   await initModalWidgets(d);
   document.getElementById('appModal').classList.remove('hidden');
@@ -294,7 +307,9 @@ async function saveApp() {
   if (data.exam_result && currentApp.status !== 'APPROVED') return Swal.fire('บันทึกผลสอบไม่ได้', 'ต้องอนุมัติใบสมัครก่อน จึงจะบันทึกผลสอบได้', 'warning');
   if (data.exam_result && !(data.student_code || currentApp.student_code)) return Swal.fire('บันทึกผลสอบไม่ได้', 'ผู้สมัครยังไม่มีเลขประจำตัวผู้เข้าสอบ', 'warning');
   if ((data.exam_result || null) !== (currentApp.exam_result || null)) data.exam_result_at = data.exam_result ? new Date().toISOString() : null;
+  
   if (data.student_code && !(await Swal.fire({ title: 'ยืนยันบันทึก?', text: 'บันทึกการแก้ไขข้อมูลใบสมัครนี้', icon: 'question', showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก' })).isConfirmed) return;
+  
   Swal.fire({ title:'กำลังบันทึก...', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
   try {
     await App.update(currentApp.app_id, data, user.name);
@@ -306,6 +321,7 @@ async function saveApp() {
 function approveModal(appId) {
   const d = allData.find(a => a.app_id === appId);
   const prefix = Utils.getPrefix(d);
+  const defaultSeq = (d.student_code && d.student_code.startsWith(prefix)) ? d.student_code.substring(2) : '';
   
   Swal.fire({
     title: 'อนุมัติใบสมัคร',
@@ -313,12 +329,15 @@ function approveModal(appId) {
       <div class="text-left mt-4">
         <label class="block text-sm font-bold mb-2">ผลการอ่าน</label>
         <select id="swal-reading" class="w-full px-4 py-2.5 border rounded-xl mb-4 focus:ring-2 focus:ring-blue-500 outline-none">
-          <option value="">-- เลือก --</option><option value="อ่านคล่อง">อ่านคล่อง</option><option value="อ่านได้">อ่านได้</option><option value="อ่านไม่คล่อง">อ่านไม่คล่อง</option>
+          <option value="">-- เลือก --</option>
+          <option value="อ่านคล่อง" ${d.reading_eval === 'อ่านคล่อง' ? 'selected' : ''}>อ่านคล่อง</option>
+          <option value="อ่านได้" ${d.reading_eval === 'อ่านได้' ? 'selected' : ''}>อ่านได้</option>
+          <option value="อ่านไม่คล่อง" ${d.reading_eval === 'อ่านไม่คล่อง' ? 'selected' : ''}>อ่านไม่คล่อง</option>
         </select>
         <label class="block text-sm font-bold mb-2">เลขผู้เข้าสอบ (3 หลักท้าย)</label>
         <div class="flex gap-3">
           <div class="bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-xl">${prefix || '--'}</div>
-          <input id="swal-seq" type="text" maxlength="3" class="w-full px-4 py-2.5 border rounded-xl text-center font-bold text-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="001" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+          <input id="swal-seq" type="text" maxlength="3" class="w-full px-4 py-2.5 border rounded-xl text-center font-bold text-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="001" value="${defaultSeq}" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
         </div>
       </div>`,
     showCancelButton: true, confirmButtonColor: '#10b981', confirmButtonText: 'ยืนยันอนุมัติ', cancelButtonText: 'ยกเลิก',
@@ -344,6 +363,7 @@ async function rejectApp(appId) {
   const { value: reason } = await Swal.fire({
     title: 'ระบุเหตุผลที่ไม่อนุมัติ',
     input: 'textarea',
+    inputValue: currentApp?.reject_reason || '', // ดึงเหตุผลเดิมมาแก้ไขได้
     inputPlaceholder: 'เช่น เอกสารไม่ครบ, ผลการเรียนไม่ถึงเกณฑ์ ฯลฯ',
     showCancelButton: true,
     confirmButtonColor: '#e11d48',
@@ -437,7 +457,6 @@ async function bulkSetResult(result) {
 
 // ============================================================
 // นำเข้าผลสอบจาก Excel / CSV
-//   คอลัมน์: เลขประจำตัวผู้เข้าสอบ (หรือเลขบัตร ปชช.) + ผลสอบ (ผ่าน/ไม่ผ่าน)
 // ============================================================
 function downloadTemplate() {
   const rows = allData

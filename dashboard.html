@@ -38,15 +38,33 @@
         <div class="absolute top-0 right-0 w-64 h-64 bg-blue-50 rounded-full blur-3xl -mr-20 -mt-20 opacity-60"></div>
         
         <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          <div>
-            <p class="text-blue-600 font-bold text-sm mb-1 uppercase tracking-wider">รหัสใบสมัคร: <span id="appId"></span></p>
-            <h1 class="text-3xl font-bold text-gray-800 mb-3" id="fullName">-</h1>
-            <div id="statusBadge" class="inline-block"></div>
-            <div id="editBox" class="mt-4"></div>
-            <div id="printBox" class="mt-3"></div>
+          
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5 w-full md:w-auto">
+            <!-- รูปนักเรียน -->
+            <div class="w-24 h-28 sm:w-28 sm:h-32 rounded-2xl overflow-hidden bg-gray-100 border-2 border-white shadow-md flex-shrink-0 relative">
+              <img id="studentPhoto" src="" alt="รูปนักเรียน" class="w-full h-full object-cover hidden">
+              <div id="photoPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 bg-gray-50">
+                <i class="fa-solid fa-user text-3xl mb-1"></i>
+                <span class="text-[10px]">ไม่มีรูป</span>
+              </div>
+            </div>
+            
+            <!-- ข้อมูล -->
+            <div>
+              <p class="text-blue-600 font-bold text-sm mb-1 uppercase tracking-wider">รหัสใบสมัคร: <span id="appId"></span></p>
+              <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-3" id="fullName">-</h1>
+              <div id="statusBadge" class="inline-block"></div>
+              
+              <!-- 🌟 เพิ่มส่วนแสดงเหตุผลการไม่อนุมัติ -->
+              <div id="rejectReasonBox" class="mt-2"></div>
+
+              <div id="editBox" class="mt-4"></div>
+              <div id="printBox" class="mt-3"></div>
+            </div>
           </div>
           
-          <div class="flex gap-6 bg-gray-50 p-5 rounded-2xl border border-gray-100 w-full md:w-auto">
+          <!-- สถิติ (เลขสอบ/ห้องสอบ) -->
+          <div class="flex gap-6 bg-gray-50 p-5 rounded-2xl border border-gray-100 w-full md:w-auto shrink-0">
             <div class="text-center flex-1">
               <p class="text-xs text-gray-500 font-medium mb-1">เลขประจำตัวสอบ</p>
               <p class="text-2xl font-bold text-blue-600" id="studentCode">-</p>
@@ -57,6 +75,7 @@
               <p class="text-2xl font-bold text-emerald-600" id="examRoom">-</p>
             </div>
           </div>
+
         </div>
       </div>
 
@@ -131,16 +150,47 @@
         document.getElementById('loading').classList.add('hidden');
         document.getElementById('content').classList.remove('hidden');
 
+        // ดึงข้อมูลรูปภาพ
+        const photoUrl = data.photo_url || data.photo_file_id 
+            ? (data.photo_url || `https://drive.google.com/thumbnail?id=${data.photo_file_id}&sz=w500`) 
+            : null;
+            
+        const imgEl = document.getElementById('studentPhoto');
+        const placeholderEl = document.getElementById('photoPlaceholder');
+
+        if (photoUrl) {
+          imgEl.src = photoUrl;
+          imgEl.classList.remove('hidden');
+          placeholderEl.classList.add('hidden');
+          imgEl.onerror = () => {
+            imgEl.classList.add('hidden');
+            placeholderEl.classList.remove('hidden');
+          };
+        }
+
         document.getElementById('fullName').textContent = `${data.prefix||''}${data.first_name||''} ${data.last_name||''}`.trim();
         document.getElementById('appId').textContent = data.app_id;
         
         let badge = '';
-        if (data.status === 'APPROVED') badge = '<span class="px-4 py-1.5 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-full text-sm font-bold"><i class="fa-solid fa-check-circle mr-1"></i>อนุมัติแล้ว</span>';
-        else if (data.status === 'REJECTED') badge = '<span class="px-4 py-1.5 bg-rose-50 text-rose-600 border border-rose-100 rounded-full text-sm font-bold"><i class="fa-solid fa-times-circle mr-1"></i>ไม่อนุมัติ</span>';
-        else badge = '<span class="px-4 py-1.5 bg-amber-50 text-amber-600 border border-amber-100 rounded-full text-sm font-bold"><i class="fa-solid fa-hourglass-half mr-1"></i>รอตรวจสอบ</span>';
+        let rejectHtml = '';
+        if (data.status === 'APPROVED') {
+          badge = '<span class="px-4 py-1.5 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-full text-sm font-bold"><i class="fa-solid fa-check-circle mr-1"></i>อนุมัติแล้ว</span>';
+        } else if (data.status === 'REJECTED') {
+          badge = '<span class="px-4 py-1.5 bg-rose-50 text-rose-600 border border-rose-100 rounded-full text-sm font-bold"><i class="fa-solid fa-times-circle mr-1"></i>ไม่อนุมัติ</span>';
+          if (data.reject_reason) {
+            rejectHtml = `
+              <div class="inline-block bg-rose-50 border border-rose-200 text-rose-700 px-4 py-2.5 rounded-xl text-sm w-full md:w-auto mt-2 text-left">
+                <i class="fa-solid fa-circle-exclamation mr-1"></i> <b>เหตุผลที่ไม่อนุมัติ:</b> ${data.reject_reason}
+              </div>`;
+          }
+        } else {
+          badge = '<span class="px-4 py-1.5 bg-amber-50 text-amber-600 border border-amber-100 rounded-full text-sm font-bold"><i class="fa-solid fa-hourglass-half mr-1"></i>รอตรวจสอบ</span>';
+        }
+        
         document.getElementById('statusBadge').innerHTML = badge;
+        document.getElementById('rejectReasonBox').innerHTML = rejectHtml; // 🌟 แสดงเหตุผล
 
-        // แก้ไขข้อมูลได้จนกว่าจะอนุมัติ
+        // แก้ไขข้อมูลได้จนกว่าจะอนุมัติ (ถ้าถูกตีกลับก็แก้ไขได้)
         document.getElementById('editBox').innerHTML = data.status === 'APPROVED'
           ? '<p class="text-sm text-gray-500"><i class="fa-solid fa-lock mr-1"></i> ใบสมัครได้รับการอนุมัติแล้ว ไม่สามารถแก้ไขข้อมูลได้</p>'
           : '<a href="register.html?edit=1" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow transition-colors"><i class="fa-solid fa-pen-to-square"></i> แก้ไขข้อมูลการสมัคร</a><p class="text-xs text-gray-400 mt-2">แก้ไขได้จนกว่าจะได้รับการอนุมัติ</p>';
@@ -156,9 +206,6 @@
         document.getElementById('schoolType').textContent = data.old_school_type || '-';
         
         // ---------- ขั้นตอนการดำเนินการ ----------
-        // 1) ส่งใบสมัครแล้ว  = สมัครเรียบร้อย (เสร็จเสมอเมื่อมีใบสมัคร)
-        // 2) ตรวจเอกสาร      = อนุมัติ + มีเลขที่นั่งสอบ + มีห้องสอบ
-        // 3) ประกาศผล        = แอดมินบันทึกผลสอบ ผ่าน/ไม่ผ่าน
         const DOT = 'w-12 h-12 text-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-md ';
         const setStep = (n, state, sub) => {
           const cls = { ok: 'bg-emerald-500 shadow-emerald-500/30', bad: 'bg-rose-500 shadow-rose-500/30', wait: '!bg-gray-200 !text-gray-400 shadow-none' }[state];

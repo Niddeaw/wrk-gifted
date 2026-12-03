@@ -3,9 +3,6 @@
 // ============================================================
 // ============================================================
 // UploadUI — SweetAlert แสดงความคืบหน้าอัปโหลด (ไม่มีปุ่ม OK)
-//   แถบโปรเกรส + ปุ่ม หยุดชั่วคราว / อัปโหลดต่อ / ยกเลิก
-//   หมายเหตุ: GAS รับไฟล์แบบ "ทั้งก้อน" จึงไม่สามารถต่อจากไบต์เดิมได้
-//   "หยุดชั่วคราว" = ยกเลิกคำขอของไฟล์ที่กำลังส่ง (ไฟล์ที่เสร็จแล้วยังอยู่) และ "อัปโหลดต่อ" = ส่งไฟล์นั้นใหม่
 // ============================================================
 const UploadUI = {
   open(title = 'กำลังอัปโหลด') {
@@ -111,7 +108,7 @@ const App = {
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);   // กันพื้นหลังดำเมื่อเป็น PNG โปร่งใส
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
         URL.revokeObjectURL(url);
         const dataUrl = canvas.toDataURL('image/jpeg', quality);
@@ -122,8 +119,6 @@ const App = {
     });
   },
 
-  // ---------- เรียก GAS ----------
-  // ใช้ text/plain เพื่อเลี่ยง CORS preflight (GAS ไม่รองรับ OPTIONS)
   async callGas(gasUrl, payload) {
     const res = await fetch(gasUrl, {
       method: 'POST',
@@ -136,15 +131,12 @@ const App = {
     return json;
   },
 
-  // ---------- เรียก GAS แบบยกเลิกได้ (fetch + AbortController) ----------
-  // ห้ามใช้ XHR ที่ผูก upload.onprogress: จะทำให้เบราว์เซอร์ส่ง CORS preflight (OPTIONS) ซึ่ง GAS ไม่รองรับ
-  // จึงใช้ fetch แบบ text/plain (ไม่มี preflight) และ "ประมาณ" ความคืบหน้าจากเวลา/ขนาดไฟล์แทน
   async callGasAbortable(gasUrl, payload, ctl, onFrac) {
     const ac = new AbortController();
     ctl.xhr = { abort: () => ac.abort() };
     const body = JSON.stringify(payload);
     const t0 = Date.now();
-    const tau = 3000 + body.length / 250;                       // ms — ไฟล์ใหญ่ ใช้เวลาประมาณนานขึ้น
+    const tau = 3000 + body.length / 250;
     const tick = setInterval(() => onFrac(1 - Math.exp(-(Date.now() - t0) / tau)), 150);
     const killer = setTimeout(() => { ctl._timeout = true; ac.abort(); }, 180000);
     try {
@@ -168,8 +160,6 @@ const App = {
     }
   },
 
-  // files = { photo, id_card, transcript } (File) — ส่งมาเฉพาะรูปที่ต้องการอัปโหลดก็ได้
-  // คืนค่าเฉพาะ URL ของรูปที่อัปโหลด เช่น { photo_url, id_card_url, transcript_url }
   async uploadDocuments(citizenId, files, gas, ctl = null) {
     const defs = [
       { key: 'photo',      suffix: 'photo',      col: 'photo_url',      label: 'รูปนักเรียน' },
@@ -185,7 +175,7 @@ const App = {
       const payload = {
         action: 'upload',
         folderId: gas.folderId,
-        fileName: `${citizenId}_${d.suffix}.jpg`,   // ชื่อซ้ำ = GAS ลบไฟล์เก่าให้เอง
+        fileName: `${citizenId}_${d.suffix}.jpg`,
         mimeType, base64,
       };
       let r;
@@ -193,12 +183,12 @@ const App = {
         r = await this.callGas(gas.url, payload);
       } else {
         for (;;) {
-          await ctl.gate();                                   // หยุดรอถ้ากด "หยุดชั่วคราว"
+          await ctl.gate();
           try {
             r = await this.callGasAbortable(gas.url, payload, ctl, f => ctl.progress((i + f * 0.9) / todo.length));
             break;
           } catch (e) {
-            if (e.aborted) { if (ctl.canceled) throw ctl.cancelErr(); continue; }   // ถูกหยุด → วนกลับไปรอที่ gate แล้วส่งไฟล์นี้ใหม่
+            if (e.aborted) { if (ctl.canceled) throw ctl.cancelErr(); continue; }
             throw e;
           }
         }
@@ -209,9 +199,6 @@ const App = {
     return out;
   },
 
-  // ---------- สร้าง PDF จาก Google Slide Template ----------
-  // Placeholder ใน Template:  {{FIRST_NAME}} {{APP_ID}} ... (ชื่อคอลัมน์ตัวพิมพ์ใหญ่)
-  //   รูปภาพ: ใส่กล่องรูป/ข้อความ {{PHOTO_IMAGE}}  {{ID_CARD_IMAGE}}  {{TRANSCRIPT_IMAGE}}
   buildPdfReplacements(d) {
     const r = {};
     Object.entries(d).forEach(([k, v]) => { r[`{{${k.toUpperCase()}}}`] = v == null ? '' : String(v); });
@@ -237,29 +224,22 @@ const App = {
     });
   },
 
-  // ---------- สร้างใบสมัคร ----------
-  // files + gas : ถ้าส่งมา จะอัปโหลดรูป 3 ใบก่อนบันทึก และสร้าง PDF หลังบันทึก
   async create(formData, files = null, gas = null, onProgress = null, ctl = null) {
     const say = (m) => { try { if (onProgress) onProgress(m); } catch (_) {} };
     const user = Auth.getUser();
     const fullName = `${formData.prefix||''}${formData.first_name} ${formData.last_name}`.trim();
 
-    // 1. ถ้ายังไม่ได้ล็อกอิน (สมัครจากหน้า public)
     if (!user) {
       try {
         const authData = await Auth.register(formData.citizen_id, formData.citizen_id, fullName);
-        // ถ้าระบบมี session กลับมา (ปิด confirm email) ให้ล็อกอินเข้าไปเลย
         if (authData.session) {
           await Auth.login(formData.citizen_id, formData.citizen_id);
         }
       } catch (err) {
-        // ถ้าสร้าง user ไม่สำเร็จ (เช่น email ซ้ำ) ให้ข้ามไปแล้วบันทึกใบสมัครต่อ
         console.warn('Auth Register warning:', err.message);
       }
     }
 
-    // 2. อัปโหลดรูป 3 ใบไปที่ Google Drive (ผ่าน GAS) ก่อนบันทึก
-    //    ถ้าอัปโหลดไม่สำเร็จ จะหยุดและไม่บันทึกใบสมัคร (กันใบสมัครที่ไม่มีเอกสาร)
     let urls = {};
     if (files && gas) {
       if (!gas.url || !gas.folderId) throw new Error('ยังไม่ได้ตั้งค่า URL GAS หรือโฟลเดอร์อัปโหลด');
@@ -268,7 +248,6 @@ const App = {
       if (ctl) ctl.lock('กำลังบันทึกใบสมัคร...');
     }
 
-    // 3. insert application (RLS อนุญาตให้ anon บันทึกได้)
     say('กำลังบันทึกใบสมัคร...');
     const payload = { ...formData, ...urls, status: 'PENDING', recorded_by: fullName };
     delete payload.role;
@@ -280,14 +259,11 @@ const App = {
     return data;
   },
 
-  // ---------- ผู้สมัครแก้ไขใบสมัครของตัวเอง (ได้จนกว่าจะอนุมัติ) ----------
-  // files: { photo, id_card, transcript } เลือกมาเฉพาะรูปที่ต้องการเปลี่ยน (ไม่ใส่ = ใช้ไฟล์เดิม)
   async updateOwn(appId, formData, files = null, gas = null, onProgress = null, ctl = null) {
     const say = (m) => { try { if (onProgress) onProgress(m); } catch (_) {} };
     const user = Auth.getUser();
     if (!user) throw new Error('กรุณาเข้าสู่ระบบก่อน');
 
-    // ตรวจสถานะล่าสุดจากฐานข้อมูลทุกครั้ง (ไม่เชื่อค่าที่ค้างในหน้าเว็บ)
     const current = await this.getByAppId(appId);
     if (!current) throw new Error('ไม่พบใบสมัคร');
     if (current.citizen_id !== user.citizen_id) throw new Error('ไม่มีสิทธิ์แก้ไขใบสมัครนี้');
@@ -302,10 +278,8 @@ const App = {
     }
 
     const updates = { ...formData, ...urls, updated_at: new Date().toISOString() };
-    // ฟิลด์ที่ผู้สมัครแก้เองไม่ได้
     ['id','app_id','created_at','role','citizen_id','grade_level','student_code','reading_eval',
      'reject_reason','exam_room','recorded_by','status','exam_result','exam_result_at'].forEach(k => delete updates[k]);
-    // ถ้าเคยถูกปฏิเสธ แล้วผู้สมัครแก้ไข → ส่งกลับไปรอตรวจสอบใหม่
     if (current.status === 'REJECTED') updates.status = 'PENDING';
 
     say('กำลังบันทึกการแก้ไข...');
@@ -350,14 +324,17 @@ const App = {
   async updateStatus(appId, status, studentCode, readingEval, adminName, rejectReason = null) {
     const updates = { status, updated_at: new Date().toISOString() };
     if (adminName) updates.recorded_by = adminName;
-    if (studentCode) updates.student_code = studentCode;
     if (readingEval) updates.reading_eval = readingEval;
-    
-    // อัปเดตเหตุผล (ถ้าไม่ผ่าน) หรือล้างค่า (ถ้าผ่าน)
-    if (status === 'REJECTED' && rejectReason) {
+
+    if (status === 'REJECTED') {
+      // 🌟 เคลียร์ข้อมูลการสอบทิ้ง เพื่อให้คนอื่นสามารถใช้เลขสอบนี้ได้
       updates.reject_reason = rejectReason;
+      updates.student_code = null;
+      updates.exam_room = null;
     } else if (status === 'APPROVED') {
+      // 🌟 ล้างเหตุผลการไม่อนุมัติทิ้ง
       updates.reject_reason = null;
+      updates.student_code = studentCode;
     }
 
     if (studentCode) {
@@ -373,7 +350,6 @@ const App = {
     return data;
   },
 
-  // บันทึกผลสอบหลายรายการ (result = 'PASS' | 'FAIL' | null เพื่อล้างผล)
   async setExamResults(appIds, result, adminName) {
     const now = new Date().toISOString();
     const upd = { exam_result: result || null, exam_result_at: result ? now : null, updated_at: now };
