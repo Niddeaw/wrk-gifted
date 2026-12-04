@@ -29,16 +29,114 @@ async function loadAll() {
   } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
 }
 
+const gradeOf = r => (r.grade_level || 'ม.1');
+
 function renderStats() {
-  const counts = { total: allData.length, pending: 0, approved: 0, rejected: 0 };
+  const c = { Total: [0, 0], Pending: [0, 0], Approved: [0, 0], Rejected: [0, 0] };   // [ม.1, ม.4]
   allData.forEach(r => {
-    if (r.status === 'PENDING') counts.pending++;
-    else if (r.status === 'APPROVED') counts.approved++;
-    else if (r.status === 'REJECTED') counts.rejected++;
+    const g = gradeOf(r) === 'ม.4' ? 1 : 0;
+    c.Total[g]++;
+    if (r.status === 'PENDING') c.Pending[g]++;
+    else if (r.status === 'APPROVED') c.Approved[g]++;
+    else if (r.status === 'REJECTED') c.Rejected[g]++;
   });
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  set('statTotal', counts.total); set('statPending', counts.pending);
-  set('statApproved', counts.approved); set('statRejected', counts.rejected);
+  Object.entries(c).forEach(([k, [m1, m4]]) => { set('stat' + k, m1 + m4); set('stat' + k + 'M1', m1); set('stat' + k + 'M4', m4); });
+  renderCharts();
+}
+
+// ============================================================
+// Charts (Chart.js)
+// ============================================================
+const charts = {};
+const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+// จำนวนใบสมัครต่อวัน (เติมวันที่ไม่มีผู้สมัครเป็น 0 ให้ต่อเนื่อง, แสดงย้อนหลังสูงสุด 45 วัน)
+function dailyCounts(grade) {
+  const map = new Map();
+  allData.filter(r => gradeOf(r) === grade && r.created_at).forEach(r => {
+    const d = new Date(r.created_at); if (isNaN(d)) return;
+    const k = dayKey(d); map.set(k, (map.get(k) || 0) + 1);
+  });
+  if (!map.size) return { labels: [], titles: [], data: [] };
+  const keys = [...map.keys()].sort();
+  const end = new Date(keys[keys.length - 1] + 'T00:00:00');
+  let start = new Date(keys[0] + 'T00:00:00');
+  const cap = new Date(end); cap.setDate(cap.getDate() - 44);
+  if (start < cap) start = cap;
+  const labels = [], titles = [], data = [];
+  for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    labels.push(`${d.getDate()} ${TH_MON[d.getMonth()]}`);
+    titles.push(`${d.getDate()} ${TH_MON[d.getMonth()]} ${d.getFullYear() + 543}`);
+    data.push(map.get(dayKey(d)) || 0);
+  }
+  return { labels, titles, data };
+}
+
+function upsertChart(key, canvasId, config) {
+  if (charts[key]) { charts[key].destroy(); }
+  charts[key] = new Chart(document.getElementById(canvasId), config);
+}
+
+function barConfig(grade, color) {
+  const { labels, titles, data } = dailyCounts(grade);
+  return {
+    type: 'bar',
+    data: { labels, datasets: [{ label: `ผู้สมัคร ${grade}`, data, backgroundColor: color, borderRadius: 6, maxBarThickness: 36 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { title: items => titles[items[0].dataIndex], label: i => ` ${i.parsed.y} ใบสมัคร` } }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { maxRotation: 60, autoSkip: true, font: { size: 11 } } },
+        y: { beginAtZero: true, ticks: { precision: 0, stepSize: 1 }, grid: { color: '#f2f4f7' } }
+      }
+    }
+  };
+}
+
+function renderCharts() {
+  if (typeof Chart === 'undefined') return;
+  Chart.defaults.font.family = "'Anuphan', sans-serif";
+  Chart.defaults.color = '#667085';
+
+  [['M1', 'ม.1', '#465fff'], ['M4', 'ม.4', '#0ba5ec']].forEach(([k, grade, color]) => {
+    const cfg = barConfig(grade, color);
+    document.getElementById('empty' + k).classList.toggle('hidden', cfg.data.labels.length > 0);
+    upsertChart('bar' + k, 'chart' + k, cfg);
+  });
+
+  // Doughnut: อนุมัติแล้ว/รอตรวจสอบ แยก ม.1 ม.4
+  const cnt = (g, st) => allData.filter(r => gradeOf(r) === g && r.status === st).length;
+  const parts = [
+    ['อนุมัติแล้ว ม.1', cnt('ม.1', 'APPROVED'), '#12b76a'],
+    ['รอตรวจสอบ ม.1', cnt('ม.1', 'PENDING'), '#f79009'],
+    ['อนุมัติแล้ว ม.4', cnt('ม.4', 'APPROVED'), '#0ba5ec'],
+    ['รอตรวจสอบ ม.4', cnt('ม.4', 'PENDING'), '#7a5af8'],
+  ];
+  const total = parts.reduce((n, p) => n + p[1], 0);
+  document.getElementById('emptyStatus').classList.toggle('hidden', total > 0);
+  const centerText = {
+    id: 'centerText',
+    afterDraw(chart) {
+      if (!total) return;
+      const { ctx, chartArea: a } = chart;
+      const x = (a.left + a.right) / 2, y = (a.top + a.bottom) / 2;
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#101828'; ctx.font = "700 26px 'Anuphan', sans-serif"; ctx.fillText(total, x, y - 8);
+      ctx.fillStyle = '#667085'; ctx.font = "400 12px 'Anuphan', sans-serif"; ctx.fillText('รายการ', x, y + 14);
+      ctx.restore();
+    }
+  };
+  upsertChart('status', 'chartStatus', {
+    type: 'doughnut',
+    data: { labels: parts.map(p => `${p[0]} (${p[1]})`), datasets: [{ data: parts.map(p => p[1]), backgroundColor: parts.map(p => p[2]), borderWidth: 2, borderColor: '#fff' }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, boxHeight: 12, padding: 12, font: { size: 12 } } } } },
+    plugins: [centerText]
+  });
 }
 
 // ฟังก์ชันสลับแท็บ ม.1 / ม.4
@@ -129,7 +227,7 @@ function renderTable() {
     }
   });
 
-  // ปุ่ม Excel / พิมพ์
+  // ปุ่ม Excel / พิมพ์ (ส่งออกเฉพาะ 7 คอลัมน์แรก ไม่รวมปุ่มจัดการ)
   const exp = { columns: [1, 2, 3, 4, 5, 6, 7] };
   const Btn = DataTable.Buttons || $.fn.dataTable.Buttons;
   new Btn(dt, { buttons: [
@@ -272,17 +370,12 @@ async function openView(appId) {
   const actions = document.getElementById('appModalActions');
   let h = `<button class="px-5 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 rounded-xl text-sm font-bold text-gray-700 transition-colors" onclick="closeAppModal()">ปิด</button>
            <button class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold transition-colors" onclick="saveApp()"><i class="fa-solid fa-save mr-1"></i> บันทึกการแก้ไข</button>`;
-  
   // 🌟 ตรวจสอบสิทธิ์: ถ้าเป็น SUPERUSER ให้แก้สถานะได้ตลอดเวลา
   const canEditStatus = (d.status === 'PENDING') || (user.role === 'SUPERUSER');
-
   if (canEditStatus) {
-    h += `<div class="flex gap-2">
-            <button class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-bold transition-colors" onclick="rejectApp('${appId}')"><i class="fa-solid fa-xmark mr-1"></i> ไม่อนุมัติ</button>
-            <button class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition-colors" onclick="approveModal('${appId}')"><i class="fa-solid fa-check mr-1"></i> อนุมัติ</button>
-          </div>`;
+    h += `<button class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-bold transition-colors" onclick="rejectApp('${appId}')"><i class="fa-solid fa-xmark mr-1"></i> ไม่อนุมัติ</button>
+          <button class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition-colors" onclick="approveModal('${appId}')"><i class="fa-solid fa-check mr-1"></i> อนุมัติ</button>`;
   }
-  
   actions.innerHTML = h;
   await initModalWidgets(d);
   document.getElementById('appModal').classList.remove('hidden');
@@ -307,9 +400,7 @@ async function saveApp() {
   if (data.exam_result && currentApp.status !== 'APPROVED') return Swal.fire('บันทึกผลสอบไม่ได้', 'ต้องอนุมัติใบสมัครก่อน จึงจะบันทึกผลสอบได้', 'warning');
   if (data.exam_result && !(data.student_code || currentApp.student_code)) return Swal.fire('บันทึกผลสอบไม่ได้', 'ผู้สมัครยังไม่มีเลขประจำตัวผู้เข้าสอบ', 'warning');
   if ((data.exam_result || null) !== (currentApp.exam_result || null)) data.exam_result_at = data.exam_result ? new Date().toISOString() : null;
-  
   if (data.student_code && !(await Swal.fire({ title: 'ยืนยันบันทึก?', text: 'บันทึกการแก้ไขข้อมูลใบสมัครนี้', icon: 'question', showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก' })).isConfirmed) return;
-  
   Swal.fire({ title:'กำลังบันทึก...', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
   try {
     await App.update(currentApp.app_id, data, user.name);
@@ -321,7 +412,6 @@ async function saveApp() {
 function approveModal(appId) {
   const d = allData.find(a => a.app_id === appId);
   const prefix = Utils.getPrefix(d);
-  const defaultSeq = (d.student_code && d.student_code.startsWith(prefix)) ? d.student_code.substring(2) : '';
   
   Swal.fire({
     title: 'อนุมัติใบสมัคร',
@@ -329,15 +419,12 @@ function approveModal(appId) {
       <div class="text-left mt-4">
         <label class="block text-sm font-bold mb-2">ผลการอ่าน</label>
         <select id="swal-reading" class="w-full px-4 py-2.5 border rounded-xl mb-4 focus:ring-2 focus:ring-blue-500 outline-none">
-          <option value="">-- เลือก --</option>
-          <option value="อ่านคล่อง" ${d.reading_eval === 'อ่านคล่อง' ? 'selected' : ''}>อ่านคล่อง</option>
-          <option value="อ่านได้" ${d.reading_eval === 'อ่านได้' ? 'selected' : ''}>อ่านได้</option>
-          <option value="อ่านไม่คล่อง" ${d.reading_eval === 'อ่านไม่คล่อง' ? 'selected' : ''}>อ่านไม่คล่อง</option>
+          <option value="">-- เลือก --</option><option value="อ่านคล่อง">อ่านคล่อง</option><option value="อ่านได้">อ่านได้</option><option value="อ่านไม่คล่อง">อ่านไม่คล่อง</option>
         </select>
         <label class="block text-sm font-bold mb-2">เลขผู้เข้าสอบ (3 หลักท้าย)</label>
         <div class="flex gap-3">
           <div class="bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-xl">${prefix || '--'}</div>
-          <input id="swal-seq" type="text" maxlength="3" class="w-full px-4 py-2.5 border rounded-xl text-center font-bold text-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="001" value="${defaultSeq}" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+          <input id="swal-seq" type="text" maxlength="3" class="w-full px-4 py-2.5 border rounded-xl text-center font-bold text-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="001" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
         </div>
       </div>`,
     showCancelButton: true, confirmButtonColor: '#10b981', confirmButtonText: 'ยืนยันอนุมัติ', cancelButtonText: 'ยกเลิก',
@@ -363,7 +450,6 @@ async function rejectApp(appId) {
   const { value: reason } = await Swal.fire({
     title: 'ระบุเหตุผลที่ไม่อนุมัติ',
     input: 'textarea',
-    inputValue: currentApp?.reject_reason || '', // ดึงเหตุผลเดิมมาแก้ไขได้
     inputPlaceholder: 'เช่น เอกสารไม่ครบ, ผลการเรียนไม่ถึงเกณฑ์ ฯลฯ',
     showCancelButton: true,
     confirmButtonColor: '#e11d48',
@@ -457,6 +543,7 @@ async function bulkSetResult(result) {
 
 // ============================================================
 // นำเข้าผลสอบจาก Excel / CSV
+//   คอลัมน์: เลขประจำตัวผู้เข้าสอบ (หรือเลขบัตร ปชช.) + ผลสอบ (ผ่าน/ไม่ผ่าน)
 // ============================================================
 function downloadTemplate() {
   const rows = allData

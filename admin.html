@@ -142,6 +142,7 @@
             <div>
               <p class="text-sm text-gray-500 font-medium mb-1">ผู้สมัครทั้งหมด</p>
               <h3 class="text-2xl font-bold text-gray-800" id="statTotal">0</h3>
+              <p class="text-xs text-gray-500 mt-1"><span class="text-[#465fff] font-medium">ม.1</span> <b id="statTotalM1">0</b> <span class="mx-1 text-gray-300">|</span> <span class="text-[#0ba5ec] font-medium">ม.4</span> <b id="statTotalM4">0</b></p>
             </div>
           </div>
           <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex items-center gap-4">
@@ -150,6 +151,7 @@
             <div>
               <p class="text-sm text-gray-500 font-medium mb-1">รอตรวจสอบ</p>
               <h3 class="text-2xl font-bold text-gray-800" id="statPending">0</h3>
+              <p class="text-xs text-gray-500 mt-1"><span class="text-[#465fff] font-medium">ม.1</span> <b id="statPendingM1">0</b> <span class="mx-1 text-gray-300">|</span> <span class="text-[#0ba5ec] font-medium">ม.4</span> <b id="statPendingM4">0</b></p>
             </div>
           </div>
           <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex items-center gap-4">
@@ -159,6 +161,7 @@
             <div>
               <p class="text-sm text-gray-500 font-medium mb-1">อนุมัติแล้ว</p>
               <h3 class="text-2xl font-bold text-gray-800" id="statApproved">0</h3>
+              <p class="text-xs text-gray-500 mt-1"><span class="text-[#465fff] font-medium">ม.1</span> <b id="statApprovedM1">0</b> <span class="mx-1 text-gray-300">|</span> <span class="text-[#0ba5ec] font-medium">ม.4</span> <b id="statApprovedM4">0</b></p>
             </div>
           </div>
           <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex items-center gap-4">
@@ -167,7 +170,27 @@
             <div>
               <p class="text-sm text-gray-500 font-medium mb-1">ไม่อนุมัติ</p>
               <h3 class="text-2xl font-bold text-gray-800" id="statRejected">0</h3>
+              <p class="text-xs text-gray-500 mt-1"><span class="text-[#465fff] font-medium">ม.1</span> <b id="statRejectedM1">0</b> <span class="mx-1 text-gray-300">|</span> <span class="text-[#0ba5ec] font-medium">ม.4</span> <b id="statRejectedM4">0</b></p>
             </div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <div class="bg-white rounded-2xl border border-[#e4e7ec] p-5">
+            <h3 class="text-base font-medium text-[#101828] mb-1"><i class="fa-solid fa-chart-column text-[#465fff] mr-2"></i>ผู้สมัคร ม.1 ตามวันที่สมัคร</h3>
+            <p class="text-xs text-gray-400 mb-3">จำนวนใบสมัครต่อวัน</p>
+            <div class="relative h-64"><canvas id="chartM1"></canvas><p id="emptyM1" class="hidden absolute inset-0 flex items-center justify-center text-sm text-gray-400">ยังไม่มีข้อมูล</p></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-[#e4e7ec] p-5">
+            <h3 class="text-base font-medium text-[#101828] mb-1"><i class="fa-solid fa-chart-column text-[#0ba5ec] mr-2"></i>ผู้สมัคร ม.4 ตามวันที่สมัคร</h3>
+            <p class="text-xs text-gray-400 mb-3">จำนวนใบสมัครต่อวัน</p>
+            <div class="relative h-64"><canvas id="chartM4"></canvas><p id="emptyM4" class="hidden absolute inset-0 flex items-center justify-center text-sm text-gray-400">ยังไม่มีข้อมูล</p></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-[#e4e7ec] p-5">
+            <h3 class="text-base font-medium text-[#101828] mb-1"><i class="fa-solid fa-chart-pie text-[#12b76a] mr-2"></i>สถานะผู้สมัคร แยกระดับชั้น</h3>
+            <p class="text-xs text-gray-400 mb-3">อนุมัติแล้ว / รอตรวจสอบ</p>
+            <div class="relative h-64"><canvas id="chartStatus"></canvas><p id="emptyStatus" class="hidden absolute inset-0 flex items-center justify-center text-sm text-gray-400">ยังไม่มีข้อมูล</p></div>
           </div>
         </div>
 
@@ -252,6 +275,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/th.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
