@@ -176,6 +176,7 @@
                 <div><label class="ta-label">ตำบล <span class="text-rose-500">*</span></label><input id="os_sub_district" name="old_school_sub_district" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
                 <div><label class="ta-label">อำเภอ <span class="text-rose-500">*</span></label><input id="os_district" name="old_school_district" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
                 <div><label class="ta-label">จังหวัด <span class="text-rose-500">*</span></label><input id="os_province" name="old_school_province" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
+                <div><label class="ta-label">รหัสไปรษณีย์ <span class="text-rose-500">*</span></label><input id="os_zipcode" name="old_school_zipcode" required class="ta-input" placeholder="หากไม่มีให้ใส่ -"></div>
                 <div>
                   <label class="ta-label">ประเภท ร.ร.เดิม <span class="text-rose-500">*</span></label>
                   <select name="old_school_type" required class="ta-input">
@@ -314,7 +315,7 @@
       const syncAddress = FormHelpers.initCopyAddress('wCopyAddress');
       FormHelpers.bindThailand({ sub: 'w_sub_district', dist: 'w_district', prov: 'w_province', zip: 'w_zipcode' }, syncAddress);
       FormHelpers.bindThailand({ sub: 'cur_sub_district', dist: 'cur_district', prov: 'cur_province', zip: 'cur_zipcode' });
-      FormHelpers.bindThailand({ sub: 'os_sub_district', dist: 'os_district', prov: 'os_province' });
+      FormHelpers.bindThailand({ sub: 'os_sub_district', dist: 'os_district', prov: 'os_province', zip: 'os_zipcode' });
 
       // 3. โหลด Options
       (async () => {

@@ -181,7 +181,7 @@ function renderTable() {
       { data: 'student_code', render: d => d !== '-' ? `<span class="font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">${d}</span>` : '<span class="text-gray-400">-</span>' },
       { data: 'citizen_id' },
       { data: 'full_name', render: (d, t, row) => t !== 'display' ? d :
-        `<div class="flex items-center gap-3"><span class="w-10 h-10 rounded-full bg-[#ecf3ff] text-[#465fff] grid place-items-center font-semibold shrink-0">${escT((row._raw.first_name || '?').charAt(0))}</span><span class="font-medium text-[#101828]">${escT(d)}</span></div>` },
+        `<span class="font-medium text-[#101828]">${escT(d)}</span>` },
       { data: 'zone_type' },
       { data: 'created_at', render: d => `<span class="text-xs text-gray-500">${Utils.formatThaiDate(d)}</span>` },
       { 
@@ -253,7 +253,7 @@ const FIELD_GROUPS = [
   { t: '4. ที่อยู่ปัจจุบัน', f: [['current_house_no','เลขที่'], ['current_moo','หมู่'], ['current_soi','ถนน/ซอย'], ['current_zipcode','รหัสไปรษณีย์'],
       ['current_sub_district','ตำบล'], ['current_district','อำเภอ'], ['current_province','จังหวัด']] },
   { t: '5. โรงเรียนเดิมและผลการเรียน', f: [['old_school','โรงเรียนเดิม'], ['old_school_type','ประเภท','select',['','รัฐบาล','เอกชน']],
-      ['old_school_sub_district','ตำบล (ร.ร.เดิม)'], ['old_school_district','อำเภอ (ร.ร.เดิม)'], ['old_school_province','จังหวัด (ร.ร.เดิม)'],
+      ['old_school_sub_district','ตำบล (ร.ร.เดิม)'], ['old_school_district','อำเภอ (ร.ร.เดิม)'], ['old_school_province','จังหวัด (ร.ร.เดิม)'], ['old_school_zipcode','รหัสไปรษณีย์ (ร.ร.เดิม)'],
       ['gpa_total','GPA รวม','number'], ['gpa_math','GPA คณิตศาสตร์','number'], ['gpa_science','GPA วิทยาศาสตร์','number'], ['gpa_english','GPA ภาษาอังกฤษ','number']] },
   { t: '6. ข้อมูลผู้ปกครอง', f: [['father_name','ชื่อ-สกุล บิดา'], ['father_job','อาชีพบิดา','job'], ['father_income','รายได้บิดา/ปี','number'], ['father_phone','โทรศัพท์บิดา'],
       ['mother_name','ชื่อ-สกุล มารดา'], ['mother_job','อาชีพมารดา','job'], ['mother_income','รายได้มารดา/ปี','number'], ['mother_phone','โทรศัพท์มารดา'],
@@ -338,7 +338,7 @@ async function initModalWidgets(d) {
   // 2) Autocomplete ที่อยู่ 3 จุด
   FormHelpers.bindThailand({ sub: 'f_sub_district', dist: 'f_district', prov: 'f_province', zip: 'f_zipcode' });
   FormHelpers.bindThailand({ sub: 'f_current_sub_district', dist: 'f_current_district', prov: 'f_current_province', zip: 'f_current_zipcode' });
-  FormHelpers.bindThailand({ sub: 'f_old_school_sub_district', dist: 'f_old_school_district', prov: 'f_old_school_province' });
+  FormHelpers.bindThailand({ sub: 'f_old_school_sub_district', dist: 'f_old_school_district', prov: 'f_old_school_province', zip: 'f_old_school_zipcode' });
 
   // 3) อาชีพ → Tom Select (ตัวเลือกจากตั้งค่าระบบ, พิมพ์เพิ่มเองได้)
   const opts = await getJobOptions();

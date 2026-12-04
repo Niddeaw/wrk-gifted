@@ -125,6 +125,7 @@ window.generateAdmissionPDF = async function(appId) {
       "{{OLD_SUB_DISTRICT}}": app.old_school_sub_district || '-',
       "{{OLD_DISTRICT}}": app.old_school_district || '-',
       "{{OLD_PROVINCE}}": app.old_school_province || '-',
+      "{{OLD_ZIPCODE}}": app.old_school_zipcode || '-',
       "{{GPA_TOTAL}}": app.gpa_total || '-',
       "{{GPA_MATH}}": app.gpa_math || '-',
       "{{GPA_SCIENCE}}": app.gpa_science || '-',
