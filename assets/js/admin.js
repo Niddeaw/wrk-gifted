@@ -368,7 +368,11 @@ async function openView(appId) {
   document.getElementById('appModalBody').innerHTML = buildModalHTML(d);
 
   const actions = document.getElementById('appModalActions');
-  let h = `<button class="px-5 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 rounded-xl text-sm font-bold text-gray-700 transition-colors" onclick="closeAppModal()">ปิด</button>
+  // เฉพาะ SUPERUSER: ปุ่มรีเซ็ตรหัสผ่านของผู้สมัครรายนี้
+  const resetBtn = user.role === 'SUPERUSER'
+    ? `<button class="px-5 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-sm font-bold transition-colors mr-auto" onclick="resetApplicantPw()"><i class="fa-solid fa-key mr-1"></i> รีเซ็ตรหัสผ่าน</button>`
+    : '';
+  let h = `${resetBtn}<button class="px-5 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 rounded-xl text-sm font-bold text-gray-700 transition-colors" onclick="closeAppModal()">ปิด</button>
            <button class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold transition-colors" onclick="saveApp()"><i class="fa-solid fa-save mr-1"></i> บันทึกการแก้ไข</button>`;
   // 🌟 ตรวจสอบสิทธิ์: ถ้าเป็น SUPERUSER ให้แก้สถานะได้ตลอดเวลา
   const canEditStatus = (d.status === 'PENDING') || (user.role === 'SUPERUSER');
@@ -379,6 +383,20 @@ async function openView(appId) {
   actions.innerHTML = h;
   await initModalWidgets(d);
   document.getElementById('appModal').classList.remove('hidden');
+}
+
+// SUPERUSER: รีเซ็ตรหัสผ่านของผู้สมัครในใบสมัครที่เปิดอยู่ (หาบัญชีจากเลขบัตรประชาชน)
+async function resetApplicantPw() {
+  if (user.role !== 'SUPERUSER' || !currentApp) return;
+  const cid = currentApp.citizen_id;
+  Swal.fire({ title: 'กำลังค้นหาบัญชีผู้สมัคร...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  try {
+    const rows = await Auth.searchUsers(cid);
+    const p = rows.find(r => r.citizen_id === cid);
+    if (!p) { Swal.fire('ไม่พบบัญชี', 'ไม่พบบัญชีผู้ใช้ของผู้สมัครรายนี้ (อาจไม่ได้สร้างบัญชีตอนสมัคร)', 'warning'); return; }
+    Swal.close();
+    await Auth.resetPasswordDialog(p);
+  } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
 }
 
 function closeAppModal() { document.getElementById('appModal').classList.add('hidden'); }

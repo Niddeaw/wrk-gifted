@@ -189,47 +189,9 @@ document.getElementById('addStaffForm').onsubmit = async (e) => {
 // ============================================================
 // 5. รีเซ็ตรหัสผ่านผู้ใช้ทุกคน (ผู้สมัคร / เจ้าหน้าที่) — เฉพาะ Super Admin
 // ============================================================
-function randomPassword(n = 8) {
-  const chars = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // ตัดตัวที่อ่านสับสน (l, I, O, 0, 1)
-  const a = new Uint32Array(n);
-  crypto.getRandomValues(a);
-  return Array.from(a, x => chars[x % chars.length]).join('');
-}
-
-async function resetPw(id) {
+function resetPw(id) {
   const u = userCache.get(id);
-  if (!u) return;
-  const isApplicant = u.role === 'USER';
-  const r = await Swal.fire({
-    title: 'รีเซ็ตรหัสผ่าน',
-    html: `<div class="text-left text-sm">
-        <p class="mb-3">ผู้ใช้: <b>${escHtml(u.full_name || '-')}</b> <span class="font-mono text-gray-500">(${escHtml(u.citizen_id)})</span></p>
-        <label class="block font-bold mb-1">รหัสผ่านใหม่</label>
-        <div class="flex gap-2">
-          <input id="rp-new" type="text" autocomplete="off" class="swal2-input !m-0 flex-1" value="${isApplicant ? escHtml(u.citizen_id) : ''}" placeholder="อย่างน้อย 6 ตัวอักษร">
-          <button type="button" id="rp-gen" class="px-4 rounded-lg bg-gray-100 hover:bg-gray-200 font-bold">สุ่ม</button>
-        </div>
-        <p class="text-xs text-gray-500 mt-2">${isApplicant ? 'ค่าเริ่มต้นคือเลขบัตรประชาชน (รหัสผ่านตอนสมัคร)' : 'แจ้งรหัสนี้ให้เจ้าหน้าที่ และแนะนำให้เปลี่ยนรหัสผ่านเองหลังเข้าสู่ระบบ'} · ผู้ใช้จะถูกออกจากระบบทุกอุปกรณ์</p>
-      </div>`,
-    didOpen: () => { document.getElementById('rp-gen').onclick = () => { document.getElementById('rp-new').value = randomPassword(); }; },
-    showCancelButton: true, confirmButtonColor: '#2563eb', confirmButtonText: 'รีเซ็ตรหัสผ่าน', cancelButtonText: 'ยกเลิก',
-    preConfirm: () => {
-      const v = document.getElementById('rp-new').value.trim();
-      if (v.length < 6) { Swal.showValidationMessage('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'); return false; }
-      return v;
-    }
-  });
-  if (!r.isConfirmed) return;
-
-  Swal.fire({ title: 'กำลังรีเซ็ต...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-  try {
-    await Auth.resetPassword(id, r.value);
-    await Utils.logAction('รีเซ็ตรหัสผ่านผู้ใช้', user.name, `ผู้ใช้: ${u.citizen_id} (${u.full_name || '-'})`);   // ไม่บันทึกรหัสผ่านลง log
-    Swal.fire({ icon: 'success', title: 'รีเซ็ตรหัสผ่านแล้ว', confirmButtonColor: '#2563eb',
-      html: `รหัสผ่านใหม่ของ <b>${escHtml(u.full_name || u.citizen_id)}</b><br><span class="font-mono text-xl font-bold select-all">${escHtml(r.value)}</span>` });
-  } catch (e) {
-    Swal.fire('ผิดพลาด', e.message, 'error');
-  }
+  if (u) return Auth.resetPasswordDialog(u);
 }
 
 async function searchUsersForReset() {

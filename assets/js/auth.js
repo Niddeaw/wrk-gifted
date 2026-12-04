@@ -105,14 +105,33 @@ const Auth = {
   async changePasswordDialog() {
     const u = this.getUser();
     if (!u) return;
-    const inp = 'class="swal2-input !w-full !m-0 !mb-3" autocomplete="off"';
+    // ช่องรหัสผ่านพร้อมไอคอนดวงตา (กดเพื่อแสดง/ซ่อนรหัส) — ใช้ inline style + SVG เพื่อให้แสดงแน่นอนในทุกหน้า
+    const EYE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    const field = (id, label) => `<label style="display:block;margin-bottom:4px">${label}</label>
+        <div style="position:relative;margin-bottom:14px">
+          <input id="${id}" type="password" class="swal2-input" autocomplete="off"
+            style="width:100%;max-width:100%;margin:0;box-sizing:border-box;padding-right:48px">
+          <button type="button" data-eye="${id}" tabindex="-1" title="แสดง/ซ่อนรหัสผ่าน"
+            style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:#6b7280">${EYE}</button>
+        </div>`;
     const r = await Swal.fire({
       title: 'เปลี่ยนรหัสผ่าน',
       html: `<div class="text-left text-sm font-bold">
-          <label>รหัสผ่านปัจจุบัน</label><input id="cp-cur" type="password" ${inp}>
-          <label>รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</label><input id="cp-new" type="password" ${inp}>
-          <label>ยืนยันรหัสผ่านใหม่</label><input id="cp-new2" type="password" ${inp}>
+          ${field('cp-cur', 'รหัสผ่านปัจจุบัน')}
+          ${field('cp-new', 'รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)')}
+          ${field('cp-new2', 'ยืนยันรหัสผ่านใหม่')}
         </div>`,
+      didOpen: () => {
+        document.querySelectorAll('[data-eye]').forEach(btn => {
+          btn.onclick = () => {
+            const el = document.getElementById(btn.dataset.eye);
+            const show = el.type === 'password';
+            el.type = show ? 'text' : 'password';
+            btn.innerHTML = show ? EYE_OFF : EYE;
+          };
+        });
+      },
       focusConfirm: false, showCancelButton: true, confirmButtonColor: '#2563eb',
       confirmButtonText: 'บันทึกรหัสผ่านใหม่', cancelButtonText: 'ยกเลิก',
       preConfirm: () => {
@@ -145,6 +164,49 @@ const Auth = {
   async resetPassword(targetId, newPw) {
     const { error } = await sb.rpc('admin_reset_password', { target_id: targetId, new_password: newPw });
     if (error) throw new Error(error.message);
+  },
+
+  // กล่องโต้ตอบรีเซ็ตรหัสผ่าน (ใช้ร่วมกันทั้งหน้าจัดการเจ้าหน้าที่และหน้ารายละเอียดผู้สมัคร)
+  // u = { id, citizen_id, full_name, role }
+  async resetPasswordDialog(u) {
+    const actor = this.getUser();
+    if (!u || !actor || actor.role !== 'SUPERUSER') return;
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rand = (n = 8) => {
+      const chars = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // ตัดตัวที่อ่านสับสน (l, I, O, 0, 1)
+      const a = new Uint32Array(n); crypto.getRandomValues(a);
+      return Array.from(a, x => chars[x % chars.length]).join('');
+    };
+    const isApplicant = u.role === 'USER';
+    const r = await Swal.fire({
+      title: 'รีเซ็ตรหัสผ่าน',
+      html: `<div style="text-align:left;font-size:14px">
+          <p style="margin-bottom:12px">ผู้ใช้: <b>${esc(u.full_name || '-')}</b> <span style="font-family:monospace;color:#6b7280">(${esc(u.citizen_id)})</span></p>
+          <label style="display:block;font-weight:700;margin-bottom:4px">รหัสผ่านใหม่</label>
+          <div style="display:flex;gap:8px">
+            <input id="rp-new" type="text" autocomplete="off" class="swal2-input" style="margin:0;flex:1;min-width:0" value="${isApplicant ? esc(u.citizen_id) : ''}" placeholder="อย่างน้อย 6 ตัวอักษร">
+            <button type="button" id="rp-gen" style="padding:0 16px;border-radius:8px;border:0;background:#f3f4f6;font-weight:700;cursor:pointer">สุ่ม</button>
+          </div>
+          <p style="font-size:12px;color:#6b7280;margin-top:8px">${isApplicant ? 'ค่าเริ่มต้นคือเลขบัตรประชาชน (รหัสผ่านตอนสมัคร)' : 'แจ้งรหัสนี้ให้เจ้าหน้าที่ และแนะนำให้เปลี่ยนรหัสผ่านเองหลังเข้าสู่ระบบ'} · ผู้ใช้จะถูกออกจากระบบทุกอุปกรณ์</p>
+        </div>`,
+      didOpen: () => { document.getElementById('rp-gen').onclick = () => { document.getElementById('rp-new').value = rand(); }; },
+      showCancelButton: true, confirmButtonColor: '#2563eb', confirmButtonText: 'รีเซ็ตรหัสผ่าน', cancelButtonText: 'ยกเลิก',
+      preConfirm: () => {
+        const v = document.getElementById('rp-new').value.trim();
+        if (v.length < 6) { Swal.showValidationMessage('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'); return false; }
+        return v;
+      }
+    });
+    if (!r.isConfirmed) return;
+    Swal.fire({ title: 'กำลังรีเซ็ต...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    try {
+      await this.resetPassword(u.id, r.value);
+      await Utils.logAction('รีเซ็ตรหัสผ่านผู้ใช้', actor.name, `ผู้ใช้: ${u.citizen_id} (${u.full_name || '-'})`);   // ไม่บันทึกรหัสผ่านลง log
+      Swal.fire({ icon: 'success', title: 'รีเซ็ตรหัสผ่านแล้ว', confirmButtonColor: '#2563eb',
+        html: `รหัสผ่านใหม่ของ <b>${esc(u.full_name || u.citizen_id)}</b><br><span style="font-family:monospace;font-size:20px;font-weight:700;user-select:all">${esc(r.value)}</span>` });
+    } catch (e) {
+      Swal.fire('ผิดพลาด', e.message, 'error');
+    }
   },
 
   getUser() {
