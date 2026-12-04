@@ -37,6 +37,7 @@
           <h1 class="text-xl font-bold text-gray-800">จัดการเจ้าหน้าที่</h1>
         </div>
         <div class="flex items-center gap-4">
+          <button onclick="Auth.changePasswordDialog()" class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition-colors" title="เปลี่ยนรหัสผ่าน"><i class="fa-solid fa-key"></i></button>
           <button onclick="Auth.logout()" class="w-10 h-10 rounded-full bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center transition-colors" title="ออกจากระบบ"><i class="fa-solid fa-power-off"></i></button>
         </div>
       </header>
@@ -69,6 +70,33 @@
                   <tr><td colspan="5" class="text-center py-8 text-gray-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i> กำลังโหลด...</td></tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          <!-- รีเซ็ตรหัสผ่านผู้ใช้ทุกคน (รวมผู้สมัคร) -->
+          <div class="mt-10">
+            <h2 class="text-2xl font-bold text-gray-800">รีเซ็ตรหัสผ่านผู้ใช้</h2>
+            <p class="text-gray-500 text-sm mt-1 mb-4">ค้นหาผู้สมัครหรือเจ้าหน้าที่ด้วยเลขบัตรประชาชน / Username / ชื่อ แล้วกำหนดรหัสผ่านใหม่ให้</p>
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+              <div class="p-4 flex gap-3 border-b border-gray-100">
+                <input id="userSearch" type="text" placeholder="พิมพ์เลขบัตรประชาชน, Username หรือชื่อ..." class="flex-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                <button onclick="searchUsersForReset()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 rounded-xl transition-colors"><i class="fa-solid fa-magnifying-glass mr-2"></i>ค้นหา</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-gray-50 text-gray-500 text-sm border-b border-gray-200">
+                      <th class="px-6 py-3 font-medium">ชื่อ-นามสกุล</th>
+                      <th class="px-6 py-3 font-medium">เลขบัตร / Username</th>
+                      <th class="px-6 py-3 font-medium text-center">ประเภท</th>
+                      <th class="px-6 py-3 font-medium text-center">จัดการ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="userResultBody" class="text-sm divide-y divide-gray-100">
+                    <tr><td colspan="4" class="text-center py-6 text-gray-400">พิมพ์อย่างน้อย 2 ตัวอักษรแล้วกดค้นหา</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>

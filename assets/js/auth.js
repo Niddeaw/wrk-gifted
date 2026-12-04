@@ -88,6 +88,65 @@ const Auth = {
     }
   },
 
+  // ---------- เปลี่ยนรหัสผ่านของตัวเอง (ผู้สมัคร / เจ้าหน้าที่) ----------
+  async changePassword(currentPw, newPw) {
+    const { data: { user: au } } = await sb.auth.getUser();
+    if (!au || !au.email) throw new Error('ไม่พบข้อมูลบัญชี กรุณาเข้าสู่ระบบใหม่');
+    // ยืนยันตัวตนด้วยรหัสผ่านเดิมก่อน
+    const { error: e1 } = await sb.auth.signInWithPassword({ email: au.email, password: currentPw });
+    if (e1) throw new Error('รหัสผ่านปัจจุบันไม่ถูกต้อง');
+    const { error } = await sb.auth.updateUser({ password: newPw });
+    if (error) {
+      if (/different|same/i.test(error.message)) throw new Error('รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม');
+      throw new Error('เปลี่ยนรหัสผ่านไม่สำเร็จ: ' + error.message);
+    }
+  },
+
+  async changePasswordDialog() {
+    const u = this.getUser();
+    if (!u) return;
+    const inp = 'class="swal2-input !w-full !m-0 !mb-3" autocomplete="off"';
+    const r = await Swal.fire({
+      title: 'เปลี่ยนรหัสผ่าน',
+      html: `<div class="text-left text-sm font-bold">
+          <label>รหัสผ่านปัจจุบัน</label><input id="cp-cur" type="password" ${inp}>
+          <label>รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</label><input id="cp-new" type="password" ${inp}>
+          <label>ยืนยันรหัสผ่านใหม่</label><input id="cp-new2" type="password" ${inp}>
+        </div>`,
+      focusConfirm: false, showCancelButton: true, confirmButtonColor: '#2563eb',
+      confirmButtonText: 'บันทึกรหัสผ่านใหม่', cancelButtonText: 'ยกเลิก',
+      preConfirm: () => {
+        const cur = document.getElementById('cp-cur').value;
+        const nw = document.getElementById('cp-new').value;
+        const nw2 = document.getElementById('cp-new2').value;
+        if (!cur || !nw || !nw2) { Swal.showValidationMessage('กรุณากรอกให้ครบทุกช่อง'); return false; }
+        if (nw.length < 6) { Swal.showValidationMessage('รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร'); return false; }
+        if (nw !== nw2) { Swal.showValidationMessage('ยืนยันรหัสผ่านใหม่ไม่ตรงกัน'); return false; }
+        if (nw === cur) { Swal.showValidationMessage('รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม'); return false; }
+        return { cur, nw };
+      }
+    });
+    if (!r.isConfirmed) return;
+    Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    try {
+      await this.changePassword(r.value.cur, r.value.nw);
+      await Utils.logAction('เปลี่ยนรหัสผ่าน', u.name, `ผู้ใช้: ${u.citizen_id}`);
+      Swal.fire({ icon: 'success', title: 'เปลี่ยนรหัสผ่านเรียบร้อย', text: 'ใช้รหัสผ่านใหม่ในการเข้าสู่ระบบครั้งต่อไป', confirmButtonColor: '#2563eb' });
+    } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
+  },
+
+  // ---------- Super Admin: รีเซ็ตรหัสผ่านผู้ใช้ทุกคน (เรียกผ่าน SQL function ใน Supabase) ----------
+  async searchUsers(term) {
+    const { data, error } = await sb.rpc('admin_search_users', { term: String(term || '').trim() });
+    if (error) throw new Error(error.message);
+    return data || [];
+  },
+
+  async resetPassword(targetId, newPw) {
+    const { error } = await sb.rpc('admin_reset_password', { target_id: targetId, new_password: newPw });
+    if (error) throw new Error(error.message);
+  },
+
   getUser() {
     try { return JSON.parse(sessionStorage.getItem('wrk_user')); }
     catch { return null; }

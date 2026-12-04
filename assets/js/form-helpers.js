@@ -103,6 +103,50 @@ const FormHelpers = {
   },
 
   // ----------------------------------------------------------
+  // 2.1) ช่องค้นหาโรงเรียนเดิม (TomSelect + ค้นจากตาราง schools)
+  //      เลือกแล้วเติม ตำบล/อำเภอ/จังหวัด/รหัสไปรษณีย์ ให้อัตโนมัติ
+  //      ids = { sub, dist, prov, zip } → id ของ input ปลายทาง
+  //      พิมพ์ชื่อที่ไม่มีในรายการได้ (create) แล้วกรอกที่อยู่เอง
+  // ----------------------------------------------------------
+  initSchoolSelect(selector, ids) {
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+      c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fill = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || '-'; };
+    const ts = new TomSelect(selector, {
+      valueField: 'value', labelField: 'text', searchField: ['text', 'addr'],
+      maxItems: 1, create: true, persist: false,
+      loadThrottle: 300, shouldLoad: q => q.trim().length >= 2,
+      score: () => () => 1,                       // กรองที่ฐานข้อมูลแล้ว ไม่กรองซ้ำในเบราว์เซอร์
+      sortField: [{ field: '$order' }],
+      load: (q, cb) => {
+        App.searchSchools(q)
+          .then(rows => { ts.clearOptions(); cb(rows); })   // clearOptions คงตัวเลือกที่เลือกไว้
+          .catch(err => { console.warn('ค้นหาโรงเรียนไม่สำเร็จ', err); cb(); });
+      },
+      render: {
+        option: d => `<div><div>${esc(d.text)}</div>${d.addr ? `<div class="text-xs text-gray-500">${esc(d.addr)}</div>` : ''}</div>`,
+        item: d => `<div>${esc(d.text)}</div>`,
+        option_create: (d, e) => `<div class="create">ไม่พบในรายการ? ใช้ชื่อ "<strong>${e(d.input)}</strong>" แล้วกรอกที่อยู่เอง</div>`,
+      },
+      onChange: v => {
+        const o = v && ts.options[v];
+        if (!o || o.sub_district === undefined) return;   // ชื่อที่พิมพ์เอง → ไม่เติมที่อยู่
+        fill(ids.sub, o.sub_district); fill(ids.dist, o.district);
+        fill(ids.prov, o.province); fill(ids.zip, o.zipcode);
+      },
+    });
+    return ts;
+  },
+
+  // ชื่อโรงเรียนที่จะบันทึก (ตัวเลือกจากฐานข้อมูลใช้รหัสเป็น value จึงต้องแปลงกลับเป็นชื่อ)
+  schoolName(ts) {
+    const v = ts && ts.getValue();
+    if (!v) return '';
+    const o = ts.options[v];
+    return (o && o.name) || v;
+  },
+
+  // ----------------------------------------------------------
   // 3) คัดลอกที่อยู่ตามทะเบียนบ้าน → ที่อยู่ปัจจุบัน
   //    คืนค่าฟังก์ชัน sync() ไว้เรียกเมื่อต้นทางเปลี่ยน
   // ----------------------------------------------------------

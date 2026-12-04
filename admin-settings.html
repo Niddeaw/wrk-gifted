@@ -47,6 +47,7 @@
           <h1 class="text-xl font-bold text-gray-800">ตั้งค่าระบบ</h1>
         </div>
         <div class="flex items-center gap-4">
+          <button onclick="Auth.changePasswordDialog()" class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition-colors" title="เปลี่ยนรหัสผ่าน"><i class="fa-solid fa-key"></i></button>
           <button onclick="Auth.logout()" class="w-10 h-10 rounded-full bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center transition-colors"><i class="fa-solid fa-power-off"></i></button>
         </div>
       </header>
@@ -58,7 +59,6 @@
           <div class="px-6 pt-6 border-b border-gray-200 flex gap-6 overflow-x-auto">
             <button class="tab-btn active pb-4 font-medium text-gray-500 border-b-2 border-transparent whitespace-nowrap" data-tab="system"><i class="fa-solid fa-power-off mr-2"></i>ระบบ</button>
             <button class="tab-btn pb-4 font-medium text-gray-500 border-b-2 border-transparent whitespace-nowrap" data-tab="job"><i class="fa-solid fa-briefcase mr-2"></i>อาชีพ</button>
-            <button class="tab-btn pb-4 font-medium text-gray-500 border-b-2 border-transparent whitespace-nowrap" data-tab="school"><i class="fa-solid fa-building mr-2"></i>โรงเรียนเดิม</button>
             <button class="tab-btn pb-4 font-medium text-gray-500 border-b-2 border-transparent whitespace-nowrap" data-tab="exam_room"><i class="fa-solid fa-door-open mr-2"></i>ห้องสอบ</button>
             <button class="tab-btn pb-4 font-medium text-gray-500 border-b-2 border-transparent whitespace-nowrap" data-tab="relation"><i class="fa-solid fa-people-roof mr-2"></i>ความสัมพันธ์</button>
             <button id="tabGas" class="tab-btn hidden pb-4 font-medium text-gray-500 border-b-2 border-transparent whitespace-nowrap" data-tab="gas"><i class="fa-solid fa-cloud-arrow-up mr-2"></i>อัปโหลด/PDF (GAS)</button>
@@ -328,7 +328,7 @@
     }
 
     // ---------- นำเข้ารายการจาก Excel / CSV ----------
-    const CATEGORY_NAMES = { job:'อาชีพ', school:'โรงเรียนเดิม', exam_room:'ห้องสอบ', relation:'ความสัมพันธ์' };
+    const CATEGORY_NAMES = { job:'อาชีพ', exam_room:'ห้องสอบ', relation:'ความสัมพันธ์' };
 
     function escAttr(v) {
       return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -354,8 +354,7 @@
 
     function downloadImportTemplate() {
       const rows = [['ชื่อ (value)', 'ชื่อที่แสดง (label) - ไม่บังคับ']];
-      if (currentCategory === 'school') rows.push(['โรงเรียนตัวอย่างวิทยา', ''], ['โรงเรียนอนุบาลตัวอย่าง', 'โรงเรียนอนุบาลตัวอย่าง']);
-      else rows.push(['ตัวอย่างรายการที่ 1', ''], ['ตัวอย่างรายการที่ 2', '']);
+      rows.push(['ตัวอย่างรายการที่ 1', ''], ['ตัวอย่างรายการที่ 2', '']);
       const ws = XLSX.utils.aoa_to_sheet(rows);
       ws['!cols'] = [{ wch: 40 }, { wch: 40 }];
       const wb = XLSX.utils.book_new();

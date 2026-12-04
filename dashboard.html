@@ -19,9 +19,14 @@
         <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" class="h-10">
         <span class="font-bold text-lg hidden sm:block text-blue-700">ติดตามสถานะ</span>
       </div>
-      <button onclick="Auth.logout()" class="text-sm bg-gray-50 hover:bg-gray-100 text-gray-600 font-bold px-5 py-2.5 rounded-xl border border-gray-200 transition-colors">
-        <i class="fa-solid fa-arrow-right-from-bracket mr-2"></i> ออกจากระบบ
-      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="Auth.changePasswordDialog()" class="text-sm bg-blue-50 hover:bg-blue-100 text-blue-600 font-bold px-4 py-2.5 rounded-xl border border-blue-100 transition-colors">
+          <i class="fa-solid fa-key mr-2"></i><span class="hidden sm:inline">เปลี่ยนรหัสผ่าน</span>
+        </button>
+        <button onclick="Auth.logout()" class="text-sm bg-gray-50 hover:bg-gray-100 text-gray-600 font-bold px-5 py-2.5 rounded-xl border border-gray-200 transition-colors">
+          <i class="fa-solid fa-arrow-right-from-bracket mr-2"></i> ออกจากระบบ
+        </button>
+      </div>
     </div>
   </nav>
 

@@ -71,6 +71,25 @@ const App = {
     return data || [];
   },
 
+  // ---------- ค้นหาโรงเรียนจากตาราง schools (ค้นฝั่งฐานข้อมูล ไม่โหลดทั้งหมด) ----------
+  // พิมพ์หลายคำได้ เช่น "บ้านหนองแซง นครราชสีมา" (ทุกคำต้องตรง ชื่อ/ตำบล/อำเภอ/จังหวัด)
+  async searchSchools(term, limit = 30) {
+    const parts = String(term || '').trim().split(/\s+/).filter(Boolean).slice(0, 5);
+    if (!parts.length) return [];
+    let q = sb.from('schools')
+      .select('school_code,name,sub_district,district,province,zipcode')
+      .order('name', { ascending: true }).limit(limit);
+    parts.forEach(p => { q = q.ilike('search_text', `%${p.replace(/[\\%_]/g, m => '\\' + m)}%`); });
+    const { data, error } = await q;
+    if (error) throw error;
+    return (data || []).map(s => ({
+      value: s.school_code, text: s.name, name: s.name,
+      sub_district: s.sub_district || '', district: s.district || '',
+      province: s.province || '', zipcode: s.zipcode || '',
+      addr: `ต.${s.sub_district || '-'} อ.${s.district || '-'} จ.${s.province || '-'}${s.zipcode ? ' ' + s.zipcode : ''}`,
+    }));
+  },
+
   // ---------- ตั้งค่า GAS (เก็บใน system_config) ----------
   GAS_KEYS: ['GAS_URL',
     'M1_UPLOAD_FOLDER', 'M1_PDF_TEMPLATE', 'M1_PDF_FOLDER',

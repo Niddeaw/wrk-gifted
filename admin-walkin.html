@@ -71,6 +71,7 @@
             <p class="text-sm font-bold text-gray-800" id="adminName">-</p>
             <p class="text-xs text-[#465fff] font-medium" id="adminRole">ผู้ดูแลระบบ</p>
           </div>
+          <button onclick="Auth.changePasswordDialog()" class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition-colors" title="เปลี่ยนรหัสผ่าน"><i class="fa-solid fa-key"></i></button>
           <button onclick="Auth.logout()" class="w-10 h-10 rounded-full bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center transition-colors" title="ออกจากระบบ"><i class="fa-solid fa-power-off"></i></button>
         </div>
       </header>
@@ -320,11 +321,7 @@
       // 3. โหลด Options
       (async () => {
         try {
-          const schools = await App.getSettings('school');
-          wOldSchoolTS = new TomSelect("#wOldSchoolSelect", {
-            options: schools.map(s => ({ value: s.value, text: s.label || s.value })), 
-            create: true, sortField: { field: "text", direction: "asc" }
-          });
+          wOldSchoolTS = FormHelpers.initSchoolSelect('#wOldSchoolSelect', { sub: 'os_sub_district', dist: 'os_district', prov: 'os_province', zip: 'os_zipcode' });
 
           const relations = await App.getSettings('relation');
           const relOptions = relations.map(s => ({ value: s.value, text: s.label || s.value }));
@@ -414,6 +411,7 @@
         Object.keys(formData).forEach(k => { if (!formData[k]) delete formData[k]; });
         // อ่านค่าจาก Tom Select โดยตรง (กันค่าอาชีพ/โรงเรียนหายจาก FormData)
         Object.entries({ old_school: wOldSchoolTS, father_job: wFatherJobTS, mother_job: wMotherJobTS, parent_job: wParentJobTS, parent_relation: wParentRelationTS }).forEach(([k, ts]) => { const v = ts && ts.getValue(); if (v) formData[k] = v; });
+        { const sn = FormHelpers.schoolName(wOldSchoolTS); if (sn) formData.old_school = sn; }   // ชื่อโรงเรียน (ไม่ใช่รหัส)
         
         const prefix = updatePrefix();
         const seq = document.getElementById('codeSeq').value.trim();

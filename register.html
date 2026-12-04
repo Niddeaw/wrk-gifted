@@ -308,11 +308,7 @@
 
       // 3. โหลด Options
       try {
-        const schools = await App.getSettings('school');
-        oldSchoolTS = new TomSelect('#oldSchoolSelect', {
-          options: schools.map(s => ({ value: s.value, text: s.label || s.value })),
-          create: true, sortField: { field: 'text', direction: 'asc' }
-        });
+        oldSchoolTS = FormHelpers.initSchoolSelect('#oldSchoolSelect', { sub: 'os_sub_district', dist: 'os_district', prov: 'os_province', zip: 'os_zipcode' });
 
         const relations = await App.getSettings('relation');
         const relOptions = relations.map(s => ({ value: s.value, text: s.label || s.value }));
@@ -491,6 +487,7 @@
 
       const formData = Object.fromEntries(new FormData(e.target).entries());
       Object.keys(formData).forEach(k => { if (!formData[k]) delete formData[k]; });
+      { const sn = FormHelpers.schoolName(oldSchoolTS); if (sn) formData.old_school = sn; }   // ชื่อโรงเรียน (ไม่ใช่รหัส)
 
       ['gpa_total','gpa_math','gpa_science','gpa_english', 'father_income', 'mother_income', 'parent_income'].forEach(k => {
         if (formData[k]) formData[k] = parseFloat(formData[k]);
