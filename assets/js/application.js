@@ -56,6 +56,12 @@ const UploadUI = {
 
 const App = {
   async checkDuplicate(citizenId, excludeAppId = null) {
+    if (!excludeAppId) {
+      // ผู้สมัครใหม่ยังไม่ได้ล็อกอิน (อ่านตาราง applications โดยตรงไม่ได้ เพราะ RLS) → ถามผ่านฟังก์ชันในฐานข้อมูล
+      const { data: has, error: e } = await sb.rpc('citizen_has_application', { cid: citizenId });
+      if (e) throw e;
+      return !!has;
+    }
     let q = sb.from('applications').select('app_id').eq('citizen_id', citizenId);
     if (excludeAppId) q = q.neq('app_id', excludeAppId);
     const { data, error } = await q;

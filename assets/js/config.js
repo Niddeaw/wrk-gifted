@@ -1,6 +1,6 @@
 const CONFIG = {
-  SUPABASE_URL: 'https://mnqsclqhsawiptnmlrin.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable_IgHxysi3CJcy0CdHYDluqQ_LAsgmUcA',
+  SUPABASE_URL: 'https://wrujfdzeiisffhnsnrce.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_gtlnHJSf-BdYvp8jeusW6g_xi-kV4Wv',
   SCHOOL_YEAR: '2570', 
   SCHOOL_NAME: 'โรงเรียนวัดไร่ขิงวิทยา', // 👈 แก้ตรงนี้
   EMAIL_DOMAIN: 'wrk.ac.th',            // แอดมิน/เจ้าหน้าที่: username@wrk.ac.th

@@ -174,6 +174,12 @@ document.getElementById('addStaffForm').onsubmit = async (e) => {
       refresh_token: adminSession.refresh_token
     });
 
+    // ฐานข้อมูลสร้างบัญชีใหม่เป็น USER เสมอ (กันการสมัครเป็นแอดมินเอง) → Super Admin เลื่อนระดับเป็น ADMIN
+    const newId = newUser && newUser.user && newUser.user.id;
+    if (!newId) throw new Error('ไม่พบรหัสบัญชีที่สร้าง (ตรวจว่าปิด Confirm email ใน Supabase Auth แล้ว)');
+    const { error: roleErr } = await sb.rpc('admin_set_role', { target_id: newId, new_role: 'ADMIN' });
+    if (roleErr) throw new Error('กำหนดสิทธิ์เจ้าหน้าที่ไม่สำเร็จ: ' + roleErr.message);
+
     await Utils.logAction('สร้างบัญชีเจ้าหน้าที่', user.name, `Username: ${username} (${fullName})`);
 
     Swal.fire({ icon: 'success', title: 'สร้างบัญชีสำเร็จ!', text: `เพิ่มเจ้าหน้าที่ ${fullName} เรียบร้อยแล้ว` });
