@@ -4,7 +4,11 @@
 
 const user = Auth.requireAuth(['ADMIN','SUPERUSER']);
 if (user) {
-  document.getElementById('adminName').textContent = user.name || user.citizen_id;
+  const nameEl = document.getElementById('adminName');
+  if (nameEl) nameEl.textContent = user.name || user.citizen_id;
+  const roleEl = document.getElementById('adminRole');
+  if (roleEl) roleEl.textContent = user.role === 'SUPERUSER' ? 'Super Admin' : 'ผู้ดูแลระบบ';
+  
   initSettings();
 }
 

@@ -6,121 +6,139 @@
   <title>ตั้งค่าระบบ | โรงเรียนวัดไร่ขิงวิทยา</title>
   <link rel="icon" type="image/png" href="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }
+  </script>
+  <link rel="stylesheet" href="assets/css/admin-ui.css">
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-  
   <style>
     .tab-btn.active { border-bottom-color: #2563eb; color: #2563eb; font-weight: 700; }
+    .dark .tab-btn.active { border-bottom-color: #60a5fa; color: #60a5fa; }
     .system-toggle { width: 60px; height: 32px; border-radius: 999px; background: #cbd5e1; position: relative; cursor: pointer; transition: background .2s; }
+    .dark .system-toggle { background: #475569; }
     .system-toggle.on { background: #10b981; }
     .system-toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
     .system-toggle.on::after { transform: translateX(28px); }
     .drag-handle { cursor: grab; color: #94a3b8; }
     tr.sortable-ghost { background: #eff6ff !important; opacity: .7; }
+    .dark tr.sortable-ghost { background: #1e3a8a !important; }
   </style>
 </head>
-<body class="bg-gray-50 text-gray-800">
+<body class="bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200 transition-colors duration-300">
 
   <div class="flex h-screen overflow-hidden">
-    <!-- Sidebar (เหมือนหน้า admin.html) -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 transition-transform duration-300 transform -translate-x-full lg:translate-x-0 flex flex-col">
-      <div class="flex items-center justify-center h-20 border-b border-gray-100">
-        <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" alt="Logo" class="h-10 mr-3">
-        <span class="text-xl font-bold text-blue-700">วัดไร่ขิงวิทยา</span>
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transition-transform duration-300 transform -translate-x-full lg:translate-x-0 flex flex-col">
+      <div class="flex items-center justify-center h-20 border-b border-gray-100 dark:border-gray-700 px-4 shrink-0">
+        <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" alt="Logo" class="h-10 shrink-0">
+        <span class="text-xl font-bold text-blue-700 dark:text-blue-400 ml-3 whitespace-nowrap overflow-hidden transition-all duration-300">วัดไร่ขิงวิทยา</span>
       </div>
-      <div class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 px-2">เมนูหลัก</p>
-        <a href="admin.html" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-medium transition-colors"><i class="fa-solid fa-gauge w-5 text-center"></i> แดชบอร์ด</a>
-        <a href="admin-walkin.html" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-medium transition-colors"><i class="fa-solid fa-user-plus w-5 text-center"></i> เพิ่มผู้สมัคร (Walk-in)</a>
-        <a data-super-only href="admin-staff.html" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-medium transition-colors"><i class="fa-solid fa-users-gear w-5 text-center"></i> จัดการเจ้าหน้าที่</a>
-        <a data-super-only href="admin-settings.html" class="flex items-center gap-3 px-4 py-3 bg-blue-50 text-blue-700 rounded-xl font-semibold transition-colors"><i class="fa-solid fa-sliders w-5 text-center"></i> ตั้งค่าระบบ</a>
+      <div class="flex-1 px-3 py-6 space-y-2 overflow-y-auto overflow-x-hidden">
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 px-3 transition-opacity">เมนูหลัก</p>
+        <a href="admin.html" class="flex items-center gap-3 px-3 py-3 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl font-medium transition-colors" title="แดชบอร์ด">
+          <i class="fa-solid fa-gauge w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">แดชบอร์ด</span>
+        </a>
+        <a href="admin-walkin.html" class="flex items-center gap-3 px-3 py-3 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl font-medium transition-colors" title="เพิ่มผู้สมัคร (Walk-in)">
+          <i class="fa-solid fa-user-plus w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">เพิ่มผู้สมัคร (Walk-in)</span>
+        </a>
+        <a data-super-only href="admin-staff.html" class="flex items-center gap-3 px-3 py-3 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl font-medium transition-colors" title="จัดการเจ้าหน้าที่">
+          <i class="fa-solid fa-users-gear w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">จัดการเจ้าหน้าที่</span>
+        </a>
+        <a data-super-only href="admin-settings.html" class="flex items-center gap-3 px-3 py-3 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-xl font-semibold transition-colors" title="ตั้งค่าระบบ">
+          <i class="fa-solid fa-sliders w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">ตั้งค่าระบบ</span>
+        </a>
+        <a data-super-only href="admin-logs.html" class="flex items-center gap-3 px-3 py-3 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl font-medium transition-colors" title="บันทึกการใช้งาน">
+          <i class="fa-solid fa-clipboard-list w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">บันทึกการใช้งาน</span>
+        </a>
       </div>
     </aside>
 
     <div class="flex flex-col flex-1 w-full lg:ml-64 transition-all duration-300">
-      <header class="bg-white border-b border-gray-200 h-20 flex items-center justify-between px-6 sticky top-0 z-30">
+      <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 h-20 flex items-center justify-between px-6 sticky top-0 z-30 transition-colors">
         <div class="flex items-center gap-4">
-          <button onclick="document.getElementById('sidebar').classList.toggle('-translate-x-full')" class="lg:hidden text-gray-500 hover:text-blue-600 text-xl"><i class="fa-solid fa-bars"></i></button>
-          <h1 class="text-xl font-bold text-gray-800">ตั้งค่าระบบ</h1>
+          <button onclick="toggleSidebar()" class="lg:hidden text-gray-500 hover:text-blue-600 dark:text-gray-400 text-xl"><i class="fa-solid fa-bars"></i></button>
+          <h1 class="text-xl font-bold text-gray-800 dark:text-white hidden sm:block">ตั้งค่าระบบ</h1>
         </div>
         <div class="flex items-center gap-4">
-          <button onclick="Auth.changePasswordDialog()" class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition-colors" title="เปลี่ยนรหัสผ่าน"><i class="fa-solid fa-key"></i></button>
-          <button onclick="Auth.logout()" class="w-10 h-10 rounded-full bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center transition-colors"><i class="fa-solid fa-power-off"></i></button>
+          <div class="text-right hidden sm:block">
+            <p class="text-sm font-bold text-gray-800 dark:text-white" id="adminName">-</p>
+            <p class="text-xs text-[#465fff] dark:text-blue-400 font-medium" id="adminRole">ผู้ดูแลระบบ</p>
+          </div>
+          <button onclick="Auth.changePasswordDialog()" class="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 flex items-center justify-center transition-colors" title="เปลี่ยนรหัสผ่าน"><i class="fa-solid fa-key"></i></button>
+          <button onclick="Auth.logout()" class="w-10 h-10 rounded-full bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 flex items-center justify-center transition-colors" title="ออกจากระบบ"><i class="fa-solid fa-power-off"></i></button>
         </div>
       </header>
 
-      <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-4 md:p-6">
-        <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-          
+      <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 dark:bg-gray-900 p-4 md:p-6 transition-colors">
+        <div class="max-w-4xl mx-auto bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden transition-colors">
           <!-- Tabs -->
-          <div class="px-6 pt-6 border-b border-gray-200 flex gap-6 overflow-x-auto">
-            <button class="tab-btn active pb-4 font-medium text-gray-500 border-b-2 border-transparent whitespace-nowrap" data-tab="system"><i class="fa-solid fa-power-off mr-2"></i>ระบบ</button>
-            <button class="tab-btn pb-4 font-medium text-gray-500 border-b-2 border-transparent whitespace-nowrap" data-tab="job"><i class="fa-solid fa-briefcase mr-2"></i>อาชีพ</button>
-            <button class="tab-btn pb-4 font-medium text-gray-500 border-b-2 border-transparent whitespace-nowrap" data-tab="exam_room"><i class="fa-solid fa-door-open mr-2"></i>ห้องสอบ</button>
-            <button class="tab-btn pb-4 font-medium text-gray-500 border-b-2 border-transparent whitespace-nowrap" data-tab="relation"><i class="fa-solid fa-people-roof mr-2"></i>ความสัมพันธ์</button>
-            <button id="tabGas" class="tab-btn hidden pb-4 font-medium text-gray-500 border-b-2 border-transparent whitespace-nowrap" data-tab="gas"><i class="fa-solid fa-cloud-arrow-up mr-2"></i>อัปโหลด/PDF (GAS)</button>
+          <div class="px-6 pt-6 border-b border-gray-200 dark:border-gray-700 flex gap-6 overflow-x-auto">
+            <button class="tab-btn active pb-4 font-medium text-gray-500 dark:text-gray-400 border-b-2 border-transparent whitespace-nowrap" data-tab="system"><i class="fa-solid fa-power-off mr-2"></i>ระบบ</button>
+            <button class="tab-btn pb-4 font-medium text-gray-500 dark:text-gray-400 border-b-2 border-transparent whitespace-nowrap" data-tab="job"><i class="fa-solid fa-briefcase mr-2"></i>อาชีพ</button>
+            <button class="tab-btn pb-4 font-medium text-gray-500 dark:text-gray-400 border-b-2 border-transparent whitespace-nowrap" data-tab="relation"><i class="fa-solid fa-people-roof mr-2"></i>ความสัมพันธ์</button>
+            <button id="tabGas" class="tab-btn hidden pb-4 font-medium text-gray-500 dark:text-gray-400 border-b-2 border-transparent whitespace-nowrap" data-tab="gas"><i class="fa-solid fa-cloud-arrow-up mr-2"></i>อัปโหลด/PDF (GAS)</button>
           </div>
 
           <div class="p-6 md:p-8">
             <!-- Panel: System -->
             <div id="panel-system" class="tab-panel space-y-4">
-              <div class="bg-blue-50 text-blue-800 p-4 rounded-xl border border-blue-100 mb-6 flex gap-3">
+              <div class="bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 p-4 rounded-xl border border-blue-100 dark:border-blue-800 mb-6 flex gap-3">
                 <i class="fa-solid fa-info-circle mt-1"></i>
                 <p>ควบคุมการเปิด/ปิดรับสมัครออนไลน์ (หากปิด นักเรียนจะไม่สามารถส่งใบสมัครใหม่ได้)</p>
               </div>
-              <div class="border border-gray-200 rounded-2xl p-6 flex justify-between items-center bg-gray-50">
+              <div class="border border-gray-200 dark:border-gray-700 rounded-2xl p-6 flex justify-between items-center bg-gray-50 dark:bg-gray-900 transition-colors">
                 <div>
-                  <h4 class="font-bold text-lg mb-1" id="sysStatusText">สถานะระบบ</h4>
-                  <p class="text-sm text-gray-500" id="sysStatusDesc">กำลังโหลด...</p>
+                  <h4 class="font-bold text-lg mb-1 text-gray-800 dark:text-white" id="sysStatusText">สถานะระบบ</h4>
+                  <p class="text-sm text-gray-500 dark:text-gray-400" id="sysStatusDesc">กำลังโหลด...</p>
                 </div>
                 <div class="system-toggle" id="sysToggle" onclick="toggleSystem()"></div>
               </div>
             </div>
 
-            <!-- Panel: GAS (Super admin เท่านั้น) -->
+            <!-- Panel: GAS -->
             <div id="panel-gas" class="tab-panel hidden space-y-6">
-              <div class="bg-amber-50 text-amber-800 p-4 rounded-xl border border-amber-100 flex gap-3">
+              <div class="bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 p-4 rounded-xl border border-amber-100 dark:border-amber-800 flex gap-3">
                 <i class="fa-solid fa-triangle-exclamation mt-1"></i>
                 <p class="text-sm">ใช้สำหรับอัปโหลดรูปเอกสารผู้สมัครไป Google Drive และสร้างไฟล์ PDF ใบสมัครผ่าน Google Apps Script (GAS) — แก้ไขได้เฉพาะ Super Admin</p>
               </div>
               <div>
-                <label class="block text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-link mr-1 text-blue-500"></i> URL GAS (Web App)</label>
+                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1"><i class="fa-solid fa-link mr-1 text-blue-500"></i> URL GAS (Web App)</label>
                 <div class="flex gap-2">
-                  <input type="text" id="gas_GAS_URL" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" class="gas-input flex-1 px-4 py-2.5 border border-gray-300 rounded-lg font-mono text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-                  <button type="button" onclick="testGas()" class="px-4 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg font-bold text-gray-700 whitespace-nowrap">ทดสอบ</button>
+                  <input type="text" id="gas_GAS_URL" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" class="gas-input flex-1 px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
+                  <button type="button" onclick="testGas()" class="px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg font-bold text-gray-700 dark:text-gray-200 whitespace-nowrap transition-colors">ทดสอบ</button>
                 </div>
               </div>
-              <div class="border border-gray-200 rounded-2xl p-5 space-y-4">
-                <h4 class="font-bold text-blue-700"><i class="fa-solid fa-graduation-cap mr-2"></i>ชั้น ม.1</h4>
+              <div class="border border-gray-200 dark:border-gray-700 rounded-2xl p-5 space-y-4 bg-white dark:bg-gray-800 transition-colors">
+                <h4 class="font-bold text-blue-700 dark:text-blue-400"><i class="fa-solid fa-graduation-cap mr-2"></i>ชั้น ม.1</h4>
                 <div>
-                  <label class="block text-sm font-bold text-gray-700 mb-1">ID โฟลเดอร์อัปโหลด ม.1</label>
-                  <input type="text" id="gas_M1_UPLOAD_FOLDER" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID โฟลเดอร์อัปโหลด ม.1</label>
+                  <input type="text" id="gas_M1_UPLOAD_FOLDER" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
                 </div>
                 <div>
-                  <label class="block text-sm font-bold text-gray-700 mb-1">ID Template PDF ม.1 (Google Slides)</label>
-                  <input type="text" id="gas_M1_PDF_TEMPLATE" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID Template PDF ม.1 (Google Slides)</label>
+                  <input type="text" id="gas_M1_PDF_TEMPLATE" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
                 </div>
                 <div>
-                  <label class="block text-sm font-bold text-gray-700 mb-1">ID โฟลเดอร์เก็บไฟล์ PDF ม.1</label>
-                  <input type="text" id="gas_M1_PDF_FOLDER" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID โฟลเดอร์เก็บไฟล์ PDF ม.1</label>
+                  <input type="text" id="gas_M1_PDF_FOLDER" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
                 </div>
               </div>
-              <div class="border border-gray-200 rounded-2xl p-5 space-y-4">
-                <h4 class="font-bold text-blue-700"><i class="fa-solid fa-graduation-cap mr-2"></i>ชั้น ม.4</h4>
+              <div class="border border-gray-200 dark:border-gray-700 rounded-2xl p-5 space-y-4 bg-white dark:bg-gray-800 transition-colors">
+                <h4 class="font-bold text-blue-700 dark:text-blue-400"><i class="fa-solid fa-graduation-cap mr-2"></i>ชั้น ม.4</h4>
                 <div>
-                  <label class="block text-sm font-bold text-gray-700 mb-1">ID โฟลเดอร์อัปโหลด ม.4</label>
-                  <input type="text" id="gas_M4_UPLOAD_FOLDER" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID โฟลเดอร์อัปโหลด ม.4</label>
+                  <input type="text" id="gas_M4_UPLOAD_FOLDER" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
                 </div>
                 <div>
-                  <label class="block text-sm font-bold text-gray-700 mb-1">ID Template PDF ม.4 (Google Slides)</label>
-                  <input type="text" id="gas_M4_PDF_TEMPLATE" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID Template PDF ม.4 (Google Slides)</label>
+                  <input type="text" id="gas_M4_PDF_TEMPLATE" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
                 </div>
                 <div>
-                  <label class="block text-sm font-bold text-gray-700 mb-1">ID โฟลเดอร์เก็บไฟล์ PDF ม.4</label>
-                  <input type="text" id="gas_M4_PDF_FOLDER" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID โฟลเดอร์เก็บไฟล์ PDF ม.4</label>
+                  <input type="text" id="gas_M4_PDF_FOLDER" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
                 </div>
               </div>
               <div class="text-right">
@@ -130,34 +148,38 @@
 
             <!-- Panel: Options -->
             <div id="panel-options" class="tab-panel hidden">
-              <div class="flex flex-col md:flex-row gap-3 mb-6 bg-gray-50 p-4 rounded-xl border border-gray-200">
-                <input type="text" id="newValue" placeholder="ค่า (value)" class="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
-                <input type="text" id="newLabel" placeholder="ชื่อที่แสดง (label)" class="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+              <div class="flex flex-col md:flex-row gap-3 mb-6 bg-gray-50 dark:bg-gray-900 p-4 rounded-xl border border-gray-200 dark:border-gray-700 transition-colors">
+                <input type="text" id="newValue" placeholder="ค่า (value)" class="flex-1 px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
+                <input type="text" id="newLabel" placeholder="ชื่อที่แสดง (label)" class="flex-1 px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
                 <button onclick="addOption()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-lg shadow transition-colors"><i class="fa-solid fa-plus mr-1"></i> เพิ่ม</button>
               </div>
 
-              <!-- นำเข้าจาก Excel -->
-              <div class="flex flex-col md:flex-row md:items-center gap-3 mb-6 bg-emerald-50 p-4 rounded-xl border border-emerald-200">
-                <div class="flex-1 text-sm text-emerald-900">
+              <div class="flex flex-col md:flex-row md:items-center gap-3 mb-6 bg-emerald-50 dark:bg-emerald-900/20 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 transition-colors">
+                <div class="flex-1 text-sm text-emerald-900 dark:text-emerald-300">
                   <div class="font-bold"><i class="fa-solid fa-file-excel mr-1"></i> นำเข้าจาก Excel / CSV</div>
-                  <div class="text-emerald-700">คอลัมน์ A = ชื่อ (value) · คอลัมน์ B = ชื่อที่แสดง (label, ไม่บังคับ) · ระบบจะข้ามรายการที่ซ้ำให้อัตโนมัติ</div>
+                  <div class="text-emerald-700 dark:text-emerald-400">คอลัมน์ A = ชื่อ (value) · คอลัมน์ B = ชื่อที่แสดง (label, ไม่บังคับ) · ระบบจะข้ามรายการที่ซ้ำให้อัตโนมัติ</div>
                 </div>
                 <input type="file" id="importFile" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportFile(this)">
-                <button onclick="downloadImportTemplate()" class="bg-white hover:bg-gray-50 text-emerald-700 font-bold px-4 py-2.5 rounded-lg border border-emerald-300 transition-colors"><i class="fa-solid fa-download mr-1"></i> ดาวน์โหลดแม่แบบ</button>
+                <button onclick="downloadImportTemplate()" class="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-emerald-700 dark:text-emerald-400 font-bold px-4 py-2.5 rounded-lg border border-emerald-300 dark:border-emerald-700 transition-colors"><i class="fa-solid fa-download mr-1"></i> ดาวน์โหลดแม่แบบ</button>
                 <button onclick="document.getElementById('importFile').click()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-lg shadow transition-colors"><i class="fa-solid fa-upload mr-1"></i> เลือกไฟล์นำเข้า</button>
               </div>
-              
-              <div class="overflow-x-auto border border-gray-200 rounded-xl">
+
+              <div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-xl transition-colors">
                 <table class="w-full text-sm text-left">
-                  <thead class="bg-gray-50 text-gray-500 font-bold border-b border-gray-200">
-                    <tr><th width="40"></th><th class="py-3 px-4">ค่า (Value)</th><th class="py-3 px-4">ชื่อแสดง (Label)</th><th class="text-center w-24">สถานะ</th><th class="text-center w-24">จัดการ</th></tr>
+                  <thead class="bg-gray-50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-300 font-bold border-b border-gray-200 dark:border-gray-700 transition-colors">
+                    <tr>
+                      <th width="40"></th>
+                      <th class="py-3 px-4">ค่า (Value)</th>
+                      <th class="py-3 px-4">ชื่อแสดง (Label)</th>
+                      <th class="text-center w-24">สถานะ</th>
+                      <th class="text-center w-24">จัดการ</th>
+                    </tr>
                   </thead>
-                  <tbody id="optionsTableBody" class="divide-y divide-gray-100"></tbody>
+                  <tbody id="optionsTableBody" class="divide-y divide-gray-100 dark:divide-gray-700 text-gray-800 dark:text-gray-200 transition-colors"></tbody>
                 </table>
               </div>
             </div>
           </div>
-
         </div>
       </main>
     </div>
@@ -170,23 +192,31 @@
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/auth.js"></script>
   
+  <!-- โค้ดสคริปต์ของ Settings -->
   <script>
     const user = Auth.requireAuth(['SUPERUSER']);
     let currentCategory = 'job';
     let optionsCache = [];
     let sortableInstance = null;
 
+    // 🌟 เพิ่มส่วนที่ขาดหายไป: ดึงชื่อและสิทธิ์มาแสดงใน Header
     if (user) {
+      const nameEl = document.getElementById('adminName');
+      if (nameEl) nameEl.textContent = user.name || user.citizen_id;
+      
+      const roleEl = document.getElementById('adminRole');
+      if (roleEl) roleEl.textContent = user.role === 'SUPERUSER' ? 'Super Admin' : 'ผู้ดูแลระบบ';
+
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.onclick = () => {
           document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           const tab = btn.dataset.tab;
-          
+
           document.getElementById('panel-system').classList.add('hidden');
           document.getElementById('panel-options').classList.add('hidden');
           document.getElementById('panel-gas').classList.add('hidden');
-          
+
           if (tab === 'system') {
             document.getElementById('panel-system').classList.remove('hidden');
             loadSystemStatus();
@@ -207,24 +237,24 @@
     async function loadSystemStatus() {
       const isOpen = await Utils.getSystemStatus();
       document.getElementById('sysToggle').classList.toggle('on', isOpen);
-      document.getElementById('sysStatusText').innerHTML = isOpen ? '<span class="text-emerald-600"><i class="fa-solid fa-check-circle"></i> ระบบเปิดรับสมัคร</span>' : '<span class="text-rose-600"><i class="fa-solid fa-xmark-circle"></i> ระบบปิดรับสมัคร</span>';
+      document.getElementById('sysStatusText').innerHTML = isOpen ? '<span class="text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-check-circle"></i> ระบบเปิดรับสมัคร</span>' : '<span class="text-rose-600 dark:text-rose-400"><i class="fa-solid fa-xmark-circle"></i> ระบบปิดรับสมัคร</span>';
       document.getElementById('sysStatusDesc').textContent = isOpen ? 'นักเรียนสามารถส่งใบสมัครผ่านหน้าเว็บได้' : 'นักเรียนไม่สามารถส่งใบสมัครออนไลน์ได้';
     }
 
     async function toggleSystem() {
       const currentIsOpen = await Utils.getSystemStatus();
       const nextIsOpen = !currentIsOpen;
-      const r = await Swal.fire({ icon:'warning', title:'ยืนยัน?', text:`ต้องการ${nextIsOpen?'เปิด':'ปิด'}รับสมัครใช่หรือไม่`, showCancelButton:true, confirmButtonText:'ยืนยัน', cancelButtonText:'ยกเลิก' });
+      const r = await Swal.fire({ icon: 'warning', title: 'ยืนยัน?', text: `ต้องการ${nextIsOpen ? 'เปิด' : 'ปิด'}รับสมัครใช่หรือไม่`, showCancelButton: true, confirmButtonText: 'ยืนยัน', cancelButtonText: 'ยกเลิก' });
       if (!r.isConfirmed) return;
       try {
         await Utils.setSystemStatus(nextIsOpen);
         await loadSystemStatus();
-        Swal.fire({ icon:'success', title:'บันทึกแล้ว', timer:1200, showConfirmButton:false });
+        Swal.fire({ icon: 'success', title: 'บันทึกแล้ว', timer: 1200, showConfirmButton: false });
       } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
     }
 
     // ---------- ตั้งค่า GAS (Super admin) ----------
-    const GAS_KEYS = ['GAS_URL','M1_UPLOAD_FOLDER','M1_PDF_TEMPLATE','M1_PDF_FOLDER','M4_UPLOAD_FOLDER','M4_PDF_TEMPLATE','M4_PDF_FOLDER'];
+    const GAS_KEYS = ['GAS_URL', 'M1_UPLOAD_FOLDER', 'M1_PDF_TEMPLATE', 'M1_PDF_FOLDER', 'M4_UPLOAD_FOLDER', 'M4_PDF_TEMPLATE', 'M4_PDF_FOLDER'];
 
     async function loadGasSettings() {
       try {
@@ -248,14 +278,14 @@
         const { error } = await sb.from('system_config').upsert(rows);
         if (error) throw error;
         await Utils.logAction('แก้ไขการตั้งค่า GAS', user.name, 'อัปเดต URL/โฟลเดอร์/Template');
-        Swal.fire({ icon:'success', title:'บันทึกแล้ว', timer:1200, showConfirmButton:false });
+        Swal.fire({ icon: 'success', title: 'บันทึกแล้ว', timer: 1200, showConfirmButton: false });
       } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
     }
 
     async function testGas() {
       const url = document.getElementById('gas_GAS_URL').value.trim();
       if (!url) return Swal.fire('แจ้งเตือน', 'กรอก URL GAS ก่อน', 'warning');
-      Swal.fire({ title:'กำลังทดสอบ...', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
+      Swal.fire({ title: 'กำลังทดสอบ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const txt = await (await fetch(url)).text();
         if (!txt.includes('GAS API is running')) throw new Error('ตอบกลับไม่ตรงกับ GAS API ของโรงเรียน');
@@ -266,25 +296,25 @@
     async function loadOptions(cat) {
       const tbody = document.getElementById('optionsTableBody');
       tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-gray-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i> กำลังโหลด...</td></tr>';
-      
+
       const { data } = await sb.from('settings').select('*').eq('category', cat).order('sort_order');
       optionsCache = data || [];
-      
+
       if (!optionsCache.length) {
         tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-gray-400">ไม่มีข้อมูล</td></tr>';
         return;
       }
 
       tbody.innerHTML = optionsCache.map(o => `
-        <tr data-id="${o.id}" class="hover:bg-gray-50 transition-colors">
+        <tr data-id="${o.id}" class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
           <td class="text-center py-3"><i class="fa-solid fa-grip-vertical drag-handle"></i></td>
-          <td class="px-4 py-3"><input class="w-full px-3 py-1.5 border border-transparent rounded bg-transparent hover:border-gray-200 focus:bg-white focus:border-blue-500 outline-none transition-all" value="${escAttr(o.value)}" onchange="updateField(${o.id}, 'value', this.value)"></td>
-          <td class="px-4 py-3"><input class="w-full px-3 py-1.5 border border-transparent rounded bg-transparent hover:border-gray-200 focus:bg-white focus:border-blue-500 outline-none transition-all" value="${escAttr(o.label || '')}" onchange="updateField(${o.id}, 'label', this.value)"></td>
+          <td class="px-4 py-3"><input class="w-full px-3 py-1.5 bg-transparent border border-transparent rounded text-gray-800 dark:text-gray-200 hover:border-gray-200 dark:hover:border-gray-600 focus:bg-white dark:focus:bg-gray-900 focus:border-blue-500 outline-none transition-all" value="${escAttr(o.value)}" onchange="updateField(${o.id}, 'value', this.value)"></td>
+          <td class="px-4 py-3"><input class="w-full px-3 py-1.5 bg-transparent border border-transparent rounded text-gray-800 dark:text-gray-200 hover:border-gray-200 dark:hover:border-gray-600 focus:bg-white dark:focus:bg-gray-900 focus:border-blue-500 outline-none transition-all" value="${escAttr(o.label || '')}" onchange="updateField(${o.id}, 'label', this.value)"></td>
           <td class="text-center py-3">
-            <input type="checkbox" class="w-5 h-5 text-blue-600 rounded cursor-pointer" ${o.is_active ? 'checked' : ''} onchange="toggleActive(${o.id}, this.checked)">
+            <input type="checkbox" class="w-5 h-5 accent-blue-600 rounded cursor-pointer" ${o.is_active ? 'checked' : ''} onchange="toggleActive(${o.id}, this.checked)">
           </td>
           <td class="text-center py-3">
-            <button class="text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 p-2 rounded-lg transition-colors" onclick="deleteOption(${o.id})"><i class="fa-solid fa-trash"></i></button>
+            <button class="text-rose-500 hover:text-rose-700 bg-rose-50 dark:bg-rose-900/30 hover:bg-rose-100 dark:hover:bg-rose-900/50 p-2 rounded-lg transition-colors" onclick="deleteOption(${o.id})"><i class="fa-solid fa-trash"></i></button>
           </td>
         </tr>
       `).join('');
@@ -321,21 +351,20 @@
     }
 
     async function deleteOption(id) {
-      const r = await Swal.fire({ title:'ยืนยันการลบ?', icon:'warning', showCancelButton:true, confirmButtonColor:'#e11d48', confirmButtonText:'ลบ' });
+      const r = await Swal.fire({ title: 'ยืนยันการลบ?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#e11d48', confirmButtonText: 'ลบ' });
       if (!r.isConfirmed) return;
       await sb.from('settings').delete().eq('id', id);
       await loadOptions(currentCategory);
     }
 
     // ---------- นำเข้ารายการจาก Excel / CSV ----------
-    const CATEGORY_NAMES = { job:'อาชีพ', exam_room:'ห้องสอบ', relation:'ความสัมพันธ์' };
+    const CATEGORY_NAMES = { job: 'อาชีพ', exam_room: 'ห้องสอบ', relation: 'ความสัมพันธ์' };
 
     function escAttr(v) {
-      return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
     function normText(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
 
-    // แปลงแถวจากไฟล์ → [{value,label}] (ข้ามแถวว่าง/หัวตาราง, ตัดซ้ำในไฟล์)
     function rowsToItems(rows) {
       const headerRe = /^(value|ค่า|ชื่อ|ชื่อโรงเรียน|รายชื่อโรงเรียน|โรงเรียน)\s*(\(value\))?$/i;
       const items = [], seen = new Set();
@@ -369,7 +398,7 @@
       const catName = CATEGORY_NAMES[currentCategory] || currentCategory;
 
       try {
-        Swal.fire({ title:'กำลังอ่านไฟล์...', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
+        Swal.fire({ title: 'กำลังอ่านไฟล์...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
         const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
@@ -406,7 +435,7 @@
         });
         if (!r.isConfirmed) return;
 
-        Swal.fire({ title:'กำลังนำเข้า...', html:'<b id="impProg">0</b> / ' + toInsert.length, allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
+        Swal.fire({ title: 'กำลังนำเข้า...', html: '<b id="impProg">0</b> / ' + toInsert.length, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
         const rowsDb = toInsert.map((it, i) => ({
           category: currentCategory, value: it.value, label: it.label, sort_order: maxOrder + i + 1, is_active: true,
         }));
@@ -419,11 +448,14 @@
 
         await Utils.logAction('นำเข้าตัวเลือกจาก Excel', user.name, `หมวด: ${currentCategory}, เพิ่ม ${toInsert.length} รายการ`);
         await loadOptions(currentCategory);
-        Swal.fire({ icon:'success', title:'นำเข้าสำเร็จ', text:`เพิ่ม ${toInsert.length} รายการ`, timer:2000, showConfirmButton:false });
+        Swal.fire({ icon: 'success', title: 'นำเข้าสำเร็จ', text: `เพิ่ม ${toInsert.length} รายการ`, timer: 2000, showConfirmButton: false });
       } catch (e) {
         Swal.fire('ผิดพลาด', e.message, 'error');
       }
     }
   </script>
+
+  <!-- โหลด UI กลาง (ต้องอยู่ท้ายสุด) -->
+  <script src="assets/js/admin-ui.js"></script>
 </body>
 </html>

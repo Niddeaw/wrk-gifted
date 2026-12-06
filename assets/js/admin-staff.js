@@ -1,11 +1,12 @@
 const user = Auth.requireAuth(['SUPERUSER']);
-
-const userCache = new Map();   // id → โปรไฟล์ (ใช้ตอนรีเซ็ตรหัสผ่าน)
+const userCache = new Map();
 const escHtml = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 if (user) {
   const nameEl = document.getElementById('adminName');
   if (nameEl) nameEl.textContent = user.name || user.citizen_id;
+  const roleEl = document.getElementById('adminRole');
+  if (roleEl) roleEl.textContent = user.role === 'SUPERUSER' ? 'Super Admin' : 'ผู้ดูแลระบบ';
   
   loadStaffList();
 }

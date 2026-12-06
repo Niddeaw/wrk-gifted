@@ -4,7 +4,9 @@
 
 const user = Auth.requireAuth(['ADMIN','SUPERUSER']);
 if (user) {
-  document.getElementById('adminName').textContent = user.name || user.citizen_id;
+  const nameEl = document.getElementById('adminName');
+  if (nameEl) nameEl.textContent = user.name || user.citizen_id;
+  Auth.displayUserNearLogout();          // ✅ แสดงชื่อผู้ใช้ใกล้ปุ่มออกจากระบบ
   initWalkin();
 }
 
@@ -27,12 +29,11 @@ async function initWalkin() {
     $province: $('#province'),
     $zipcode: $('#zipcode'),
     onDataFill: function (data) {
-      // auto-fill zipcode ถ้ามี
       if (data.zipcode) $('#zipcode').val(data.zipcode);
     }
   });
 
-  // ---------- 3. โหลด Options (jobs, schools, exam rooms) ----------
+  // ---------- 3. โหลด Options (jobs, schools) — ไม่มี exam_room แล้ว ----------
   await loadOptionsIntoForm();
 
   // ---------- 4. ตรวจสอบ ปชช. ซ้ำ (debounce) ----------
@@ -75,14 +76,13 @@ async function initWalkin() {
 }
 
 // ============================================================
-// โหลด options ลงฟอร์ม
+// โหลด options ลงฟอร์ม (ไม่มี exam_room แล้ว — ใช้ช่องกรอกเอง)
 // ============================================================
 async function loadOptionsIntoForm() {
   try {
-    const [jobs, schools, examRooms] = await Promise.all([
+    const [jobs, schools] = await Promise.all([
       App.getSettings('job'),
       App.getSettings('school'),
-      App.getSettings('exam_room'),
     ]);
 
     // Jobs → datalist
@@ -98,8 +98,6 @@ async function loadOptionsIntoForm() {
         opt.textContent = s.label || s.value;
         schoolSelect.appendChild(opt);
       });
-      // ทำให้เป็น searchable ด้วย tom-select ก็ได้ แต่ที่ GAS เดิมใช้ dropdown ธรรมดา → ใช้ native
-      // เพิ่ม "อื่นๆ" ที่พิมพ์เองได้
       const other = document.createElement('option');
       other.value = '__other__';
       other.textContent = 'อื่นๆ (พิมพ์เอง)';
@@ -116,18 +114,12 @@ async function loadOptionsIntoForm() {
       schoolSelect.outerHTML = '<input type="text" class="form-control" name="old_school" placeholder="กรอกชื่อโรงเรียน">';
     }
 
-    // Exam Rooms → select
-    const examSelect = document.getElementById('examRoomSelect');
-    examRooms.forEach(r => {
-      const opt = document.createElement('option');
-      opt.value = r.value;
-      opt.textContent = r.label || r.value;
-      examSelect.appendChild(opt);
-    });
-    if (!examRooms.length) {
-      // fallback: ให้กรอกเอง
-      examSelect.outerHTML = '<input type="text" class="form-control" id="examRoomSelect" placeholder="เช่น 1, 2, A101">';
+    // ✅ Exam Room → ใช้ input text ล้วน (ผู้ใช้ระบุห้องสอบเอง)
+    const examEl = document.getElementById('examRoomSelect');
+    if (examEl && examEl.tagName === 'SELECT') {
+      examEl.outerHTML = '<input type="text" class="form-control" id="examRoomSelect" placeholder="เช่น 1, 2, A101">';
     }
+    // ถ้าไม่มี element เดิมเลย ก็ไม่ต้องทำอะไร (ฟอร์มควรมี input อยู่แล้ว)
   } catch (e) {
     console.warn('loadOptions error:', e);
   }
@@ -190,7 +182,7 @@ document.getElementById('walkinForm').onsubmit = async (e) => {
     ...formData,
     reading_eval: reading,
     student_code: studentCode,
-    exam_room: document.getElementById('examRoomSelect').value || null,
+    exam_room: (document.getElementById('examRoomSelect')?.value || '').trim() || null,
     status: 'APPROVED',  // Walk-in = อนุมัติทันที
     recorded_by: user.name || user.citizen_id,
   };
@@ -203,6 +195,7 @@ document.getElementById('walkinForm').onsubmit = async (e) => {
         <p><b>ชื่อ:</b> ${formData.prefix || ''}${formData.first_name} ${formData.last_name}</p>
         <p><b>เลข ปชช.:</b> ${formData.citizen_id}</p>
         <p><b>เลขประจำตัวสอบ:</b> <span class="text-primary fw-bold fs-5">${studentCode}</span></p>
+        <p><b>ห้องสอบ:</b> ${payload.exam_room || '-'}</p>
         <p><b>ผลการอ่าน:</b> ${reading}</p>
       </div>`,
     icon: 'question',

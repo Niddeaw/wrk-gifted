@@ -1,0 +1,41 @@
+/* assets/css/admin-ui.css */
+
+/* 1. Transitions สำหรับ Sidebar */
+#sidebar { transition: width 0.3s ease, transform 0.3s ease; }
+#mainContent { transition: margin-left 0.3s ease; }
+
+/* 2. ปรับแต่ง Scrollbar ของ Sidebar */
+#sidebar::-webkit-scrollbar { width: 4px; }
+#sidebar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+.dark #sidebar::-webkit-scrollbar-thumb { background: #475569; }
+
+/* 3. Dark Mode Overrides สำหรับ DataTables (หน้า admin.html) */
+.dark #appsTable_wrapper { background: #1f2937; border-color: #374151; }
+.dark #appsTable_wrapper .dt-layout-row:last-child:not(.dt-layout-table) { border-top-color: #374151; }
+.dark table#appsTable thead th { background: #1f2937; color: #9ca3af; border-color: #374151; }
+.dark table#appsTable tbody td { color: #d1d5db; border-color: #374151; }
+.dark table#appsTable tbody tr:hover td { background: #374151; }
+.dark #appsTable_wrapper .dt-length select, .dark #appsTable_wrapper .dt-search input { background-color: #374151 !important; border-color: #4b5563 !important; color: #fff !important; }
+.dark #appsTable_wrapper .dt-paging .dt-paging-button { background: #1f2937 !important; border-color: #374151 !important; color: #d1d5db !important; }
+.dark #appsTable_wrapper .dt-paging .dt-paging-button:hover:not(.disabled):not(.current) { background: #374151 !important; }
+.dark #appsTable_wrapper .dt-paging .dt-paging-button.current { background: #465fff !important; border-color: #465fff !important; color: #fff !important; }
+.dark #appsTable_wrapper .dt-info { color: #9ca3af; }
+
+/* 4. Dark Mode Overrides สำหรับ Tom Select (หน้า admin.html และ admin-walkin.html) */
+.dark .ts-wrapper .ts-control { background: #111827; border-color: #374151; color: #f3f4f6; }
+.dark .ts-wrapper.focus .ts-control { border-color: #465fff; box-shadow: 0 0 0 2px rgba(70, 95, 255, 0.3); }
+.dark .ts-dropdown { background: #1f2937; border-color: #374151; color: #f3f4f6; }
+.dark .ts-dropdown .option:hover, .dark .ts-dropdown .active { background: #374151; color: #fff; }
+
+/* 5. Dark Mode Overrides สำหรับ Tailwind Form Inputs ใน Walk-in */
+.dark .ta-input { background: #111827; border-color: #374151; color: #f3f4f6; }
+.dark .ta-input:focus { border-color: #465fff; box-shadow: 0 0 0 4px rgba(70, 95, 255, 0.15); }
+.dark .ta-input::placeholder { color: #6b7280; }
+.dark .form-section { background: #1f2937; border-color: #374151; }
+.dark .form-section h6 { color: #e5e7eb; border-bottom-color: #374151; }
+.dark select.ta-input { background: #111827 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23667085' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 1rem center; }
+
+/* 6. Dark Mode Overrides สำหรับ SweetAlert2 (ถ้าต้องการให้ป๊อปอัปเป็นสีดำ) */
+.dark .swal2-popup { background: #1f2937; color: #f3f4f6; }
+.dark .swal2-title { color: #f3f4f6; }
+.dark .swal2-html-container { color: #d1d5db; }
