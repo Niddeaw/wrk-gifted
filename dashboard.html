@@ -79,6 +79,11 @@
               <p class="text-xs text-gray-500 font-medium mb-1">ห้องสอบ</p>
               <p class="text-2xl font-bold text-emerald-600" id="examRoom">-</p>
             </div>
+            <div class="w-px bg-gray-200"></div>
+            <div class="text-center flex-1">
+              <p class="text-xs text-gray-500 font-medium mb-1">เลขที่นั่งสอบ</p>
+              <p class="text-2xl font-bold text-amber-600" id="examSeat">-</p>
+            </div>
           </div>
 
         </div>
@@ -206,6 +211,7 @@
 
         document.getElementById('studentCode').textContent = data.student_code || '-';
         document.getElementById('examRoom').textContent = data.exam_room || '-';
+        document.getElementById('examSeat').textContent = data.exam_seat || '-';
         document.getElementById('updatedAt').textContent = Utils.formatThaiDateTime(data.updated_at);
         document.getElementById('schoolName').textContent = data.old_school || '-';
         document.getElementById('schoolType').textContent = data.old_school_type || '-';
@@ -219,10 +225,10 @@
           document.getElementById(`step${n}-sub`).textContent = sub;
         };
 
-        const docsDone = data.status === 'APPROVED' && !!data.student_code && !!data.exam_room;
+        const docsDone = data.status === 'APPROVED' && !!data.student_code;   // ตรวจเอกสารเรียบร้อย = อนุมัติ + มีเลขประจำตัวผู้เข้าสอบ
         if (data.status === 'REJECTED') setStep(2, 'bad', 'ไม่ผ่านการตรวจเอกสาร');
         else if (docsDone) setStep(2, 'ok', 'ตรวจเอกสารเรียบร้อย');
-        else if (data.status === 'APPROVED') setStep(2, 'wait', 'อนุมัติแล้ว รอออกห้องสอบ');
+        else if (data.status === 'APPROVED') setStep(2, 'wait', 'อนุมัติแล้ว รอออกเลขประจำตัวผู้เข้าสอบ');
         else setStep(2, 'wait', 'รอตรวจสอบ');
 
         const box = document.getElementById('resultBox');

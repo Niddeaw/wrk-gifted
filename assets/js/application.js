@@ -304,7 +304,7 @@ const App = {
 
     const updates = { ...formData, ...urls, updated_at: new Date().toISOString() };
     ['id','app_id','created_at','role','citizen_id','grade_level','student_code','reading_eval',
-     'reject_reason','exam_room','recorded_by','status','exam_result','exam_result_at'].forEach(k => delete updates[k]);
+     'reject_reason','exam_room','exam_seat','recorded_by','status','exam_result','exam_result_at'].forEach(k => delete updates[k]);
     if (current.status === 'REJECTED') updates.status = 'PENDING';
 
     say('กำลังบันทึกการแก้ไข...');
@@ -334,6 +334,19 @@ const App = {
     return data || [];
   },
 
+  // ออกเลขประจำตัวผู้เข้าสอบอัตโนมัติ: ม.1 → Gifted1-70-001, ม.4 → Gifted4-70-001 (รันต่อจากเลขสูงสุดของแต่ละระดับชั้น)
+  async nextStudentCode(grade) {
+    const prefix = `Gifted${grade === 'ม.4' ? '4' : '1'}-70-`;
+    const { data, error } = await sb.from('applications').select('student_code').like('student_code', prefix + '%');
+    if (error) throw new Error(error.message);
+    let max = 0;
+    (data || []).forEach(r => {
+      const n = parseInt(String(r.student_code).slice(prefix.length), 10);
+      if (!isNaN(n) && n > max) max = n;
+    });
+    return prefix + String(max + 1).padStart(3, '0');
+  },
+
   async update(appId, formData, adminName) {
     const updates = { ...formData, updated_at: new Date().toISOString() };
     delete updates.id; delete updates.app_id; delete updates.created_at; delete updates.role;
@@ -356,6 +369,7 @@ const App = {
       updates.reject_reason = rejectReason;
       updates.student_code = null;
       updates.exam_room = null;
+      updates.exam_seat = null;
     } else if (status === 'APPROVED') {
       // 🌟 ล้างเหตุผลการไม่อนุมัติทิ้ง
       updates.reject_reason = null;

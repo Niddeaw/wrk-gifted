@@ -159,6 +159,7 @@ function buildRows() {
     status: r.status,
     exam_result: r.exam_result || null,
     student_code: r.student_code || '-',
+    pdf_url: r.pdf_url || '',
     _raw: r,
   }));
 }
@@ -197,9 +198,14 @@ function renderTable() {
           : '<span class="text-gray-300">-</span>' },
       { 
         data: null, orderable: false, render: (d, t, row) => {
+          const hasPdf = /^https:\/\//.test(row.pdf_url || '');
+          const pdfBtns = hasPdf
+            ? `<a href="${encodeURI(row.pdf_url)}" target="_blank" rel="noopener" class="w-8 h-8 rounded-lg bg-gray-50 hover:bg-emerald-100 text-gray-500 hover:text-emerald-600 transition-colors inline-flex items-center justify-center" title="ดูไฟล์ PDF"><i class="fa-solid fa-eye"></i></a>
+               <button class="w-8 h-8 rounded-lg bg-gray-50 hover:bg-amber-100 text-gray-500 hover:text-amber-600 transition-colors" onclick="printApp('${row.app_id}')" title="รีเฟรช — พิมพ์ PDF ใหม่"><i class="fa-solid fa-rotate"></i></button>`
+            : `<button class="w-8 h-8 rounded-lg bg-gray-50 hover:bg-emerald-100 text-gray-500 hover:text-emerald-600 transition-colors" onclick="printApp('${row.app_id}')" title="พิมพ์ PDF"><i class="fa-solid fa-print"></i></button>`;
           let h = `<div class="flex gap-2 justify-center">
             <button class="w-8 h-8 rounded-lg bg-gray-50 hover:bg-blue-100 text-gray-500 hover:text-blue-600 transition-colors" onclick="openView('${row.app_id}')" title="ดู/แก้ไข"><i class="fa-solid fa-pen"></i></button>
-            <button class="w-8 h-8 rounded-lg bg-gray-50 hover:bg-emerald-100 text-gray-500 hover:text-emerald-600 transition-colors" onclick="printApp('${row.app_id}')" title="พิมพ์"><i class="fa-solid fa-print"></i></button>`;
+            ${pdfBtns}`;
           if (user.role === 'SUPERUSER') h += `<button class="w-8 h-8 rounded-lg bg-gray-50 hover:bg-rose-100 text-gray-500 hover:text-rose-600 transition-colors" onclick="removeApp('${row.app_id}')" title="ลบ"><i class="fa-solid fa-trash"></i></button>`;
           return h + '</div>';
         }
@@ -239,7 +245,17 @@ function renderTable() {
   bindBulkEvents();
 }
 
-function printApp(id) { window.open('print.html?id=' + encodeURIComponent(id), '_blank'); }
+let pdfRefreshPending = false;
+function printApp(id) {
+  pdfRefreshPending = true;
+  window.open('print.html?id=' + encodeURIComponent(id), '_blank');
+}
+// เมื่อกลับมาที่หน้านี้หลังสร้าง PDF ให้โหลดข้อมูลใหม่ เพื่อเปลี่ยนไอคอนเป็นรูปดวงตา/รีเฟรชทันที
+window.addEventListener('focus', () => {
+  if (!pdfRefreshPending) return;
+  pdfRefreshPending = false;
+  setTimeout(loadAll, 800);
+});
 
 // ============================================================
 // Modal ดู/แก้ไข — แสดงทุกฟิลด์ + ลิงก์ไฟล์ที่ผู้สมัครอัปโหลด
@@ -258,7 +274,7 @@ const FIELD_GROUPS = [
   { t: '6. ข้อมูลผู้ปกครอง', f: [['father_name','ชื่อ-สกุล บิดา'], ['father_job','อาชีพบิดา','job'], ['father_income','รายได้บิดา/ปี','number'], ['father_phone','โทรศัพท์บิดา'],
       ['mother_name','ชื่อ-สกุล มารดา'], ['mother_job','อาชีพมารดา','job'], ['mother_income','รายได้มารดา/ปี','number'], ['mother_phone','โทรศัพท์มารดา'],
       ['parent_name','ชื่อ-สกุล ผู้ปกครอง'], ['parent_job','อาชีพผู้ปกครอง','job'], ['parent_relation','ความเกี่ยวข้อง'], ['parent_income','รายได้ผู้ปกครอง/ปี','number'], ['parent_phone','โทรศัพท์ผู้ปกครอง']] },
-  { t: '8. ผลการตรวจสอบ (เจ้าหน้าที่)', f: [['reading_eval','ผลการอ่าน','select',['','อ่านคล่อง','อ่านได้','อ่านไม่คล่อง']], ['exam_room','ห้องสอบ'], ['student_code','เลขประจำตัวผู้เข้าสอบ'], ['exam_result','ผลสอบวัดความรู้','select',[['','ยังไม่ประกาศ'],['PASS','ผ่าน'],['FAIL','ไม่ผ่าน']]]] },
+  { t: '8. ผลการตรวจสอบ (เจ้าหน้าที่)', f: [['reading_eval','ผลการอ่าน','select',['','อ่านคล่อง','อ่านได้','อ่านไม่คล่อง']], ['exam_room','ห้องสอบ'], ['exam_seat','เลขที่นั่งสอบ'], ['student_code','เลขประจำตัวผู้เข้าสอบ'], ['exam_result','ผลสอบวัดความรู้','select',[['','ยังไม่ประกาศ'],['PASS','ผ่าน'],['FAIL','ไม่ผ่าน']]]] },
 ];
 const FILE_FIELDS = [
   ['photo_url','รูปนักเรียน','fa-user'], ['id_card_url','รูปบัตรประชาชน','fa-id-card'],
@@ -281,7 +297,8 @@ function fieldHTML([key, label, type = 'text', opts], d) {
   } else {
     input = `<input id="f_${key}" type="${type === 'date' ? 'text' : type}" ${type === 'number' ? 'step="0.01"' : ''} class="${INP}" value="${escH(val)}">`;
   }
-  return `<div><label class="block text-xs font-bold text-gray-500 mb-1">${label}</label>${input}</div>`;
+  const hide = key === 'zone_type' && d.grade_level === 'ม.4';   // ม.4 ไม่ใช้เขตพื้นที่
+  return `<div data-field="${key}"${hide ? ' class="hidden"' : ''}><label class="block text-xs font-bold text-gray-500 mb-1">${label}</label>${input}</div>`;
 }
 
 function fileLinksHTML(d) {
@@ -382,6 +399,11 @@ async function openView(appId) {
   }
   actions.innerHTML = h;
   await initModalWidgets(d);
+  const gSel = document.getElementById('f_grade_level');
+  if (gSel) gSel.addEventListener('change', () => {
+    const z = document.querySelector('#appModalBody [data-field="zone_type"]');
+    if (z) z.classList.toggle('hidden', gSel.value === 'ม.4');
+  });
   document.getElementById('appModal').classList.remove('hidden');
 }
 
@@ -409,6 +431,7 @@ function collectForm() {
     let v = String(modalTS[key] ? modalTS[key].getValue() : el.value).trim();
     out[key] = v === '' ? null : (NUM_FIELDS.includes(key) ? parseFloat(v) : v);
   }));
+  if (out.grade_level === 'ม.4') out.zone_type = null;   // ม.4 ไม่ใช้เขตพื้นที่
   return out;
 }
 
@@ -427,11 +450,18 @@ async function saveApp() {
   } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
 }
 
-function approveModal(appId) {
+async function approveModal(appId) {
   const d = allData.find(a => a.app_id === appId);
-  const prefix = Utils.getPrefix(d);
-  
-  Swal.fire({
+  if (!d) return;
+  const grade = d.grade_level || 'ม.1';
+  // ออกเลขอัตโนมัติ (ถ้าเคยมีเลขแล้ว ใช้เลขเดิม ไม่ออกใหม่)
+  let code = d.student_code || '';
+  if (!code) {
+    try { code = await App.nextStudentCode(grade); }
+    catch (e) { return Swal.fire('ผิดพลาด', 'ออกเลขประจำตัวผู้เข้าสอบไม่สำเร็จ: ' + e.message, 'error'); }
+  }
+
+  const r = await Swal.fire({
     title: 'อนุมัติใบสมัคร',
     html: `
       <div class="text-left mt-4">
@@ -439,29 +469,32 @@ function approveModal(appId) {
         <select id="swal-reading" class="w-full px-4 py-2.5 border rounded-xl mb-4 focus:ring-2 focus:ring-blue-500 outline-none">
           <option value="">-- เลือก --</option><option value="อ่านคล่อง">อ่านคล่อง</option><option value="อ่านได้">อ่านได้</option><option value="อ่านไม่คล่อง">อ่านไม่คล่อง</option>
         </select>
-        <label class="block text-sm font-bold mb-2">เลขผู้เข้าสอบ (3 หลักท้าย)</label>
-        <div class="flex gap-3">
-          <div class="bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-xl">${prefix || '--'}</div>
-          <input id="swal-seq" type="text" maxlength="3" class="w-full px-4 py-2.5 border rounded-xl text-center font-bold text-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="001" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
-        </div>
+        <label class="block text-sm font-bold mb-2">เลขประจำตัวผู้เข้าสอบ <span class="text-xs font-normal text-gray-500">(ออกอัตโนมัติ)</span></label>
+        <div class="bg-blue-50 text-blue-700 border border-blue-200 px-4 py-3 rounded-xl font-bold text-xl text-center">${escH(code)}</div>
+        <p class="text-xs text-gray-500 mt-3">ห้องสอบและเลขที่นั่งสอบ กรอกเพิ่มได้ที่หน้าแก้ไขใบสมัคร</p>
       </div>`,
     showCancelButton: true, confirmButtonColor: '#10b981', confirmButtonText: 'ยืนยันอนุมัติ', cancelButtonText: 'ยกเลิก',
     preConfirm: () => {
       const reading = document.getElementById('swal-reading').value;
-      const seq = document.getElementById('swal-seq').value.trim();
       if (!reading) { Swal.showValidationMessage('เลือกผลการอ่าน'); return false; }
-      if (seq.length !== 3) { Swal.showValidationMessage('กรอกเลข 3 หลัก'); return false; }
-      return { reading, code: (prefix || '') + seq };
+      return { reading };
     }
-  }).then(async (r) => {
-    if (!r.isConfirmed) return;
-    Swal.fire({ title:'กำลังอนุมัติ...', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
-    try {
-      await App.updateStatus(appId, 'APPROVED', r.value.code, r.value.reading, user.name);
-      closeAppModal(); await loadAll();
-      Swal.fire({ icon:'success', title:'อนุมัติแล้ว', timer:1200, showConfirmButton:false });
-    } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
   });
+  if (!r.isConfirmed) return;
+
+  Swal.fire({ title:'กำลังอนุมัติ...', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
+  try {
+    // ถ้าเลขชนกับคนอื่นที่อนุมัติพร้อมกัน ให้ออกเลขใหม่แล้วลองอีกครั้ง
+    for (let i = 0; ; i++) {
+      try { await App.updateStatus(appId, 'APPROVED', code, r.value.reading, user.name); break; }
+      catch (e) {
+        if (d.student_code || i >= 2 || !/ถูกใช้งานไปแล้ว/.test(e.message)) throw e;
+        code = await App.nextStudentCode(grade);
+      }
+    }
+    closeAppModal(); await loadAll();
+    Swal.fire({ icon:'success', title:'อนุมัติแล้ว', html:`เลขประจำตัวผู้เข้าสอบ: <b class="text-blue-600">${escH(code)}</b>`, timer:2000, showConfirmButton:false });
+  } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
 }
 
 async function rejectApp(appId) {
@@ -496,7 +529,7 @@ async function removeApp(appId) {
 // ============================================================
 // ติ๊กเลือกหลายรายการ + บันทึกผลสอบพร้อมกัน
 // ============================================================
-const isEligible = a => a && a.status === 'APPROVED' && !!a.student_code;   // บันทึกผลสอบได้เฉพาะอนุมัติแล้ว + มีเลขที่นั่งสอบ
+const isEligible = a => a && a.status === 'APPROVED' && !!a.student_code;   // บันทึกผลสอบได้เฉพาะอนุมัติแล้ว + มีเลขประจำตัวผู้เข้าสอบ
 const RESULT_TH = { PASS: 'ผ่าน', FAIL: 'ไม่ผ่าน' };
 
 function bindBulkEvents() {
@@ -552,7 +585,7 @@ async function bulkSetResult(result) {
   const label = result ? RESULT_TH[result] : 'ล้างผลสอบ';
   const r = await Swal.fire({
     icon: 'question', title: `บันทึกผลสอบ: ${label}`,
-    html: `จำนวน <b>${ok.length}</b> รายการ` + (skipped ? `<br><span class="text-sm text-amber-600">ข้าม ${skipped} รายการ (ยังไม่อนุมัติ/ไม่มีเลขที่นั่งสอบ)</span>` : ''),
+    html: `จำนวน <b>${ok.length}</b> รายการ` + (skipped ? `<br><span class="text-sm text-amber-600">ข้าม ${skipped} รายการ (ยังไม่อนุมัติ/ไม่มีเลขประจำตัวผู้เข้าสอบ)</span>` : ''),
     showCancelButton: true, confirmButtonText: 'ยืนยัน', cancelButtonText: 'ยกเลิก',
     confirmButtonColor: result === 'FAIL' ? '#e11d48' : '#059669'
   });
@@ -568,7 +601,7 @@ function downloadTemplate() {
     .filter(a => isEligible(a) && (a.grade_level || 'ม.1') === currentGradeFilter)
     .sort((a, b) => String(a.student_code).localeCompare(String(b.student_code)))
     .map(a => [a.student_code, `${a.prefix || ''}${a.first_name || ''} ${a.last_name || ''}`.trim(), RESULT_TH[a.exam_result] || '']);
-  if (!rows.length) return Swal.fire('ไม่มีรายชื่อ', `ยังไม่มีผู้สมัคร ${currentGradeFilter} ที่อนุมัติและมีเลขที่นั่งสอบ`, 'info');
+  if (!rows.length) return Swal.fire('ไม่มีรายชื่อ', `ยังไม่มีผู้สมัคร ${currentGradeFilter} ที่อนุมัติและมีเลขประจำตัวผู้เข้าสอบ`, 'info');
   const ws = XLSX.utils.aoa_to_sheet([['เลขประจำตัวผู้เข้าสอบ', 'ชื่อ-สกุล', 'ผลสอบ (ผ่าน/ไม่ผ่าน)'], ...rows]);
   ws['!cols'] = [{ wch: 22 }, { wch: 34 }, { wch: 22 }];
   const wb = XLSX.utils.book_new();
@@ -605,7 +638,11 @@ async function handleImportFile(input) {
 
     const byCode = new Map(), byNum = new Map(), byCid = new Map();
     allData.forEach(a => {
-      if (a.student_code) { byCode.set(String(a.student_code).trim(), a); const n = String(parseInt(a.student_code, 10)); if (!byNum.has(n)) byNum.set(n, a); }
+      if (a.student_code) {
+        byCode.set(String(a.student_code).trim(), a);
+        const m = String(a.student_code).match(/(\d+)$/);   // พิมพ์เฉพาะเลขท้าย (เช่น 5 หรือ 005) ใช้ได้เฉพาะระดับชั้นที่เลือกอยู่
+        if (m && gradeOf(a) === currentGradeFilter) { const n = String(parseInt(m[1], 10)); if (!byNum.has(n)) byNum.set(n, a); }
+      }
       if (a.citizen_id) byCid.set(String(a.citizen_id).trim().toUpperCase(), a);
     });
 
@@ -619,11 +656,11 @@ async function handleImportFile(input) {
       const res = normResult(r[cRes]);
       if (!code && !cid) return;
       if (!res) { blank++; return; }
-      const app = (code && (byCode.get(code) || byNum.get(String(parseInt(code, 10))))) || (cid && byCid.get(cid));
+      const app = (code && (byCode.get(code) || (/^\d+$/.test(code) && byNum.get(String(parseInt(code, 10)))))) || (cid && byCid.get(cid));
       const ref = code || cid;
       if (res === 'INVALID') return bad.invalid.push(`แถว ${line}: ${ref} = "${r[cRes]}"`);
       if (!app) return bad.notFound.push(`แถว ${line}: ${ref}`);
-      if (!isEligible(app)) return bad.notEligible.push(`แถว ${line}: ${ref} (${app.status === 'APPROVED' ? 'ไม่มีเลขที่นั่งสอบ' : 'ยังไม่อนุมัติ'})`);
+      if (!isEligible(app)) return bad.notEligible.push(`แถว ${line}: ${ref} (${app.status === 'APPROVED' ? 'ไม่มีเลขประจำตัวผู้เข้าสอบ' : 'ยังไม่อนุมัติ'})`);
       if (seen.has(app.app_id)) return bad.dup.push(`แถว ${line}: ${ref}`);
       seen.add(app.app_id);
       groups[res].push(app.app_id);
@@ -636,7 +673,7 @@ async function handleImportFile(input) {
       html: `<div class="text-left">
           <p>จะบันทึก <b class="text-[#465fff]">${total}</b> รายการ &nbsp;→&nbsp; <span class="text-emerald-600 font-bold">ผ่าน ${groups.PASS.length}</span> / <span class="text-rose-600 font-bold">ไม่ผ่าน ${groups.FAIL.length}</span></p>
           ${blank ? `<p class="text-xs text-gray-500">ข้าม ${blank} แถวที่ไม่ได้กรอกผลสอบ</p>` : ''}</div>` +
-        list('ไม่พบในระบบ', bad.notFound, 'text-rose-600') + list('บันทึกไม่ได้ (ยังไม่อนุมัติ/ไม่มีเลขที่นั่งสอบ)', bad.notEligible, 'text-amber-600') +
+        list('ไม่พบในระบบ', bad.notFound, 'text-rose-600') + list('บันทึกไม่ได้ (ยังไม่อนุมัติ/ไม่มีเลขประจำตัวผู้เข้าสอบ)', bad.notEligible, 'text-amber-600') +
         list('ค่าผลสอบไม่ถูกต้อง (ใช้ ผ่าน / ไม่ผ่าน)', bad.invalid, 'text-rose-600') + list('ซ้ำในไฟล์ (ใช้แถวแรก)', bad.dup, 'text-amber-600'),
       showConfirmButton: total > 0, confirmButtonText: `นำเข้า ${total} รายการ`, confirmButtonColor: '#059669',
       showCancelButton: true, cancelButtonText: total ? 'ยกเลิก' : 'ปิด'

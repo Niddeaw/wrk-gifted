@@ -152,6 +152,7 @@ window.generateAdmissionPDF = async function(appId) {
       "{{GRADE_LEVEL}}": app.grade_level || '-',
       "{{ZONE_TYPE}}": app.zone_type || '-',
       "{{EXAM_ROOM}}": app.exam_room || '-',
+      "{{EXAM_SEAT}}": app.exam_seat || '-',
       "{{READING_EVAL}}": app.reading_eval || '-',
       
       // 🖼️ รูปภาพ — ส่งเป็น URL ให้ GAS แทนที่กล่อง/ข้อความ {{..._IMAGE}} ใน Google Slides ด้วยรูป

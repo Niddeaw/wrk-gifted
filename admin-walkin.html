@@ -273,14 +273,14 @@
                 <div><label class="ta-label">ห้องสอบ</label>
                   <input type="text" id="examRoom" class="ta-input" placeholder="เช่น 1, 2">
                 </div>
+                <div><label class="ta-label">เลขที่นั่งสอบ</label>
+                  <input type="text" id="examSeat" class="ta-input" placeholder="เช่น 1, 2, 3">
+                </div>
               </div>
 
               <div class="bg-white dark:bg-gray-900 p-4 rounded-xl border border-blue-200 dark:border-blue-800 transition-colors">
-                <label class="ta-label"><i class="fa-solid fa-key mr-1"></i> เลขประจำตัวผู้เข้าสอบ <span class="text-rose-500">*</span></label>
-                <div class="flex gap-4 items-center">
-                  <div class="bg-[#465fff] text-white px-5 h-14 inline-flex items-center rounded-lg font-semibold text-2xl" id="codePrefix">--</div>
-                  <input type="text" id="codeSeq" maxlength="3" class="ta-input !h-14 text-center font-semibold !text-2xl" placeholder="001" oninput="this.value=this.value.replace(/[^0-9]/g,''); updatePrefix();">
-                </div>
+                <label class="ta-label"><i class="fa-solid fa-key mr-1"></i> เลขประจำตัวผู้เข้าสอบ <span class="text-xs font-normal text-gray-500">(ออกอัตโนมัติตามระดับชั้น)</span></label>
+                <div id="codePreview" class="bg-[#465fff]/10 text-[#465fff] px-5 h-14 inline-flex items-center rounded-lg font-semibold text-2xl">เลือกระดับชั้นก่อน</div>
               </div>
             </div>
 
@@ -380,16 +380,16 @@
         }
       });
 
-      const updatePrefix = () => {
+      // แสดงตัวอย่างเลขประจำตัวผู้เข้าสอบถัดไป (เลขจริงจะออกใหม่ตอนกดบันทึก)
+      const updateCodePreview = async () => {
         const grade = document.getElementById('wGradeLevel').value;
-        let prefix = '';
-        if (grade === 'ม.1') prefix = '13';
-        else if (grade === 'ม.4') prefix = '43';
-        document.getElementById('codePrefix').textContent = prefix || '--';
-        return prefix;
+        const el = document.getElementById('codePreview');
+        if (!grade) { el.textContent = 'เลือกระดับชั้นก่อน'; return; }
+        el.textContent = '...';
+        try { el.textContent = await App.nextStudentCode(grade); } catch (e) { el.textContent = 'ออกเลขไม่สำเร็จ'; }
       };
 
-      document.getElementById('wGradeLevel').addEventListener('change', updatePrefix);
+      document.getElementById('wGradeLevel').addEventListener('change', updateCodePreview);
 
       document.getElementById('walkinForm').onsubmit = async (e) => {
         e.preventDefault();
@@ -403,12 +403,10 @@
         Object.entries({ old_school: wOldSchoolTS, father_job: wFatherJobTS, mother_job: wMotherJobTS, parent_job: wParentJobTS, parent_relation: wParentRelationTS }).forEach(([k, ts]) => { const v = ts && ts.getValue(); if (v) formData[k] = v; });
         { const sn = FormHelpers.schoolName(wOldSchoolTS); if (sn) formData.old_school = sn; }
 
-        const prefix = updatePrefix();
-        const seq = document.getElementById('codeSeq').value.trim();
         const reading = document.getElementById('readingEval').value;
 
         if (!reading) return Swal.fire('ผิดพลาด', 'กรุณาเลือกผลการอ่าน', 'warning');
-        if (prefix === '--' || seq.length !== 3) return Swal.fire('ผิดพลาด', 'กรุณากรอกเลขสอบให้ครบ', 'warning');
+        if (!formData.grade_level) return Swal.fire('ผิดพลาด', 'กรุณาเลือกระดับชั้น', 'warning');
         if (!document.getElementById('verifyCheck').checked) return Swal.fire('ผิดพลาด', 'กรุณาติ๊กยืนยันตรวจสอบเอกสาร', 'warning');
 
         ['gpa_total', 'gpa_math', 'gpa_science', 'gpa_english', 'father_income', 'mother_income', 'parent_income'].forEach(k => {
@@ -419,8 +417,8 @@
         const payload = {
           ...formData,
           reading_eval: reading,
-          exam_room: document.getElementById('examRoom').value,
-          student_code: prefix + seq,
+          exam_room: document.getElementById('examRoom').value.trim() || null,
+          exam_seat: document.getElementById('examSeat').value.trim() || null,
           status: 'APPROVED',
           recorded_by: user.name || user.citizen_id
         };
@@ -430,6 +428,7 @@
         try {
           const dup = await App.checkDuplicate(formData.citizen_id);
           if (dup) throw new Error('เลขบัตรประชาชนนี้มีในระบบแล้ว');
+          payload.student_code = await App.nextStudentCode(formData.grade_level);   // ออกเลขใหม่ ณ ตอนบันทึก กันเลขซ้ำ
           await Auth.register(formData.citizen_id, formData.citizen_id, `${formData.prefix}${formData.first_name} ${formData.last_name}`);
           const { error } = await sb.from('applications').insert(payload);
           if (error) throw new Error(error.message);
