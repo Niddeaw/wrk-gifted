@@ -159,13 +159,11 @@ document.getElementById('walkinForm').onsubmit = async (e) => {
   // ----- ตรวจสอบ -----
   const prefix = document.getElementById('codePrefix').textContent;
   const seq = document.getElementById('codeSeq').value.trim();
-  const reading = document.getElementById('readingEval').value;
   const verify = document.getElementById('verifyCheck').checked;
 
   if (!formData.citizen_id || formData.citizen_id.length !== 13) {
     return Swal.fire('ข้อมูลไม่ครบ', 'กรุณากรอกเลข ปชช. ให้ครบ 13 หลัก', 'warning');
   }
-  if (!reading) return Swal.fire('ข้อมูลไม่ครบ', 'กรุณาเลือกผลการประเมินการอ่าน', 'warning');
   if (!verify) return Swal.fire('ยังไม่ได้ยืนยัน', 'กรุณาติ๊กยืนยันตรวจสอบเอกสาร', 'warning');
   if (prefix === '--') return Swal.fire('ข้อมูลไม่ครบ', 'กรุณาเลือกเขต/ประเภท/ห้องเรียน', 'warning');
   if (seq.length !== 3) return Swal.fire('ข้อมูลไม่ครบ', 'กรุณากรอกเลข 3 หลักท้าย', 'warning');
@@ -180,7 +178,6 @@ document.getElementById('walkinForm').onsubmit = async (e) => {
   // ----- Payload -----
   const payload = {
     ...formData,
-    reading_eval: reading,
     student_code: studentCode,
     exam_room: (document.getElementById('examRoomSelect')?.value || '').trim() || null,
     status: 'APPROVED',  // Walk-in = อนุมัติทันที
@@ -195,8 +192,7 @@ document.getElementById('walkinForm').onsubmit = async (e) => {
         <p><b>ชื่อ:</b> ${formData.prefix || ''}${formData.first_name} ${formData.last_name}</p>
         <p><b>เลข ปชช.:</b> ${formData.citizen_id}</p>
         <p><b>เลขประจำตัวสอบ:</b> <span class="text-primary fw-bold fs-5">${studentCode}</span></p>
-        <p><b>ห้องสอบ:</b> ${payload.exam_room || '-'}</p>
-        <p><b>ผลการอ่าน:</b> ${reading}</p>
+        <p><b>ห้องสอบที่:</b> ${payload.exam_room || '-'}</p>
       </div>`,
     icon: 'question',
     showCancelButton: true,

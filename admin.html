@@ -189,6 +189,7 @@
             <span class="text-sm text-gray-500 dark:text-gray-400 mr-1">บันทึกผลสอบ:</span>
             <button onclick="bulkSetResult('PASS')" class="px-4 h-9 rounded-lg text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white"><i class="fa-solid fa-check mr-1"></i> ผ่าน</button>
             <button onclick="bulkSetResult('FAIL')" class="px-4 h-9 rounded-lg text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white"><i class="fa-solid fa-xmark mr-1"></i> ไม่ผ่าน</button>
+            <button onclick="bulkReserve()" class="px-4 h-9 rounded-lg text-sm font-medium bg-amber-500 hover:bg-amber-600 text-white"><i class="fa-solid fa-list-ol mr-1"></i> สำรอง</button>
             <button onclick="bulkSetResult(null)" class="px-4 h-9 rounded-lg text-sm font-medium bg-white dark:bg-gray-700 border border-[#d0d5dd] dark:border-gray-600 text-[#344054] dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600">ล้างผล</button>
             <button onclick="clearSelection()" class="px-3 h-9 rounded-lg text-sm text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white">ยกเลิกการเลือก</button>
           </div>
@@ -204,7 +205,9 @@
                   <th>ระดับชั้น/เขต</th>
                   <th>วันที่รับ</th>
                   <th>สถานะ</th>
+                  <th>ห้องสอบที่ / ที่นั่ง</th>
                   <th>ผลสอบ</th>
+                  <th>ยืนยันสิทธิ์</th>
                   <th class="text-center">จัดการ</th>
                 </tr>
               </thead>

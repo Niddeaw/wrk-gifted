@@ -153,7 +153,7 @@ window.generateAdmissionPDF = async function(appId) {
       "{{ZONE_TYPE}}": app.zone_type || '-',
       "{{EXAM_ROOM}}": app.exam_room || '-',
       "{{EXAM_SEAT}}": app.exam_seat || '-',
-      "{{READING_EVAL}}": app.reading_eval || '-',
+      "{{READING_EVAL}}": '',   // เลิกใช้ผลการอ่านแล้ว — ลบ {{READING_EVAL}} ออกจาก Template Google Slides แล้วลบบรรทัดนี้ได้
       
       // 🖼️ รูปภาพ — ส่งเป็น URL ให้ GAS แทนที่กล่อง/ข้อความ {{..._IMAGE}} ใน Google Slides ด้วยรูป
       // (ถ้าไม่มีรูป จะส่งค่าว่าง GAS จะลบข้อความ tag ออก)

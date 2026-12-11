@@ -24,6 +24,33 @@ const Utils = {
     return '<span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> รอตรวจสอบ</span>';
   },
 
+  // ผลสอบ: PASS = ผ่าน, FAIL = ไม่ผ่าน, RESERVE = สำรองลำดับที่ N (เก็บเลขลำดับใน reserve_no)
+  resultText(a) {
+    if (!a || !a.exam_result) return '';
+    if (a.exam_result === 'PASS') return 'ผ่าน';
+    if (a.exam_result === 'FAIL') return 'ไม่ผ่าน';
+    if (a.exam_result === 'RESERVE') return a.reserve_no ? `สำรองลำดับที่ ${a.reserve_no}` : 'สำรอง';
+    return '';
+  },
+
+  resultBadge(a) {
+    const t = this.resultText(a);
+    if (!t) return '<span class="text-gray-300">-</span>';
+    const c = a.exam_result === 'PASS' ? 'bg-emerald-50 text-emerald-600 border-emerald-100'
+            : a.exam_result === 'FAIL' ? 'bg-rose-50 text-rose-600 border-rose-100'
+            : 'bg-amber-50 text-amber-600 border-amber-100';
+    return `<span class="px-3 py-1 rounded-full text-xs font-bold border whitespace-nowrap ${c}">${t}</span>`;
+  },
+
+  // การยืนยันสิทธิ์: CONFIRMED = ยืนยันสิทธิ์, WAIVED = สละสิทธิ์
+  confirmText(s) { return s === 'CONFIRMED' ? 'ยืนยันสิทธิ์' : s === 'WAIVED' ? 'สละสิทธิ์' : ''; },
+
+  confirmBadge(s) {
+    if (s === 'CONFIRMED') return '<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 whitespace-nowrap">ยืนยันสิทธิ์</span>';
+    if (s === 'WAIVED') return '<span class="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600 border border-gray-200 whitespace-nowrap">สละสิทธิ์</span>';
+    return '<span class="text-gray-300">-</span>';
+  },
+
   // คำนวณ prefix เลขสอบ: ตาม Logic GAS
   getPrefix(student) {
     const room = student.room_type || '';

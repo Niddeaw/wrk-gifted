@@ -262,18 +262,10 @@
             <div class="form-section">
               <h6 class=""><i class="fa-solid fa-clipboard-check"></i> 7. ผลการตรวจสอบ (เจ้าหน้าที่)</h6>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div><label class="ta-label">ผลประเมินการอ่าน <span class="text-rose-500">*</span></label>
-                  <select id="readingEval" required class="ta-input">
-                    <option value="">-- เลือก --</option>
-                    <option value="อ่านคล่อง">อ่านคล่อง</option>
-                    <option value="อ่านได้">อ่านได้</option>
-                    <option value="อ่านไม่คล่อง">อ่านไม่คล่อง</option>
-                  </select>
-                </div>
-                <div><label class="ta-label">ห้องสอบ</label>
+                <div><label class="ta-label">ห้องสอบที่</label>
                   <input type="text" id="examRoom" class="ta-input" placeholder="เช่น 1, 2">
                 </div>
-                <div><label class="ta-label">เลขที่นั่งสอบ</label>
+                <div><label class="ta-label">ลำดับที่นั่งสอบ</label>
                   <input type="text" id="examSeat" class="ta-input" placeholder="เช่น 1, 2, 3">
                 </div>
               </div>
@@ -403,9 +395,7 @@
         Object.entries({ old_school: wOldSchoolTS, father_job: wFatherJobTS, mother_job: wMotherJobTS, parent_job: wParentJobTS, parent_relation: wParentRelationTS }).forEach(([k, ts]) => { const v = ts && ts.getValue(); if (v) formData[k] = v; });
         { const sn = FormHelpers.schoolName(wOldSchoolTS); if (sn) formData.old_school = sn; }
 
-        const reading = document.getElementById('readingEval').value;
 
-        if (!reading) return Swal.fire('ผิดพลาด', 'กรุณาเลือกผลการอ่าน', 'warning');
         if (!formData.grade_level) return Swal.fire('ผิดพลาด', 'กรุณาเลือกระดับชั้น', 'warning');
         if (!document.getElementById('verifyCheck').checked) return Swal.fire('ผิดพลาด', 'กรุณาติ๊กยืนยันตรวจสอบเอกสาร', 'warning');
 
@@ -416,7 +406,6 @@
 
         const payload = {
           ...formData,
-          reading_eval: reading,
           exam_room: document.getElementById('examRoom').value.trim() || null,
           exam_seat: document.getElementById('examSeat').value.trim() || null,
           status: 'APPROVED',

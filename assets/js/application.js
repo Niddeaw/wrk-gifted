@@ -144,6 +144,28 @@ const App = {
     });
   },
 
+  // รูปย่อ 168x192 (ตัดให้พอดีกรอบ เน้นส่วนบน/ใบหน้า) เก็บเป็น data URL ในฐานข้อมูล
+  // ใช้แสดงบนแดชบอร์ดโดยไม่ต้องพึ่ง Google Drive (กัน 429 rate limit ตอนผู้สมัครเปิดพร้อมกันจำนวนมาก)
+  makeThumb(file, w = 168, h = 192, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+        const s = Math.max(w / img.width, h / img.height);
+        const dw = img.width * s, dh = img.height * s;
+        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 4, dw, dh);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('ไม่สามารถอ่านไฟล์รูปภาพได้')); };
+      img.src = url;
+    });
+  },
+
   async callGas(gasUrl, payload) {
     const res = await fetch(gasUrl, {
       method: 'POST',
@@ -219,6 +241,7 @@ const App = {
         }
       }
       out[d.col] = r.url;
+      if (d.key === 'photo') { try { out.photo_thumb = await this.makeThumb(files.photo); } catch (e) { console.warn('thumb error', e); } }
       if (ctl) ctl.progress((i + 1) / todo.length);
     }
     return out;
@@ -226,7 +249,7 @@ const App = {
 
   buildPdfReplacements(d) {
     const r = {};
-    Object.entries(d).forEach(([k, v]) => { r[`{{${k.toUpperCase()}}}`] = v == null ? '' : String(v); });
+    Object.entries(d).forEach(([k, v]) => { if (k === 'photo_thumb') return; r[`{{${k.toUpperCase()}}}`] = v == null ? '' : String(v); });
     const addr = (a) => `${a.h || '-'} ม.${a.m || '-'} ซ.${a.s || '-'} ต.${a.sd || '-'} อ.${a.d || '-'} จ.${a.p || '-'} ${a.z || ''}`.trim();
     r['{{FULL_NAME}}'] = `${d.prefix || ''}${d.first_name || ''} ${d.last_name || ''}`.trim();
     r['{{DOB_THAI}}'] = d.dob ? Utils.formatThaiDate(d.dob) : '-';
@@ -303,8 +326,9 @@ const App = {
     }
 
     const updates = { ...formData, ...urls, updated_at: new Date().toISOString() };
-    ['id','app_id','created_at','role','citizen_id','grade_level','student_code','reading_eval',
-     'reject_reason','exam_room','exam_seat','recorded_by','status','exam_result','exam_result_at'].forEach(k => delete updates[k]);
+    ['id','app_id','created_at','role','citizen_id','grade_level','student_code',
+     'reject_reason','exam_room','exam_seat','recorded_by','status','exam_result','exam_result_at',
+     'reserve_no','confirm_status','confirm_at'].forEach(k => delete updates[k]);
     if (current.status === 'REJECTED') updates.status = 'PENDING';
 
     say('กำลังบันทึกการแก้ไข...');
@@ -334,16 +358,20 @@ const App = {
     return data || [];
   },
 
-  // ออกเลขประจำตัวผู้เข้าสอบอัตโนมัติ: ม.1 → Gifted1-70-001, ม.4 → Gifted4-70-001 (รันต่อจากเลขสูงสุดของแต่ละระดับชั้น)
+  // ออกเลขผู้สมัคร/เลขประจำตัวผู้เข้าสอบอัตโนมัติ: ม.1 → 10001, 10002, ... / ม.4 → 40001, 40002, ... (รันต่อจากเลขสูงสุดของแต่ละระดับชั้น)
   async nextStudentCode(grade) {
-    const prefix = `Gifted${grade === 'ม.4' ? '4' : '1'}-70-`;
+    const prefix = grade === 'ม.4' ? '40' : '10';
+    const re = new RegExp(`^${prefix}\\d{3}$`);   // รูปแบบ 10XXX / 40XXX เท่านั้น (เลขรูปแบบเก่า เช่น Gifted1-70-001 จะไม่ถูกนับ)
     const { data, error } = await sb.from('applications').select('student_code').like('student_code', prefix + '%');
     if (error) throw new Error(error.message);
     let max = 0;
     (data || []).forEach(r => {
-      const n = parseInt(String(r.student_code).slice(prefix.length), 10);
+      const c = String(r.student_code || '');
+      if (!re.test(c)) return;
+      const n = parseInt(c.slice(prefix.length), 10);
       if (!isNaN(n) && n > max) max = n;
     });
+    if (max >= 999) throw new Error(`เลขผู้สมัคร ${grade} เต็มแล้ว (${prefix}999)`);
     return prefix + String(max + 1).padStart(3, '0');
   },
 
@@ -359,10 +387,9 @@ const App = {
     return data;
   },
 
-  async updateStatus(appId, status, studentCode, readingEval, adminName, rejectReason = null) {
+  async updateStatus(appId, status, studentCode, adminName, rejectReason = null, extra = {}) {
     const updates = { status, updated_at: new Date().toISOString() };
     if (adminName) updates.recorded_by = adminName;
-    if (readingEval) updates.reading_eval = readingEval;
 
     if (status === 'REJECTED') {
       // 🌟 เคลียร์ข้อมูลการสอบทิ้ง เพื่อให้คนอื่นสามารถใช้เลขสอบนี้ได้
@@ -370,10 +397,13 @@ const App = {
       updates.student_code = null;
       updates.exam_room = null;
       updates.exam_seat = null;
+      updates.exam_result = null; updates.exam_result_at = null; updates.reserve_no = null;
+      updates.confirm_status = null; updates.confirm_at = null;
     } else if (status === 'APPROVED') {
       // 🌟 ล้างเหตุผลการไม่อนุมัติทิ้ง
       updates.reject_reason = null;
       updates.student_code = studentCode;
+      Object.assign(updates, extra || {});   // เช่น exam_room, exam_seat
     }
 
     if (studentCode) {
@@ -389,15 +419,44 @@ const App = {
     return data;
   },
 
-  async setExamResults(appIds, result, adminName) {
+  // result: 'PASS' | 'FAIL' | 'RESERVE' | null(ล้างผล)
+  // reserveMap: { app_id: ลำดับสำรอง } ใช้เฉพาะ result = 'RESERVE'
+  async setExamResults(appIds, result, adminName, reserveMap = null) {
     const now = new Date().toISOString();
-    const upd = { exam_result: result || null, exam_result_at: result ? now : null, updated_at: now };
+    const upd = { exam_result: result || null, exam_result_at: result ? now : null, reserve_no: null, updated_at: now };
+    if (result !== 'PASS') { upd.confirm_status = null; upd.confirm_at = null; }   // ผลเปลี่ยนจาก "ผ่าน" → ล้างสถานะยืนยัน/สละสิทธิ์
     if (adminName) upd.recorded_by = adminName;
-    for (let i = 0; i < appIds.length; i += 100) {
-      const { error } = await sb.from('applications').update(upd).in('app_id', appIds.slice(i, i + 100));
-      if (error) throw new Error(error.message);
+    if (result === 'RESERVE') {
+      for (const id of appIds) {
+        const no = parseInt(reserveMap && reserveMap[id], 10);
+        if (!no || no < 1) throw new Error('ต้องระบุลำดับสำรองที่เป็นตัวเลข');
+        const { error } = await sb.from('applications').update({ ...upd, reserve_no: no }).eq('app_id', id);
+        if (error) throw new Error(error.message);
+      }
+    } else {
+      for (let i = 0; i < appIds.length; i += 100) {
+        const { error } = await sb.from('applications').update(upd).in('app_id', appIds.slice(i, i + 100));
+        if (error) throw new Error(error.message);
+      }
     }
     await Utils.logAction('บันทึกผลสอบ (หลายรายการ)', adminName || 'SYSTEM', `${result || 'ล้างผล'}: ${appIds.length} รายการ`);
+  },
+
+  // ผู้สมัครกด "ยืนยันสิทธิ์" / "สละสิทธิ์" (ทำได้เฉพาะผู้ที่ผ่านการสอบ และเลือกได้ครั้งเดียว)
+  async setConfirmation(appId, status) {
+    if (!['CONFIRMED', 'WAIVED'].includes(status)) throw new Error('สถานะไม่ถูกต้อง');
+    const cur = await this.getByAppId(appId);
+    if (!cur) throw new Error('ไม่พบใบสมัคร');
+    if (cur.exam_result !== 'PASS') throw new Error('ยืนยันสิทธิ์ได้เฉพาะผู้ที่ผ่านการสอบ');
+    if (cur.confirm_status) throw new Error(`ได้บันทึก "${Utils.confirmText(cur.confirm_status)}" ไปแล้ว หากต้องการเปลี่ยนกรุณาติดต่อโรงเรียน`);
+    const now = new Date().toISOString();
+    const { data, error } = await sb.from('applications')
+      .update({ confirm_status: status, confirm_at: now, updated_at: now })
+      .eq('app_id', appId).is('confirm_status', null).select().single();
+    if (error) throw new Error(error.message);
+    const fullName = `${data.prefix || ''}${data.first_name || ''} ${data.last_name || ''}`.trim();
+    await Utils.logAction(status === 'CONFIRMED' ? 'ยืนยันสิทธิ์ (ผู้สมัคร)' : 'สละสิทธิ์ (ผู้สมัคร)', fullName, `${appId} → ${status}`);
+    return data;
   },
 
   async delete(appId, adminName) {

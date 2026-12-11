@@ -158,6 +158,8 @@ function buildRows() {
     created_at: r.created_at,
     status: r.status,
     exam_result: r.exam_result || null,
+    exam_pos: (r.exam_room || r.exam_seat) ? `${r.exam_room || '-'} / ${r.exam_seat || '-'}` : '-',
+    confirm_status: r.exam_result === 'PASS' ? (r.confirm_status || null) : null,
     student_code: r.student_code || '-',
     pdf_url: r.pdf_url || '',
     _raw: r,
@@ -193,9 +195,9 @@ function renderTable() {
           return '<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-600 border border-amber-100">รอตรวจ</span>';
         } 
       },
-      { data: 'exam_result', render: d => d === 'PASS' ? '<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100">ผ่าน</span>'
-          : d === 'FAIL' ? '<span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-100">ไม่ผ่าน</span>'
-          : '<span class="text-gray-300">-</span>' },
+      { data: 'exam_pos', render: d => d === '-' ? '<span class="text-gray-300">-</span>' : `<span class="text-sm font-medium text-gray-700 whitespace-nowrap">${escT(d)}</span>` },
+      { data: 'exam_result', render: (d, t, row) => t === 'display' ? Utils.resultBadge(row._raw) : Utils.resultText(row._raw) },
+      { data: 'confirm_status', render: (d, t) => t === 'display' ? Utils.confirmBadge(d) : Utils.confirmText(d) },
       { 
         data: null, orderable: false, render: (d, t, row) => {
           const hasPdf = /^https:\/\//.test(row.pdf_url || '');
@@ -233,8 +235,8 @@ function renderTable() {
     }
   });
 
-  // ปุ่ม Excel / พิมพ์ (ส่งออกเฉพาะ 7 คอลัมน์แรก ไม่รวมปุ่มจัดการ)
-  const exp = { columns: [1, 2, 3, 4, 5, 6, 7] };
+  // ปุ่ม Excel / พิมพ์ (ส่งออกเฉพาะคอลัมน์ข้อมูล ไม่รวมช่องติ๊กและปุ่มจัดการ)
+  const exp = { columns: [1, 2, 3, 4, 5, 6, 7, 8, 9] };
   const Btn = DataTable.Buttons || $.fn.dataTable.Buttons;
   new Btn(dt, { buttons: [
     { extend: 'excelHtml5', text: '<i class="fa-solid fa-file-excel"></i> Excel', exportOptions: exp, className: 'bg-emerald-600 hover:bg-emerald-700 text-white px-4 h-10 rounded-lg text-sm font-medium' },
@@ -274,13 +276,14 @@ const FIELD_GROUPS = [
   { t: '6. ข้อมูลผู้ปกครอง', f: [['father_name','ชื่อ-สกุล บิดา'], ['father_job','อาชีพบิดา','job'], ['father_income','รายได้บิดา/ปี','number'], ['father_phone','โทรศัพท์บิดา'],
       ['mother_name','ชื่อ-สกุล มารดา'], ['mother_job','อาชีพมารดา','job'], ['mother_income','รายได้มารดา/ปี','number'], ['mother_phone','โทรศัพท์มารดา'],
       ['parent_name','ชื่อ-สกุล ผู้ปกครอง'], ['parent_job','อาชีพผู้ปกครอง','job'], ['parent_relation','ความเกี่ยวข้อง'], ['parent_income','รายได้ผู้ปกครอง/ปี','number'], ['parent_phone','โทรศัพท์ผู้ปกครอง']] },
-  { t: '8. ผลการตรวจสอบ (เจ้าหน้าที่)', f: [['reading_eval','ผลการอ่าน','select',['','อ่านคล่อง','อ่านได้','อ่านไม่คล่อง']], ['exam_room','ห้องสอบ'], ['exam_seat','เลขที่นั่งสอบ'], ['student_code','เลขประจำตัวผู้เข้าสอบ'], ['exam_result','ผลสอบวัดความรู้','select',[['','ยังไม่ประกาศ'],['PASS','ผ่าน'],['FAIL','ไม่ผ่าน']]]] },
+  { t: '8. ผลการตรวจสอบ (เจ้าหน้าที่)', f: [['exam_room','ห้องสอบที่'], ['exam_seat','ลำดับที่นั่งสอบ'], ['student_code','เลขประจำตัวผู้เข้าสอบ'], ['exam_result','ผลสอบวัดความรู้','select',[['','ยังไม่ประกาศ'],['PASS','ผ่าน'],['FAIL','ไม่ผ่าน'],['RESERVE','สำรอง']]],
+      ['reserve_no','สำรองลำดับที่ (เมื่อผลสอบ = สำรอง)','number'], ['confirm_status','การยืนยันสิทธิ์ (ผู้สมัครกดเอง)','select',[['','ยังไม่ดำเนินการ'],['CONFIRMED','ยืนยันสิทธิ์'],['WAIVED','สละสิทธิ์']]]] },
 ];
 const FILE_FIELDS = [
   ['photo_url','รูปนักเรียน','fa-user'], ['id_card_url','รูปบัตรประชาชน','fa-id-card'],
   ['transcript_url','หลักฐานผลการเรียน','fa-file-lines'], ['pdf_url','ใบสมัคร PDF','fa-file-pdf']
 ];
-const NUM_FIELDS = ['gpa_total','gpa_math','gpa_science','gpa_english','father_income','mother_income','parent_income'];
+const NUM_FIELDS = ['reserve_no','gpa_total','gpa_math','gpa_science','gpa_english','father_income','mother_income','parent_income'];
 const escH = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const INP = 'w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all';
 
@@ -295,7 +298,7 @@ function fieldHTML([key, label, type = 'text', opts], d) {
     if (val !== '' && !list.some(([v]) => v === val)) list.push([val, val]);
     input = `<select id="f_${key}" class="${INP}">${list.map(([v, l]) => `<option value="${escH(v)}" ${v === val ? 'selected' : ''}>${v === '' && l === '' ? '-- ไม่ระบุ --' : escH(l)}</option>`).join('')}</select>`;
   } else {
-    input = `<input id="f_${key}" type="${type === 'date' ? 'text' : type}" ${type === 'number' ? 'step="0.01"' : ''} class="${INP}" value="${escH(val)}">`;
+    input = `<input id="f_${key}" type="${type === 'date' ? 'text' : type}" ${type === 'number' ? (key === 'reserve_no' ? 'step="1" min="1"' : 'step="0.01"') : ''} class="${INP}" value="${escH(val)}">`;
   }
   const hide = key === 'zone_type' && d.grade_level === 'ม.4';   // ม.4 ไม่ใช้เขตพื้นที่
   return `<div data-field="${key}"${hide ? ' class="hidden"' : ''}><label class="block text-xs font-bold text-gray-500 mb-1">${label}</label>${input}</div>`;
@@ -440,6 +443,14 @@ async function saveApp() {
   if (!data.first_name || !data.last_name || !data.citizen_id) return Swal.fire('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อ นามสกุล และเลขบัตรประชาชน', 'warning');
   if (data.exam_result && currentApp.status !== 'APPROVED') return Swal.fire('บันทึกผลสอบไม่ได้', 'ต้องอนุมัติใบสมัครก่อน จึงจะบันทึกผลสอบได้', 'warning');
   if (data.exam_result && !(data.student_code || currentApp.student_code)) return Swal.fire('บันทึกผลสอบไม่ได้', 'ผู้สมัครยังไม่มีเลขประจำตัวผู้เข้าสอบ', 'warning');
+  if (data.exam_result === 'RESERVE') {
+    if (!Number.isInteger(data.reserve_no) || data.reserve_no < 1) return Swal.fire('ข้อมูลไม่ครบ', 'ผลสอบ "สำรอง" ต้องระบุลำดับสำรองเป็นจำนวนเต็มตั้งแต่ 1', 'warning');
+    const g = data.grade_level || currentApp.grade_level || 'ม.1';
+    const dup = allData.find(a => a.app_id !== currentApp.app_id && gradeOf(a) === g && a.exam_result === 'RESERVE' && Number(a.reserve_no) === data.reserve_no);
+    if (dup) return Swal.fire('ลำดับสำรองซ้ำ', `สำรองลำดับที่ ${data.reserve_no} ของ ${g} ถูกใช้แล้ว (${dup.student_code || dup.app_id})`, 'warning');
+  } else data.reserve_no = null;
+  if (data.exam_result !== 'PASS') data.confirm_status = null;   // ยืนยัน/สละสิทธิ์ใช้ได้เฉพาะผู้ที่ผ่านการสอบ
+  if ((data.confirm_status || null) !== (currentApp.confirm_status || null)) data.confirm_at = data.confirm_status ? new Date().toISOString() : null;
   if ((data.exam_result || null) !== (currentApp.exam_result || null)) data.exam_result_at = data.exam_result ? new Date().toISOString() : null;
   if (data.student_code && !(await Swal.fire({ title: 'ยืนยันบันทึก?', text: 'บันทึกการแก้ไขข้อมูลใบสมัครนี้', icon: 'question', showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก' })).isConfirmed) return;
   Swal.fire({ title:'กำลังบันทึก...', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
@@ -465,19 +476,19 @@ async function approveModal(appId) {
     title: 'อนุมัติใบสมัคร',
     html: `
       <div class="text-left mt-4">
-        <label class="block text-sm font-bold mb-2">ผลการอ่าน</label>
-        <select id="swal-reading" class="w-full px-4 py-2.5 border rounded-xl mb-4 focus:ring-2 focus:ring-blue-500 outline-none">
-          <option value="">-- เลือก --</option><option value="อ่านคล่อง">อ่านคล่อง</option><option value="อ่านได้">อ่านได้</option><option value="อ่านไม่คล่อง">อ่านไม่คล่อง</option>
-        </select>
         <label class="block text-sm font-bold mb-2">เลขประจำตัวผู้เข้าสอบ <span class="text-xs font-normal text-gray-500">(ออกอัตโนมัติ)</span></label>
         <div class="bg-blue-50 text-blue-700 border border-blue-200 px-4 py-3 rounded-xl font-bold text-xl text-center">${escH(code)}</div>
-        <p class="text-xs text-gray-500 mt-3">ห้องสอบและเลขที่นั่งสอบ กรอกเพิ่มได้ที่หน้าแก้ไขใบสมัคร</p>
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <div><label class="block text-sm font-bold mb-2">ห้องสอบที่</label>
+            <input id="swal-room" class="w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="เช่น 1, 2" value="${escH(d.exam_room || '')}"></div>
+          <div><label class="block text-sm font-bold mb-2">ลำดับที่นั่งสอบ</label>
+            <input id="swal-seat" class="w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="เช่น 1, 2, 3" value="${escH(d.exam_seat || '')}"></div>
+        </div>
+        <p class="text-xs text-gray-500 mt-2">ไม่บังคับกรอก — แก้ไขภายหลังได้ที่หน้าแก้ไขใบสมัคร</p>
       </div>`,
     showCancelButton: true, confirmButtonColor: '#10b981', confirmButtonText: 'ยืนยันอนุมัติ', cancelButtonText: 'ยกเลิก',
     preConfirm: () => {
-      const reading = document.getElementById('swal-reading').value;
-      if (!reading) { Swal.showValidationMessage('เลือกผลการอ่าน'); return false; }
-      return { reading };
+      return { room: document.getElementById('swal-room').value.trim(), seat: document.getElementById('swal-seat').value.trim() };
     }
   });
   if (!r.isConfirmed) return;
@@ -486,7 +497,7 @@ async function approveModal(appId) {
   try {
     // ถ้าเลขชนกับคนอื่นที่อนุมัติพร้อมกัน ให้ออกเลขใหม่แล้วลองอีกครั้ง
     for (let i = 0; ; i++) {
-      try { await App.updateStatus(appId, 'APPROVED', code, r.value.reading, user.name); break; }
+      try { await App.updateStatus(appId, 'APPROVED', code, user.name, null, { exam_room: r.value.room || null, exam_seat: r.value.seat || null }); break; }
       catch (e) {
         if (d.student_code || i >= 2 || !/ถูกใช้งานไปแล้ว/.test(e.message)) throw e;
         code = await App.nextStudentCode(grade);
@@ -512,7 +523,7 @@ async function rejectApp(appId) {
   if (!reason) return;
   
   try {
-    await App.updateStatus(appId, 'REJECTED', '', '', user.name, reason);
+    await App.updateStatus(appId, 'REJECTED', '', user.name, reason);
     closeAppModal(); 
     await loadAll();
     Swal.fire({ icon:'success', title:'บันทึกผลการไม่อนุมัติแล้ว', timer:1500, showConfirmButton:false });
@@ -530,7 +541,7 @@ async function removeApp(appId) {
 // ติ๊กเลือกหลายรายการ + บันทึกผลสอบพร้อมกัน
 // ============================================================
 const isEligible = a => a && a.status === 'APPROVED' && !!a.student_code;   // บันทึกผลสอบได้เฉพาะอนุมัติแล้ว + มีเลขประจำตัวผู้เข้าสอบ
-const RESULT_TH = { PASS: 'ผ่าน', FAIL: 'ไม่ผ่าน' };
+const RESULT_TH = { PASS: 'ผ่าน', FAIL: 'ไม่ผ่าน', RESERVE: 'สำรอง' };
 
 function bindBulkEvents() {
   const tbody = document.querySelector('#appsTable tbody');
@@ -570,7 +581,7 @@ function clearSelection() { selected.clear(); syncBulkUI(); }
 async function runBulkUpdate(groups) {
   Swal.fire({ title: 'กำลังบันทึกผลสอบ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
   try {
-    for (const g of groups) if (g.ids.length) await App.setExamResults(g.ids, g.result, user.name);
+    for (const g of groups) if (g.ids.length) await App.setExamResults(g.ids, g.result, user.name, g.reserve);
     selected.clear();
     await loadAll();
     const total = groups.reduce((n, g) => n + g.ids.length, 0);
@@ -592,6 +603,35 @@ async function bulkSetResult(result) {
   if (r.isConfirmed) runBulkUpdate([{ result, ids: ok.map(a => a.app_id) }]);
 }
 
+// บันทึกผล "สำรอง" แบบกลุ่ม — ลำดับเรียงตามเลขประจำตัวผู้เข้าสอบ เริ่มจากเลขที่ระบุ (ค่าเริ่มต้น = ต่อจากลำดับสำรองสูงสุดของระดับชั้นนั้น)
+async function bulkReserve() {
+  const list = [...selected].map(id => allData.find(a => a.app_id === id)).filter(Boolean);
+  const ok = list.filter(a => isEligible(a) && gradeOf(a) === currentGradeFilter)
+    .sort((a, b) => String(a.student_code).localeCompare(String(b.student_code)));
+  const skipped = list.length - ok.length;
+  if (!ok.length) return Swal.fire('ไม่มีรายการที่บันทึกผลสอบได้', `ต้องเป็นใบสมัคร ${currentGradeFilter} ที่อนุมัติแล้วและมีเลขประจำตัวผู้เข้าสอบ`, 'warning');
+  const okIds = new Set(ok.map(a => a.app_id));
+  const others = allData.filter(a => gradeOf(a) === currentGradeFilter && a.exam_result === 'RESERVE' && !okIds.has(a.app_id));
+  const used = new Set(others.map(a => Number(a.reserve_no)));
+  const start0 = Math.max(0, ...used) + 1;
+  const r = await Swal.fire({
+    icon: 'question', title: 'บันทึกผลสอบ: สำรอง',
+    html: `จำนวน <b>${ok.length}</b> รายการ (เรียงตามเลขประจำตัวผู้เข้าสอบ)` + (skipped ? `<br><span class="text-sm text-amber-600">ข้าม ${skipped} รายการ (ไม่ใช่ ${currentGradeFilter} / ยังไม่อนุมัติ / ไม่มีเลขประจำตัวผู้เข้าสอบ)</span>` : '') +
+          `<br><span class="text-sm">เริ่มที่สำรองลำดับที่</span>`,
+    input: 'number', inputValue: start0, inputAttributes: { min: 1, step: 1 },
+    showCancelButton: true, confirmButtonText: 'ยืนยัน', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#d97706',
+    preConfirm: v => {
+      const s = parseInt(v, 10);
+      if (!s || s < 1) { Swal.showValidationMessage('กรอกลำดับเริ่มต้นเป็นจำนวนเต็มตั้งแต่ 1'); return false; }
+      for (let i = 0; i < ok.length; i++) if (used.has(s + i)) { Swal.showValidationMessage(`สำรองลำดับที่ ${s + i} ถูกใช้แล้ว`); return false; }
+      return s;
+    }
+  });
+  if (!r.isConfirmed) return;
+  const reserve = {}; ok.forEach((a, i) => { reserve[a.app_id] = r.value + i; });
+  runBulkUpdate([{ result: 'RESERVE', ids: ok.map(a => a.app_id), reserve }]);
+}
+
 // ============================================================
 // นำเข้าผลสอบจาก Excel / CSV
 //   คอลัมน์: เลขประจำตัวผู้เข้าสอบ (หรือเลขบัตร ปชช.) + ผลสอบ (ผ่าน/ไม่ผ่าน)
@@ -600,21 +640,23 @@ function downloadTemplate() {
   const rows = allData
     .filter(a => isEligible(a) && (a.grade_level || 'ม.1') === currentGradeFilter)
     .sort((a, b) => String(a.student_code).localeCompare(String(b.student_code)))
-    .map(a => [a.student_code, `${a.prefix || ''}${a.first_name || ''} ${a.last_name || ''}`.trim(), RESULT_TH[a.exam_result] || '']);
+    .map(a => [a.student_code, `${a.prefix || ''}${a.first_name || ''} ${a.last_name || ''}`.trim(), Utils.resultText(a)]);
   if (!rows.length) return Swal.fire('ไม่มีรายชื่อ', `ยังไม่มีผู้สมัคร ${currentGradeFilter} ที่อนุมัติและมีเลขประจำตัวผู้เข้าสอบ`, 'info');
-  const ws = XLSX.utils.aoa_to_sheet([['เลขประจำตัวผู้เข้าสอบ', 'ชื่อ-สกุล', 'ผลสอบ (ผ่าน/ไม่ผ่าน)'], ...rows]);
-  ws['!cols'] = [{ wch: 22 }, { wch: 34 }, { wch: 22 }];
+  const ws = XLSX.utils.aoa_to_sheet([['เลขประจำตัวผู้เข้าสอบ', 'ชื่อ-สกุล', 'ผลสอบ (ผ่าน / ไม่ผ่าน / สำรองลำดับที่ N)'], ...rows]);
+  ws['!cols'] = [{ wch: 22 }, { wch: 34 }, { wch: 34 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'ผลสอบ');
   XLSX.writeFile(wb, `ผลสอบ_${currentGradeFilter.replace('.', '')}.xlsx`);
 }
 
-function normResult(v) {
+function parseResult(v) {
   const t = String(v == null ? '' : v).replace(/\s+/g, '').toLowerCase();
-  if (!t) return '';
-  if (t.startsWith('ไม่ผ่าน') || ['fail', 'f', 'n', 'no', '0', 'ตก'].includes(t)) return 'FAIL';
-  if (t.startsWith('ผ่าน') || ['pass', 'p', 'y', 'yes', '1', 'ใช่', 'มีสิทธิ์'].includes(t)) return 'PASS';
-  return 'INVALID';
+  if (!t) return { res: '' };
+  if (t.startsWith('ไม่ผ่าน') || ['fail', 'f', 'n', 'no', '0', 'ตก'].includes(t)) return { res: 'FAIL' };
+  const m = t.match(/^(?:สำรอง|reserve|r)(?:ลำดับที่|ลำดับ|ที่|no\.?|#|-)?(\d+)$/);   // สำรองลำดับที่ 3 / สำรอง 3 / สำรอง3
+  if (m && parseInt(m[1], 10) >= 1) return { res: 'RESERVE', no: parseInt(m[1], 10) };
+  if (t.startsWith('ผ่าน') || ['pass', 'p', 'y', 'yes', '1', 'ใช่', 'มีสิทธิ์'].includes(t)) return { res: 'PASS' };
+  return { res: 'INVALID' };
 }
 
 async function handleImportFile(input) {
@@ -640,20 +682,20 @@ async function handleImportFile(input) {
     allData.forEach(a => {
       if (a.student_code) {
         byCode.set(String(a.student_code).trim(), a);
-        const m = String(a.student_code).match(/(\d+)$/);   // พิมพ์เฉพาะเลขท้าย (เช่น 5 หรือ 005) ใช้ได้เฉพาะระดับชั้นที่เลือกอยู่
+        const m = String(a.student_code).match(/(\d{3})$/);   // พิมพ์เฉพาะเลข 3 หลักท้าย (เช่น 5 หรือ 005 = 10005) ใช้ได้เฉพาะระดับชั้นที่เลือกอยู่
         if (m && gradeOf(a) === currentGradeFilter) { const n = String(parseInt(m[1], 10)); if (!byNum.has(n)) byNum.set(n, a); }
       }
       if (a.citizen_id) byCid.set(String(a.citizen_id).trim().toUpperCase(), a);
     });
 
-    const groups = { PASS: [], FAIL: [] }, seen = new Set();
+    const groups = { PASS: [], FAIL: [], RESERVE: [] }, reserveMap = {}, seenNo = new Set(), seen = new Set();
     const bad = { notFound: [], notEligible: [], invalid: [], dup: [] };
     let blank = 0;
     rows.slice(1).forEach((r, i) => {
       const line = i + 2;
       const code = cCode >= 0 ? String(r[cCode]).trim() : '';
       const cid = cCid >= 0 ? String(r[cCid]).trim().toUpperCase() : '';
-      const res = normResult(r[cRes]);
+      const { res, no } = parseResult(r[cRes]);
       if (!code && !cid) return;
       if (!res) { blank++; return; }
       const app = (code && (byCode.get(code) || (/^\d+$/.test(code) && byNum.get(String(parseInt(code, 10)))))) || (cid && byCid.get(cid));
@@ -662,22 +704,27 @@ async function handleImportFile(input) {
       if (!app) return bad.notFound.push(`แถว ${line}: ${ref}`);
       if (!isEligible(app)) return bad.notEligible.push(`แถว ${line}: ${ref} (${app.status === 'APPROVED' ? 'ไม่มีเลขประจำตัวผู้เข้าสอบ' : 'ยังไม่อนุมัติ'})`);
       if (seen.has(app.app_id)) return bad.dup.push(`แถว ${line}: ${ref}`);
+      if (res === 'RESERVE') {
+        const k = gradeOf(app) + '#' + no;
+        if (seenNo.has(k)) return bad.dup.push(`แถว ${line}: ${ref} (สำรองลำดับที่ ${no} ซ้ำ)`);
+        seenNo.add(k); reserveMap[app.app_id] = no;
+      }
       seen.add(app.app_id);
       groups[res].push(app.app_id);
     });
 
-    const total = groups.PASS.length + groups.FAIL.length;
+    const total = groups.PASS.length + groups.FAIL.length + groups.RESERVE.length;
     const list = (t, arr, color) => arr.length ? `<div class="mt-2 text-left"><b class="${color}">${t} (${arr.length})</b><div class="text-xs text-gray-500 max-h-24 overflow-y-auto">${arr.slice(0, 8).map(escH).join('<br>')}${arr.length > 8 ? '<br>...' : ''}</div></div>` : '';
     const r = await Swal.fire({
       icon: total ? 'question' : 'warning', title: 'ตรวจสอบก่อนนำเข้าผลสอบ',
       html: `<div class="text-left">
-          <p>จะบันทึก <b class="text-[#465fff]">${total}</b> รายการ &nbsp;→&nbsp; <span class="text-emerald-600 font-bold">ผ่าน ${groups.PASS.length}</span> / <span class="text-rose-600 font-bold">ไม่ผ่าน ${groups.FAIL.length}</span></p>
+          <p>จะบันทึก <b class="text-[#465fff]">${total}</b> รายการ &nbsp;→&nbsp; <span class="text-emerald-600 font-bold">ผ่าน ${groups.PASS.length}</span> / <span class="text-rose-600 font-bold">ไม่ผ่าน ${groups.FAIL.length}</span> / <span class="text-amber-600 font-bold">สำรอง ${groups.RESERVE.length}</span></p>
           ${blank ? `<p class="text-xs text-gray-500">ข้าม ${blank} แถวที่ไม่ได้กรอกผลสอบ</p>` : ''}</div>` +
         list('ไม่พบในระบบ', bad.notFound, 'text-rose-600') + list('บันทึกไม่ได้ (ยังไม่อนุมัติ/ไม่มีเลขประจำตัวผู้เข้าสอบ)', bad.notEligible, 'text-amber-600') +
-        list('ค่าผลสอบไม่ถูกต้อง (ใช้ ผ่าน / ไม่ผ่าน)', bad.invalid, 'text-rose-600') + list('ซ้ำในไฟล์ (ใช้แถวแรก)', bad.dup, 'text-amber-600'),
+        list('ค่าผลสอบไม่ถูกต้อง (ใช้ ผ่าน / ไม่ผ่าน / สำรองลำดับที่ N)', bad.invalid, 'text-rose-600') + list('ซ้ำในไฟล์ (ใช้แถวแรก)', bad.dup, 'text-amber-600'),
       showConfirmButton: total > 0, confirmButtonText: `นำเข้า ${total} รายการ`, confirmButtonColor: '#059669',
       showCancelButton: true, cancelButtonText: total ? 'ยกเลิก' : 'ปิด'
     });
-    if (r.isConfirmed) runBulkUpdate([{ result: 'PASS', ids: groups.PASS }, { result: 'FAIL', ids: groups.FAIL }]);
+    if (r.isConfirmed) runBulkUpdate([{ result: 'PASS', ids: groups.PASS }, { result: 'FAIL', ids: groups.FAIL }, { result: 'RESERVE', ids: groups.RESERVE, reserve: reserveMap }]);
   } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
 }
