@@ -59,7 +59,13 @@
 
   <script>
     (async () => {
-      const id = new URLSearchParams(location.search).get('id');
+      const qs = new URLSearchParams(location.search);
+      const id = qs.get('id');
+      const type = qs.get('type') === 'card' ? 'card' : 'application';   // card = บัตรประจำตัวผู้เข้าสอบ
+      if (type === 'card') {
+        document.querySelector('#loadingState h2').textContent = 'กำลังเตรียมบัตรประจำตัวผู้เข้าสอบ';
+        document.querySelector('#loadingState p').textContent = 'ระบบกำลังดึงข้อมูลและสร้างบัตรผ่าน Google Apps Script';
+      }
       
       if (!id) {
         document.getElementById('loadingState').classList.add('hidden');
@@ -69,7 +75,7 @@
       }
 
       // เรียกใช้ฟังก์ชันสร้าง PDF
-      const success = await window.generateAdmissionPDF(id);
+      const success = await window.generateAdmissionPDF(id, type);
 
       if (success) {
         document.getElementById('loadingState').classList.add('hidden');

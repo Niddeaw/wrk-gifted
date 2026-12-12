@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>พิมพ์เอกสาร | โรงเรียนวัดไร่ขิงวิทยา</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    body { font-family: 'Anuphan', sans-serif; }
+    .pdf-frame { border: none; background: #f3f4f6; }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen text-gray-800">
+
+  <!-- Nav -->
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" class="h-9">
+        <span class="font-bold text-lg hidden sm:block text-blue-700">พิมพ์เอกสาร</span>
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        <span class="text-gray-500 hidden sm:inline" id="navName">-</span>
+        <button onclick="window.close()" class="bg-gray-50 hover:bg-gray-100 text-gray-600 font-bold px-4 py-2 rounded-xl border border-gray-200 transition-colors">
+          <i class="fa-solid fa-xmark mr-1"></i> ปิดหน้านี้
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-4">
+
+    <!-- Info Bar -->
+    <div id="infoBar" class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-gray-200">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-4 min-w-0">
+          <button onclick="window.close()" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center shrink-0" title="ย้อนกลับ">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-blue-600 uppercase tracking-wider" id="docLabel">กำลังโหลด...</p>
+            <h1 class="text-xl font-bold text-gray-800 truncate" id="studentName">-</h1>
+            <p class="text-sm text-gray-500 truncate" id="studentMeta">-</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnPrint" disabled class="bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow transition-colors">
+            <i class="fa-solid fa-print mr-1"></i> พิมพ์
+          </button>
+          <button id="btnDownload" disabled class="bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed text-gray-700 text-sm font-bold px-5 py-2.5 rounded-xl border border-gray-300 transition-colors">
+            <i class="fa-solid fa-download mr-1"></i> ดาวน์โหลด
+          </button>
+          <button id="btnRegenerate" disabled class="bg-white hover:bg-amber-50 disabled:opacity-40 disabled:cursor-not-allowed text-amber-700 text-sm font-bold px-5 py-2.5 rounded-xl border border-amber-300 transition-colors">
+            <i class="fa-solid fa-rotate mr-1"></i> สร้างใหม่
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PDF Viewer -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+
+      <!-- Loading state -->
+      <div id="pdfStateLoading" class="py-20">
+        <div class="text-center">
+          <i class="fa-solid fa-circle-notch fa-spin text-4xl text-blue-600 mb-4"></i>
+          <p class="text-gray-500 font-medium" id="loadingMsg">กำลังโหลด...</p>
+          <p class="text-xs text-gray-400 mt-1" id="loadingHint"></p>
+        </div>
+      </div>
+
+      <!-- Error state -->
+      <div id="pdfStateError" class="py-20 hidden">
+        <div class="text-center px-4 max-w-md mx-auto">
+          <i class="fa-solid fa-triangle-exclamation text-5xl text-rose-400 mb-4"></i>
+          <p class="text-gray-800 font-bold mb-2 text-lg">เกิดข้อผิดพลาด</p>
+          <p class="text-gray-500 mb-5" id="errorMsg"></p>
+          <button onclick="loadPdf(true)" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors">
+            <i class="fa-solid fa-rotate-right mr-1"></i> ลองใหม่
+          </button>
+        </div>
+      </div>
+
+      <!-- Iframe -->
+      <iframe id="pdfFrame" class="pdf-frame hidden w-full" style="height: calc(100vh - 210px); min-height: 600px;"></iframe>
+
+      <!-- Hint bar -->
+      <div id="pdfHint" class="hidden bg-blue-50 border-t border-blue-100 px-5 py-2.5 text-xs text-blue-700">
+        <i class="fa-solid fa-lightbulb mr-1"></i> กดปุ่ม <b>พิมพ์</b> เพื่อเปิด PDF ในแท็บใหม่แล้วกด <kbd class="px-1.5 py-0.5 bg-white border border-blue-200 rounded text-[10px] font-mono">Ctrl</kbd> + <kbd class="px-1.5 py-0.5 bg-white border border-blue-200 rounded text-[10px] font-mono">P</kbd> · กด <b>สร้างใหม่</b> เมื่อข้อมูลผู้สมัครถูกแก้ไข
+      </div>
+    </div>
+
+  </main>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/application.js"></script>
+  <script src="assets/js/pdf_generator.js"></script>
+  <script src="assets/js/admin-print.js"></script>
+</body>
+</html>

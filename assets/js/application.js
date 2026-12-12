@@ -99,7 +99,10 @@ const App = {
   // ---------- ตั้งค่า GAS (เก็บใน system_config) ----------
   GAS_KEYS: ['GAS_URL',
     'M1_UPLOAD_FOLDER', 'M1_PDF_TEMPLATE', 'M1_PDF_FOLDER',
-    'M4_UPLOAD_FOLDER', 'M4_PDF_TEMPLATE', 'M4_PDF_FOLDER'],
+    'M4_UPLOAD_FOLDER', 'M4_PDF_TEMPLATE', 'M4_PDF_FOLDER',
+    // 🎫 บัตรประจำตัวผู้เข้าสอบ
+    'M1_CARD_TEMPLATE', 'M1_CARD_FOLDER',
+    'M4_CARD_TEMPLATE', 'M4_CARD_FOLDER'],
 
   async getGasConfigAll() {
     const { data, error } = await sb.from('system_config').select('key,value').in('key', this.GAS_KEYS);
@@ -209,8 +212,8 @@ const App = {
 
   async uploadDocuments(citizenId, files, gas, ctl = null) {
     const defs = [
-      { key: 'photo',      suffix: 'photo',      col: 'photo_url',      label: 'รูปนักเรียน' },
-      { key: 'id_card',    suffix: 'idcard',     col: 'id_card_url',    label: 'รูปบัตรประชาชน' },
+      { key: 'photo', suffix: 'photo', col: 'photo_url', label: 'รูปนักเรียน' },
+      { key: 'id_card', suffix: 'idcard', col: 'id_card_url', label: 'รูปบัตรประชาชน' },
       { key: 'transcript', suffix: 'transcript', col: 'transcript_url', label: 'หลักฐานผลการเรียน' },
     ];
     const todo = defs.filter(d => files && files[d.key]);
@@ -229,7 +232,7 @@ const App = {
       if (!ctl) {
         r = await this.callGas(gas.url, payload);
       } else {
-        for (;;) {
+        for (; ;) {
           await ctl.gate();
           try {
             r = await this.callGasAbortable(gas.url, payload, ctl, f => ctl.progress((i + f * 0.9) / todo.length));
@@ -273,9 +276,9 @@ const App = {
   },
 
   async create(formData, files = null, gas = null, onProgress = null, ctl = null) {
-    const say = (m) => { try { if (onProgress) onProgress(m); } catch (_) {} };
+    const say = (m) => { try { if (onProgress) onProgress(m); } catch (_) { } };
     const user = Auth.getUser();
-    const fullName = `${formData.prefix||''}${formData.first_name} ${formData.last_name}`.trim();
+    const fullName = `${formData.prefix || ''}${formData.first_name} ${formData.last_name}`.trim();
 
     if (!user) {
       try {
@@ -308,7 +311,7 @@ const App = {
   },
 
   async updateOwn(appId, formData, files = null, gas = null, onProgress = null, ctl = null) {
-    const say = (m) => { try { if (onProgress) onProgress(m); } catch (_) {} };
+    const say = (m) => { try { if (onProgress) onProgress(m); } catch (_) { } };
     const user = Auth.getUser();
     if (!user) throw new Error('กรุณาเข้าสู่ระบบก่อน');
 
@@ -326,9 +329,9 @@ const App = {
     }
 
     const updates = { ...formData, ...urls, updated_at: new Date().toISOString() };
-    ['id','app_id','created_at','role','citizen_id','grade_level','student_code',
-     'reject_reason','exam_room','exam_seat','recorded_by','status','exam_result','exam_result_at',
-     'reserve_no','confirm_status','confirm_at'].forEach(k => delete updates[k]);
+    ['id', 'app_id', 'created_at', 'role', 'citizen_id', 'grade_level', 'student_code',
+      'reject_reason', 'exam_room', 'exam_seat', 'recorded_by', 'status', 'exam_result', 'exam_result_at',
+      'reserve_no', 'confirm_status', 'confirm_at'].forEach(k => delete updates[k]);
     if (current.status === 'REJECTED') updates.status = 'PENDING';
 
     say('กำลังบันทึกการแก้ไข...');

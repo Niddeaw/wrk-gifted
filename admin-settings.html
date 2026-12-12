@@ -102,7 +102,7 @@
             <div id="panel-gas" class="tab-panel hidden space-y-6">
               <div class="bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 p-4 rounded-xl border border-amber-100 dark:border-amber-800 flex gap-3">
                 <i class="fa-solid fa-triangle-exclamation mt-1"></i>
-                <p class="text-sm">ใช้สำหรับอัปโหลดรูปเอกสารผู้สมัครไป Google Drive และสร้างไฟล์ PDF ใบสมัครผ่าน Google Apps Script (GAS) — แก้ไขได้เฉพาะ Super Admin</p>
+                <p class="text-sm">ใช้สำหรับอัปโหลดรูปเอกสารผู้สมัครไป Google Drive และสร้างไฟล์ PDF ใบสมัคร / บัตรประจำตัวผู้เข้าสอบ ผ่าน Google Apps Script (GAS) — แก้ไขได้เฉพาะ Super Admin</p>
               </div>
               <div>
                 <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1"><i class="fa-solid fa-link mr-1 text-blue-500"></i> URL GAS (Web App)</label>
@@ -111,6 +111,8 @@
                   <button type="button" onclick="testGas()" class="px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg font-bold text-gray-700 dark:text-gray-200 whitespace-nowrap transition-colors">ทดสอบ</button>
                 </div>
               </div>
+
+              <!-- ม.1 -->
               <div class="border border-gray-200 dark:border-gray-700 rounded-2xl p-5 space-y-4 bg-white dark:bg-gray-800 transition-colors">
                 <h4 class="font-bold text-blue-700 dark:text-blue-400"><i class="fa-solid fa-graduation-cap mr-2"></i>ชั้น ม.1</h4>
                 <div>
@@ -118,14 +120,27 @@
                   <input type="text" id="gas_M1_UPLOAD_FOLDER" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
                 </div>
                 <div>
-                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID Template PDF ม.1 (Google Slides)</label>
+                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID Google Slides Template PDF - ใบสมัคร ม.1</label>
                   <input type="text" id="gas_M1_PDF_TEMPLATE" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID Google Slides Template PDF - บัตรประจำตัวผู้เข้าสอบ ม.1</label>
+                  <input type="text" id="gas_M1_CARD_TEMPLATE" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
                 </div>
                 <div>
                   <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID โฟลเดอร์เก็บไฟล์ PDF ม.1</label>
                   <input type="text" id="gas_M1_PDF_FOLDER" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
                 </div>
+                <div>
+                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">
+                    ID โฟลเดอร์เก็บบัตร PDF ม.1
+                    <span class="font-normal text-amber-600 dark:text-amber-400 text-xs">(เว้นว่าง = ใช้โฟลเดอร์ PDF ด้านบน)</span>
+                  </label>
+                  <input type="text" id="gas_M1_CARD_FOLDER" placeholder="เว้นว่างได้ — จะใช้โฟลเดอร์ PDF แทน" autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
+                </div>
               </div>
+
+              <!-- ม.4 -->
               <div class="border border-gray-200 dark:border-gray-700 rounded-2xl p-5 space-y-4 bg-white dark:bg-gray-800 transition-colors">
                 <h4 class="font-bold text-blue-700 dark:text-blue-400"><i class="fa-solid fa-graduation-cap mr-2"></i>ชั้น ม.4</h4>
                 <div>
@@ -133,14 +148,26 @@
                   <input type="text" id="gas_M4_UPLOAD_FOLDER" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
                 </div>
                 <div>
-                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID Template PDF ม.4 (Google Slides)</label>
+                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID Google Slides Template PDF - ใบสมัคร ม.4</label>
                   <input type="text" id="gas_M4_PDF_TEMPLATE" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID Google Slides Template PDF - บัตรประจำตัวผู้เข้าสอบ ม.4</label>
+                  <input type="text" id="gas_M4_CARD_TEMPLATE" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
                 </div>
                 <div>
                   <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID โฟลเดอร์เก็บไฟล์ PDF ม.4</label>
                   <input type="text" id="gas_M4_PDF_FOLDER" placeholder="เช่น 1AbCdEf..." autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
                 </div>
+                <div>
+                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">
+                    ID โฟลเดอร์เก็บบัตร PDF ม.4
+                    <span class="font-normal text-amber-600 dark:text-amber-400 text-xs">(เว้นว่าง = ใช้โฟลเดอร์ PDF ด้านบน)</span>
+                  </label>
+                  <input type="text" id="gas_M4_CARD_FOLDER" placeholder="เว้นว่างได้ — จะใช้โฟลเดอร์ PDF แทน" autocomplete="off" class="gas-input w-full px-4 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg font-mono text-sm text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-colors">
+                </div>
               </div>
+
               <div class="text-right">
                 <button type="button" onclick="saveGas()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-2.5 rounded-xl shadow transition-colors"><i class="fa-solid fa-floppy-disk mr-2"></i>บันทึกการตั้งค่า</button>
               </div>
@@ -191,7 +218,7 @@
   <script src="assets/js/config.js"></script>
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/auth.js"></script>
-  
+
   <!-- โค้ดสคริปต์ของ Settings -->
   <script>
     const user = Auth.requireAuth(['SUPERUSER']);
@@ -199,11 +226,11 @@
     let optionsCache = [];
     let sortableInstance = null;
 
-    // 🌟 เพิ่มส่วนที่ขาดหายไป: ดึงชื่อและสิทธิ์มาแสดงใน Header
+    // แสดงชื่อและสิทธิ์ใน Header
     if (user) {
       const nameEl = document.getElementById('adminName');
       if (nameEl) nameEl.textContent = user.name || user.citizen_id;
-      
+
       const roleEl = document.getElementById('adminRole');
       if (roleEl) roleEl.textContent = user.role === 'SUPERUSER' ? 'Super Admin' : 'ผู้ดูแลระบบ';
 
@@ -254,7 +281,11 @@
     }
 
     // ---------- ตั้งค่า GAS (Super admin) ----------
-    const GAS_KEYS = ['GAS_URL', 'M1_UPLOAD_FOLDER', 'M1_PDF_TEMPLATE', 'M1_PDF_FOLDER', 'M4_UPLOAD_FOLDER', 'M4_PDF_TEMPLATE', 'M4_PDF_FOLDER'];
+    const GAS_KEYS = [
+      'GAS_URL',
+      'M1_UPLOAD_FOLDER', 'M1_PDF_TEMPLATE', 'M1_PDF_FOLDER', 'M1_CARD_TEMPLATE', 'M1_CARD_FOLDER',
+      'M4_UPLOAD_FOLDER', 'M4_PDF_TEMPLATE', 'M4_PDF_FOLDER', 'M4_CARD_TEMPLATE', 'M4_CARD_FOLDER',
+    ];
 
     async function loadGasSettings() {
       try {
@@ -285,12 +316,38 @@
     async function testGas() {
       const url = document.getElementById('gas_GAS_URL').value.trim();
       if (!url) return Swal.fire('แจ้งเตือน', 'กรอก URL GAS ก่อน', 'warning');
+
       Swal.fire({ title: 'กำลังทดสอบ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
-        const txt = await (await fetch(url)).text();
-        if (!txt.includes('GAS API is running')) throw new Error('ตอบกลับไม่ตรงกับ GAS API ของโรงเรียน');
-        Swal.fire('เชื่อมต่อสำเร็จ', 'GAS API ทำงานปกติ', 'success');
-      } catch (e) { Swal.fire('เชื่อมต่อไม่สำเร็จ', e.message + ' (ตรวจสอบว่า Deploy เป็น "Anyone" แล้ว)', 'error'); }
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'ping' }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const txt = await res.text();
+        let json = null;
+        try { json = JSON.parse(txt); } catch { /* not JSON */ }
+
+        // ผ่านถ้า: (1) มีคำว่า GAS API is running หรือ (2) JSON ตอบกลับได้ (แม้ status=error = GAS ทำงานอยู่)
+        const ok = txt.includes('GAS API is running') || (json && typeof json === 'object');
+        if (!ok) throw new Error('ตอบกลับไม่เหมือน GAS API ของโรงเรียน');
+
+        const preview = (json ? JSON.stringify(json) : txt).slice(0, 120);
+        Swal.fire({
+          icon: 'success',
+          title: 'เชื่อมต่อสำเร็จ',
+          html: `<p class="text-sm text-gray-600">GAS API ทำงานปกติ</p>
+                 <code class="block mt-2 text-xs bg-gray-100 p-2 rounded text-left break-all">${escapeHtmlG(preview)}</code>`,
+        });
+      } catch (e) {
+        Swal.fire('เชื่อมต่อไม่สำเร็จ', e.message + '<br><span class="text-sm">ตรวจสอบว่า Deploy เป็น "Anyone" และ URL ลงท้าย /exec</span>', 'error');
+      }
+    }
+
+    function escapeHtmlG(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     async function loadOptions(cat) {
