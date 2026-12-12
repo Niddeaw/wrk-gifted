@@ -258,9 +258,77 @@
               </div>
             </div>
 
+            <!-- 7. เอกสารหลักฐาน -->
+            <div class="form-section">
+              <h6><i class="fa-solid fa-file-image text-blue-500"></i> 7. อัปโหลดเอกสารหลักฐาน</h6>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- รูปนักเรียน -->
+                <div class="bg-white dark:bg-gray-800 border border-[#e4e7ec] dark:border-gray-700 rounded-xl p-4 flex flex-col">
+                  <p class="font-bold text-gray-700 dark:text-gray-200 mb-1"><i class="fa-solid fa-user text-blue-500 mr-1"></i> 1. รูปนักเรียน</p>
+                  <p class="text-xs text-gray-500 mb-3">รูปถ่ายหน้าตรง สวมชุดนักเรียน/สุภาพ</p>
+                  <div class="flex-1 min-h-[150px] border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl flex items-center justify-center overflow-hidden bg-gray-50 dark:bg-gray-900 relative">
+                    <img id="wPhotoPreview" class="hidden w-full h-full max-h-48 object-contain">
+                    <span id="wPhotoPlaceholder" class="text-gray-400 text-center text-sm px-3"><i class="fa-solid fa-cloud-arrow-up text-3xl mb-2 block"></i>ยังไม่มีรูป</span>
+                  </div>
+                  <div class="flex gap-2 mt-3">
+                    <button type="button" onclick="document.getElementById('wPhotoUpload').click()" class="flex-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold py-2 px-2 rounded-lg transition-colors shadow-sm text-xs">
+                      <i class="fa-solid fa-folder-open text-blue-500 mr-1"></i> เลือกไฟล์
+                    </button>
+                    <button type="button" onclick="document.getElementById('wPhotoCamera').click()" class="flex-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold py-2 px-2 rounded-lg transition-colors shadow-sm text-xs">
+                      <i class="fa-solid fa-camera text-emerald-500 mr-1"></i> ถ่ายรูป
+                    </button>
+                  </div>
+                  <input type="file" id="wPhotoUpload" accept="image/*" class="hidden" onchange="handleWalkinFile('wPhoto', this)">
+                  <input type="file" id="wPhotoCamera" accept="image/*" capture="environment" class="hidden" onchange="handleWalkinFile('wPhoto', this)">
+                </div>
+
+                <!-- บัตรประชาชน -->
+                <div class="bg-white dark:bg-gray-800 border border-[#e4e7ec] dark:border-gray-700 rounded-xl p-4 flex flex-col">
+                  <p class="font-bold text-gray-700 dark:text-gray-200 mb-1"><i class="fa-solid fa-id-card text-blue-500 mr-1"></i> 2. รูปบัตรประชาชน</p>
+                  <p class="text-xs text-gray-500 mb-3">บัตรประชาชนนักเรียน (หรือสูติบัตร)</p>
+                  <div class="flex-1 min-h-[150px] border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl flex items-center justify-center overflow-hidden bg-gray-50 dark:bg-gray-900 relative">
+                    <img id="wIdcardPreview" class="hidden w-full h-full max-h-48 object-contain">
+                    <span id="wIdcardPlaceholder" class="text-gray-400 text-center text-sm px-3"><i class="fa-solid fa-cloud-arrow-up text-3xl mb-2 block"></i>ยังไม่มีรูป</span>
+                  </div>
+                  <div class="flex gap-2 mt-3">
+                    <button type="button" onclick="document.getElementById('wIdcardUpload').click()" class="flex-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold py-2 px-2 rounded-lg transition-colors shadow-sm text-xs">
+                      <i class="fa-solid fa-folder-open text-blue-500 mr-1"></i> เลือกไฟล์
+                    </button>
+                    <button type="button" onclick="document.getElementById('wIdcardCamera').click()" class="flex-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold py-2 px-2 rounded-lg transition-colors shadow-sm text-xs">
+                      <i class="fa-solid fa-camera text-emerald-500 mr-1"></i> ถ่ายรูป
+                    </button>
+                  </div>
+                  <input type="file" id="wIdcardUpload" accept="image/*" class="hidden" onchange="handleWalkinFile('wIdcard', this)">
+                  <input type="file" id="wIdcardCamera" accept="image/*" capture="environment" class="hidden" onchange="handleWalkinFile('wIdcard', this)">
+                </div>
+
+                <!-- ผลการเรียน -->
+                <div class="bg-white dark:bg-gray-800 border border-[#e4e7ec] dark:border-gray-700 rounded-xl p-4 flex flex-col">
+                  <p class="font-bold text-gray-700 dark:text-gray-200 mb-1"><i class="fa-solid fa-file-lines text-blue-500 mr-1"></i> 3. รูปใบรับรองผลการเรียน</p>
+                  <p class="text-xs text-gray-500 mb-3">ใบรับรองการเรียน (ปพ.1)</p>
+                  <div class="flex-1 min-h-[150px] border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl flex items-center justify-center overflow-hidden bg-gray-50 dark:bg-gray-900 relative">
+                    <img id="wTranscriptPreview" class="hidden w-full h-full max-h-48 object-contain">
+                    <span id="wTranscriptPlaceholder" class="text-gray-400 text-center text-sm px-3"><i class="fa-solid fa-cloud-arrow-up text-3xl mb-2 block"></i>ยังไม่มีรูป</span>
+                  </div>
+                  <div class="flex gap-2 mt-3">
+                    <button type="button" onclick="document.getElementById('wTranscriptUpload').click()" class="flex-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold py-2 px-2 rounded-lg transition-colors shadow-sm text-xs">
+                      <i class="fa-solid fa-folder-open text-blue-500 mr-1"></i> เลือกไฟล์
+                    </button>
+                    <button type="button" onclick="document.getElementById('wTranscriptCamera').click()" class="flex-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold py-2 px-2 rounded-lg transition-colors shadow-sm text-xs">
+                      <i class="fa-solid fa-camera text-emerald-500 mr-1"></i> ถ่ายรูป
+                    </button>
+                  </div>
+                  <input type="file" id="wTranscriptUpload" accept="image/*" class="hidden" onchange="handleWalkinFile('wTranscript', this)">
+                  <input type="file" id="wTranscriptCamera" accept="image/*" capture="environment" class="hidden" onchange="handleWalkinFile('wTranscript', this)">
+                </div>
+
+              </div>
+            </div>
+
             <!-- ส่วนของเจ้าหน้าที่ -->
             <div class="form-section">
-              <h6 class=""><i class="fa-solid fa-clipboard-check"></i> 7. ผลการตรวจสอบ (เจ้าหน้าที่)</h6>
+              <h6 class=""><i class="fa-solid fa-clipboard-check"></i> 8. ผลการตรวจสอบ (เจ้าหน้าที่)</h6>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <div><label class="ta-label">ห้องสอบที่</label>
                   <input type="text" id="examRoom" class="ta-input" placeholder="เช่น 1, 2">
@@ -304,6 +372,7 @@
   <script src="assets/js/auth.js"></script>
   <script src="assets/js/application.js"></script>
   <script src="assets/js/form-helpers.js"></script>
+  
   <script>
     const user = Auth.requireAuth(['ADMIN', 'SUPERUSER']);
     if (user) {
@@ -311,7 +380,39 @@
       document.getElementById('adminRole').textContent = user.role === 'SUPERUSER' ? 'Super Admin' : 'ผู้ดูแลระบบ';
     }
     let wOldSchoolTS, wParentRelationTS, wFatherJobTS, wMotherJobTS, wParentJobTS;
+    
+    // ตัวแปรเก็บไฟล์ที่เลือก
+    let wPhotoFile = null;
+    let wIdcardFile = null;
+    let wTranscriptFile = null;
 
+    // ฟังก์ชันพรีวิวรูป
+    function handleWalkinFile(prefix, input) {
+      const file = input.files[0];
+      if (!file) return;
+      
+      if (file.size > 15 * 1024 * 1024) {
+        Swal.fire('ไฟล์ใหญ่เกินไป', 'ขนาดไฟล์ต้องไม่เกิน 15MB', 'warning');
+        input.value = ''; return;
+      }
+
+      if (prefix === 'wPhoto') wPhotoFile = file;
+      if (prefix === 'wIdcard') wIdcardFile = file;
+      if (prefix === 'wTranscript') wTranscriptFile = file;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById(prefix + 'Preview').src = e.target.result;
+        document.getElementById(prefix + 'Preview').classList.remove('hidden');
+        document.getElementById(prefix + 'Placeholder').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+      
+      // เคลียร์ input คู่กันไม่ให้ซ้ำ
+      if (input.id.includes('Upload')) document.getElementById(input.id.replace('Upload', 'Camera')).value = '';
+      if (input.id.includes('Camera')) document.getElementById(input.id.replace('Camera', 'Upload')).value = '';
+    }
+    
     if (user) {
       FormHelpers.initThaiDatePicker('#wDobPicker');
       const syncAddress = FormHelpers.initCopyAddress('wCopyAddress');
@@ -380,7 +481,6 @@
         el.textContent = '...';
         try { el.textContent = await App.nextStudentCode(grade); } catch (e) { el.textContent = 'ออกเลขไม่สำเร็จ'; }
       };
-
       document.getElementById('wGradeLevel').addEventListener('change', updateCodePreview);
 
       document.getElementById('walkinForm').onsubmit = async (e) => {
@@ -394,7 +494,6 @@
         Object.keys(formData).forEach(k => { if (!formData[k]) delete formData[k]; });
         Object.entries({ old_school: wOldSchoolTS, father_job: wFatherJobTS, mother_job: wMotherJobTS, parent_job: wParentJobTS, parent_relation: wParentRelationTS }).forEach(([k, ts]) => { const v = ts && ts.getValue(); if (v) formData[k] = v; });
         { const sn = FormHelpers.schoolName(wOldSchoolTS); if (sn) formData.old_school = sn; }
-
 
         if (!formData.grade_level) return Swal.fire('ผิดพลาด', 'กรุณาเลือกระดับชั้น', 'warning');
         if (!document.getElementById('verifyCheck').checked) return Swal.fire('ผิดพลาด', 'กรุณาติ๊กยืนยันตรวจสอบเอกสาร', 'warning');
@@ -412,15 +511,37 @@
           recorded_by: user.name || user.citizen_id
         };
 
-        Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-
         try {
+          // 1. ตรวจสอบข้อมูลซ้ำ
           const dup = await App.checkDuplicate(formData.citizen_id);
           if (dup) throw new Error('เลขบัตรประชาชนนี้มีในระบบแล้ว');
-          payload.student_code = await App.nextStudentCode(formData.grade_level);   // ออกเลขใหม่ ณ ตอนบันทึก กันเลขซ้ำ
+
+          // 2. จัดการอัปโหลดไฟล์ (ถ้ามี)
+          const files = {
+            photo: wPhotoFile,
+            id_card: wIdcardFile,
+            transcript: wTranscriptFile
+          };
+          const hasFiles = Object.values(files).some(f => f);
+
+          if (hasFiles) {
+            const gas = await App.getGasConfig(formData.grade_level);
+            if (!gas || !gas.url || !gas.folderId) {
+              throw new Error('ยังไม่ได้ตั้งค่าการอัปโหลด (URL GAS หรือ Folder ID) ในระบบ');
+            }
+            const ctl = UploadUI.open('กำลังอัปโหลดเอกสาร...');
+            const urls = await App.uploadDocuments(formData.citizen_id, files, gas, ctl);
+            Object.assign(payload, urls); // นำลิงก์รูปมาใส่ใน payload
+          } else {
+            Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          }
+
+          // 3. บันทึกข้อมูล
+          payload.student_code = await App.nextStudentCode(formData.grade_level);
           await Auth.register(formData.citizen_id, formData.citizen_id, `${formData.prefix}${formData.first_name} ${formData.last_name}`);
           const { error } = await sb.from('applications').insert(payload);
           if (error) throw new Error(error.message);
+
           await Utils.logAction('เพิ่มผู้สมัคร (Walk-in)', user.name, `สร้างใบสมัคร: ${payload.student_code}`);
           Swal.fire({
             icon: 'success', title: 'บันทึกสำเร็จ!', html: `<p class="mt-2 text-gray-600 dark:text-gray-400">เลขผู้เข้าสอบ: <b class="text-blue-600 text-xl">${payload.student_code}</b></p>`,
