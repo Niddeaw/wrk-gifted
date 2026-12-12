@@ -250,8 +250,8 @@
             <p id="idcardFileName" class="text-xs text-gray-500 mt-2 truncate"></p>
           </div>
           <div class="bg-white border border-[#e4e7ec] rounded-xl p-4 flex flex-col">
-            <p class="font-bold text-gray-700 mb-1"><i class="fa-solid fa-file-lines text-blue-500 mr-1"></i> 3. รูปหลักฐานผลการเรียน <span class="text-rose-500">*</span></p>
-            <p class="text-xs text-gray-500 mb-3">ปพ.1 / ใบแสดงผลการเรียน เห็นเกรดชัดเจน</p>
+            <p class="font-bold text-gray-700 mb-1"><i class="fa-solid fa-file-lines text-blue-500 mr-1"></i> 3. รูปใบรับรองผลการเรียน <span class="text-rose-500">*</span></p>
+            <p class="text-xs text-gray-500 mb-3">ใบรับรองการเรียน (แบบฟอร์มที่โรงเรียนวัดไร่ขิงวิทยากำหนด)</p>
             <label for="transcriptFile" class="flex-1 min-h-[180px] border-2 border-dashed border-gray-300 hover:border-blue-400 rounded-xl flex items-center justify-center cursor-pointer overflow-hidden bg-gray-50 transition-colors">
               <img id="transcriptFilePreview" class="hidden w-full h-full max-h-64 object-contain">
               <span id="transcriptFilePlaceholder" class="text-gray-400 text-center text-sm px-3"><i class="fa-solid fa-cloud-arrow-up text-3xl mb-2 block"></i>แตะเพื่อเลือกรูป / ถ่ายภาพ</span>
@@ -528,7 +528,7 @@
         transcript: document.getElementById('transcriptFile').files[0],
       };
       if (!files.photo || !files.id_card || !files.transcript) {
-        return Swal.fire('เอกสารไม่ครบ', 'กรุณาอัปโหลดรูปนักเรียน รูปบัตรประชาชน และรูปหลักฐานผลการเรียนให้ครบทั้ง 3 รูป', 'warning');
+        return Swal.fire('เอกสารไม่ครบ', 'กรุณาอัปโหลดรูปนักเรียน รูปบัตรประชาชน และรูปใบรับรองผลการเรียนให้ครบทั้ง 3 รูป', 'warning');
       }
 
       const isOpen = await Utils.getSystemStatus();

@@ -214,7 +214,7 @@ const App = {
     const defs = [
       { key: 'photo', suffix: 'photo', col: 'photo_url', label: 'รูปนักเรียน' },
       { key: 'id_card', suffix: 'idcard', col: 'id_card_url', label: 'รูปบัตรประชาชน' },
-      { key: 'transcript', suffix: 'transcript', col: 'transcript_url', label: 'หลักฐานผลการเรียน' },
+      { key: 'transcript', suffix: 'transcript', col: 'transcript_url', label: 'ใบรับรองผลการเรียน' },
     ];
     const todo = defs.filter(d => files && files[d.key]);
     const out = {};

@@ -364,7 +364,7 @@ const FIELD_GROUPS = [
 ];
 const FILE_FIELDS = [
   ['photo_url','รูปนักเรียน','fa-user'], ['id_card_url','รูปบัตรประชาชน','fa-id-card'],
-  ['transcript_url','หลักฐานผลการเรียน','fa-file-lines'], ['pdf_url','ใบสมัคร PDF','fa-file-pdf'],
+  ['transcript_url','ใบรับรองผลการเรียน','fa-file-lines'], ['pdf_url','ใบสมัคร PDF','fa-file-pdf'],
   ['card_pdf_url','บัตรประจำตัวผู้เข้าสอบ PDF','fa-id-card'], // 🆕
 ];
 const NUM_FIELDS = ['reserve_no','gpa_total','gpa_math','gpa_science','gpa_english','father_income','mother_income','parent_income'];
