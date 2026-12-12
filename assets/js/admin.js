@@ -13,12 +13,12 @@ if (user) {
   if (adminNameEl) adminNameEl.textContent = user.name || user.citizen_id;
   const roleEl = document.getElementById('adminRole');
   if (roleEl) roleEl.textContent = user.role === 'SUPERUSER' ? 'Super Admin' : 'ผู้ดูแลระบบ';
-  
+
   // ซ่อนเมนูสำหรับ ADMIN ทั่วไป
   if (user.role !== 'SUPERUSER') {
     document.querySelectorAll('[data-super-only]').forEach(el => el.style.display = 'none');
   }
-  
+
   loadAll();
 }
 
@@ -146,7 +146,7 @@ function filterTable(grade) {
   currentGradeFilter = grade;
   document.getElementById('tab-m1').className = grade === 'ม.1' ? 'px-4 py-1.5 rounded-lg font-medium text-sm bg-[#465fff] text-white transition-colors' : 'px-4 py-1.5 rounded-lg font-medium text-sm bg-[#f2f4f7] text-[#344054] hover:bg-gray-200 transition-colors';
   document.getElementById('tab-m4').className = grade === 'ม.4' ? 'px-4 py-1.5 rounded-lg font-medium text-sm bg-[#465fff] text-white transition-colors' : 'px-4 py-1.5 rounded-lg font-medium text-sm bg-[#f2f4f7] text-[#344054] hover:bg-gray-200 transition-colors';
-  
+
   if (dt) dt.clear().rows.add(buildRows()).draw();
 }
 
@@ -155,7 +155,7 @@ function buildRows() {
   return filtered.map(r => ({
     app_id: r.app_id,
     citizen_id: r.citizen_id,
-    full_name: `${r.prefix||''}${r.first_name} ${r.last_name}`.trim(),
+    full_name: `${r.prefix || ''}${r.first_name} ${r.last_name}`.trim(),
     zone_type: r.zone_type || '-',
     created_at: r.created_at,
     status: r.status,
@@ -169,7 +169,7 @@ function buildRows() {
   }));
 }
 
-const escT = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const escT = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function renderTable() {
   const rows = buildRows();
@@ -182,30 +182,34 @@ function renderTable() {
   dt = $('#appsTable').DataTable({
     data: rows,
     columns: [
-      { data: null, orderable: false, searchable: false, render: (d, t, row) =>
-          `<input type="checkbox" class="row-chk w-4 h-4 accent-[#465fff] cursor-pointer" data-id="${row.app_id}" ${selected.has(row.app_id) ? 'checked' : ''}>` },
+      {
+        data: null, orderable: false, searchable: false, render: (d, t, row) =>
+          `<input type="checkbox" class="row-chk w-4 h-4 accent-[#465fff] cursor-pointer" data-id="${row.app_id}" ${selected.has(row.app_id) ? 'checked' : ''}>`
+      },
       { data: 'student_code', render: d => d !== '-' ? `<span class="font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">${d}</span>` : '<span class="text-gray-400">-</span>' },
       { data: 'citizen_id' },
-      { data: 'full_name', render: (d, t, row) => t !== 'display' ? d :
-        `<span class="font-medium text-[#101828]">${escT(d)}</span>` },
-      { data: 'zone_type' },
+      {
+        data: 'full_name', render: (d, t, row) => t !== 'display' ? d :
+          `<span class="font-medium text-[#101828]">${escT(d)}</span>`
+      },
+      // { data: 'zone_type' },
       { data: 'created_at', render: d => `<span class="text-xs text-gray-500">${Utils.formatThaiDate(d)}</span>` },
-      { 
-        data: 'status', 
+      {
+        data: 'status',
         render: d => {
           if (d === 'APPROVED') return '<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100">อนุมัติ</span>';
           if (d === 'REJECTED') return '<span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-100">ไม่อนุมัติ</span>';
           return '<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-600 border border-amber-100">รอตรวจ</span>';
-        } 
+        }
       },
       { data: 'exam_pos', render: d => d === '-' ? '<span class="text-gray-300">-</span>' : `<span class="text-sm font-medium text-gray-700 whitespace-nowrap">${escT(d)}</span>` },
       { data: 'exam_result', render: (d, t, row) => t === 'display' ? Utils.resultBadge(row._raw) : Utils.resultText(row._raw) },
       { data: 'confirm_status', render: (d, t) => t === 'display' ? Utils.confirmBadge(d) : Utils.confirmText(d) },
-      { 
+      {
         data: null, orderable: false, render: (d, t, row) => {
-          const hasPdf  = /^https:\/\//.test(row.pdf_url || '');
+          const hasPdf = /^https:\/\//.test(row.pdf_url || '');
           const hasCard = /^https:\/\//.test(row.card_pdf_url || '');
-          
+
           let pdfBtns = '';
           if (hasPdf || hasCard) {
             // มีไฟล์อย่างน้อย 1 อย่าง → แสดงปุ่ม ดู และ สร้างใหม่
@@ -228,7 +232,18 @@ function renderTable() {
         }
       },
     ],
-    order: [[5,'desc']],
+    responsive: {
+      details: {
+        type: 'inline', // แสดงปุ่มกางรายละเอียดแบบ inline (ไม่ดันตาราง)
+        target: 0       // ซ่อนข้อมูลอื่นไว้ในปุ่ม "+" (ช่องแรกคือ Checkbox)
+      }
+    },
+    columnDefs: [
+      { responsivePriority: 1, targets: -1 }, // 🎯 ตรึง "จัดการ"
+      { responsivePriority: 2, targets: 3 },  // ตรึง "ชื่อ-สกุล" (สำคัญรองลงมา)
+      { responsivePriority: 3, targets: 1 }   // ตรึง "เลขสอบ"
+    ],
+    order: [[5, 'desc']],
     pageLength: 10,
     lengthMenu: [5, 10, 25, 50, 100],
     language: {
@@ -253,10 +268,12 @@ function renderTable() {
   // ปุ่ม Excel / พิมพ์ (ส่งออกเฉพาะคอลัมน์ข้อมูล ไม่รวมช่องติ๊กและปุ่มจัดการ)
   const exp = { columns: [1, 2, 3, 4, 5, 6, 7, 8, 9] };
   const Btn = DataTable.Buttons || $.fn.dataTable.Buttons;
-  new Btn(dt, { buttons: [
-    { extend: 'excelHtml5', text: '<i class="fa-solid fa-file-excel"></i> Excel', exportOptions: exp, className: 'bg-emerald-600 hover:bg-emerald-700 text-white px-4 h-10 rounded-lg text-sm font-medium' },
-    { extend: 'print', text: '<i class="fa-solid fa-print"></i> พิมพ์', exportOptions: exp, className: 'bg-white border border-[#d0d5dd] hover:bg-gray-50 text-[#344054] px-4 h-10 rounded-lg text-sm font-medium' }
-  ] });
+  new Btn(dt, {
+    buttons: [
+      { extend: 'excelHtml5', text: '<i class="fa-solid fa-file-excel"></i> Excel', exportOptions: exp, className: 'bg-emerald-600 hover:bg-emerald-700 text-white px-4 h-10 rounded-lg text-sm font-medium' },
+      { extend: 'print', text: '<i class="fa-solid fa-print"></i> พิมพ์', exportOptions: exp, className: 'bg-white border border-[#d0d5dd] hover:bg-gray-50 text-[#344054] px-4 h-10 rounded-lg text-sm font-medium' }
+    ]
+  });
   dt.buttons().container().appendTo('#exportBox');
 
   bindBulkEvents();
@@ -293,11 +310,11 @@ async function handlePdfAction(appId, action) {
   if (action === 'view') {
     if (hasPdf) choices.push({ text: 'ดูใบสมัคร (PDF)', icon: 'fa-file-pdf', url: app.pdf_url, color: 'text-blue-500' });
     if (hasCard) choices.push({ text: 'ดูบัตรประจำตัว (PDF)', icon: 'fa-id-card', url: app.card_pdf_url, color: 'text-indigo-500' });
-    
+
     if (choices.length === 0) {
       return Swal.fire('ไม่มีไฟล์', 'ยังไม่มีการสร้างไฟล์ PDF สำหรับใบสมัครนี้', 'info');
     }
-  } 
+  }
   // 2. สร้างใหม่ / พิมพ์
   else if (action === 'generate' || action === 'print') {
     choices.push({ text: 'พิมพ์ใบสมัคร', icon: 'fa-file-pdf', type: 'application', color: 'text-blue-500' });
@@ -346,29 +363,41 @@ function runPdfChoice(appId, choice) {
 // Modal ดู/แก้ไข — แสดงทุกฟิลด์ + ลิงก์ไฟล์
 // ============================================================
 const FIELD_GROUPS = [
-  { t: '1. ข้อมูลการสมัคร', f: [['grade_level','ระดับชั้น','select',['ม.1','ม.4']], ['zone_type','เขตพื้นที่','select',['','ในเขต','นอกเขต']], ['room_type','ห้องเรียน']] },
-  { t: '2. ข้อมูลผู้สมัคร', f: [['prefix','คำนำหน้า','select',['','เด็กชาย','เด็กหญิง','นาย','นางสาว']], ['first_name','ชื่อ'], ['last_name','นามสกุล'], ['citizen_id','เลขบัตรประชาชน'],
-      ['dob','วันเกิด','date'], ['race','เชื้อชาติ'], ['nationality','สัญชาติ'], ['religion','ศาสนา']] },
-  { t: '3. ที่อยู่ตามทะเบียนบ้าน', f: [['house_no','เลขที่'], ['moo','หมู่'], ['soi','ถนน/ซอย'], ['student_phone','โทรศัพท์นักเรียน'],
-      ['sub_district','ตำบล'], ['district','อำเภอ'], ['province','จังหวัด'], ['zipcode','รหัสไปรษณีย์']] },
-  { t: '4. ที่อยู่ปัจจุบัน', f: [['current_house_no','เลขที่'], ['current_moo','หมู่'], ['current_soi','ถนน/ซอย'], ['current_zipcode','รหัสไปรษณีย์'],
-      ['current_sub_district','ตำบล'], ['current_district','อำเภอ'], ['current_province','จังหวัด']] },
-  { t: '5. โรงเรียนเดิมและผลการเรียน', f: [['old_school','โรงเรียนเดิม'], ['old_school_type','ประเภท','select',['','รัฐบาล','เอกชน']],
-      ['old_school_sub_district','ตำบล (ร.ร.เดิม)'], ['old_school_district','อำเภอ (ร.ร.เดิม)'], ['old_school_province','จังหวัด (ร.ร.เดิม)'], ['old_school_zipcode','รหัสไปรษณีย์ (ร.ร.เดิม)'],
-      ['gpa_total','GPA รวม','number'], ['gpa_math','GPA คณิตศาสตร์','number'], ['gpa_science','GPA วิทยาศาสตร์','number'], ['gpa_english','GPA ภาษาอังกฤษ','number']] },
-  { t: '6. ข้อมูลผู้ปกครอง', f: [['father_name','ชื่อ-สกุล บิดา'], ['father_job','อาชีพบิดา','job'], ['father_income','รายได้บิดา/ปี','number'], ['father_phone','โทรศัพท์บิดา'],
-      ['mother_name','ชื่อ-สกุล มารดา'], ['mother_job','อาชีพมารดา','job'], ['mother_income','รายได้มารดา/ปี','number'], ['mother_phone','โทรศัพท์มารดา'],
-      ['parent_name','ชื่อ-สกุล ผู้ปกครอง'], ['parent_job','อาชีพผู้ปกครอง','job'], ['parent_relation','ความเกี่ยวข้อง'], ['parent_income','รายได้ผู้ปกครอง/ปี','number'], ['parent_phone','โทรศัพท์ผู้ปกครอง']] },
-  { t: '8. ผลการตรวจสอบ (เจ้าหน้าที่)', f: [['exam_room','ห้องสอบที่'], ['exam_seat','ลำดับที่นั่งสอบ'], ['student_code','เลขประจำตัวผู้เข้าสอบ'], ['exam_result','ผลสอบวัดความรู้','select',[['','ยังไม่ประกาศ'],['PASS','ผ่าน'],['FAIL','ไม่ผ่าน'],['RESERVE','สำรอง']]],
-      ['reserve_no','สำรองลำดับที่ (เมื่อผลสอบ = สำรอง)','number'], ['confirm_status','การยืนยันสิทธิ์ (ผู้สมัครกดเอง)','select',[['','ยังไม่ดำเนินการ'],['CONFIRMED','ยืนยันสิทธิ์'],['WAIVED','สละสิทธิ์']]]] },
+  { t: '1. ข้อมูลการสมัคร', f: [['grade_level', 'ระดับชั้น', 'select', ['ม.1', 'ม.4']], ['zone_type', 'เขตพื้นที่', 'select', ['', 'ในเขต', 'นอกเขต']], ['room_type', 'ห้องเรียน']] },
+  {
+    t: '2. ข้อมูลผู้สมัคร', f: [['prefix', 'คำนำหน้า', 'select', ['', 'เด็กชาย', 'เด็กหญิง', 'นาย', 'นางสาว']], ['first_name', 'ชื่อ'], ['last_name', 'นามสกุล'], ['citizen_id', 'เลขบัตรประชาชน'],
+    ['dob', 'วันเกิด', 'date'], ['race', 'เชื้อชาติ'], ['nationality', 'สัญชาติ'], ['religion', 'ศาสนา']]
+  },
+  {
+    t: '3. ที่อยู่ตามทะเบียนบ้าน', f: [['house_no', 'เลขที่'], ['moo', 'หมู่'], ['soi', 'ถนน/ซอย'], ['student_phone', 'โทรศัพท์นักเรียน'],
+    ['sub_district', 'ตำบล'], ['district', 'อำเภอ'], ['province', 'จังหวัด'], ['zipcode', 'รหัสไปรษณีย์']]
+  },
+  {
+    t: '4. ที่อยู่ปัจจุบัน', f: [['current_house_no', 'เลขที่'], ['current_moo', 'หมู่'], ['current_soi', 'ถนน/ซอย'], ['current_zipcode', 'รหัสไปรษณีย์'],
+    ['current_sub_district', 'ตำบล'], ['current_district', 'อำเภอ'], ['current_province', 'จังหวัด']]
+  },
+  {
+    t: '5. โรงเรียนเดิมและผลการเรียน', f: [['old_school', 'โรงเรียนเดิม'], ['old_school_type', 'ประเภท', 'select', ['', 'รัฐบาล', 'เอกชน']],
+    ['old_school_sub_district', 'ตำบล (ร.ร.เดิม)'], ['old_school_district', 'อำเภอ (ร.ร.เดิม)'], ['old_school_province', 'จังหวัด (ร.ร.เดิม)'], ['old_school_zipcode', 'รหัสไปรษณีย์ (ร.ร.เดิม)'],
+    ['gpa_total', 'GPA รวม', 'number'], ['gpa_math', 'GPA คณิตศาสตร์', 'number'], ['gpa_science', 'GPA วิทยาศาสตร์', 'number'], ['gpa_english', 'GPA ภาษาอังกฤษ', 'number']]
+  },
+  {
+    t: '6. ข้อมูลผู้ปกครอง', f: [['father_name', 'ชื่อ-สกุล บิดา'], ['father_job', 'อาชีพบิดา', 'job'], ['father_income', 'รายได้บิดา/ปี', 'number'], ['father_phone', 'โทรศัพท์บิดา'],
+    ['mother_name', 'ชื่อ-สกุล มารดา'], ['mother_job', 'อาชีพมารดา', 'job'], ['mother_income', 'รายได้มารดา/ปี', 'number'], ['mother_phone', 'โทรศัพท์มารดา'],
+    ['parent_name', 'ชื่อ-สกุล ผู้ปกครอง'], ['parent_job', 'อาชีพผู้ปกครอง', 'job'], ['parent_relation', 'ความเกี่ยวข้อง'], ['parent_income', 'รายได้ผู้ปกครอง/ปี', 'number'], ['parent_phone', 'โทรศัพท์ผู้ปกครอง']]
+  },
+  {
+    t: '8. ผลการตรวจสอบ (เจ้าหน้าที่)', f: [['exam_room', 'ห้องสอบที่'], ['exam_seat', 'ลำดับที่นั่งสอบ'], ['student_code', 'เลขประจำตัวผู้เข้าสอบ'], ['exam_result', 'ผลสอบวัดความรู้', 'select', [['', 'ยังไม่ประกาศ'], ['PASS', 'ผ่าน'], ['FAIL', 'ไม่ผ่าน'], ['RESERVE', 'สำรอง']]],
+    ['reserve_no', 'สำรองลำดับที่ (เมื่อผลสอบ = สำรอง)', 'number'], ['confirm_status', 'การยืนยันสิทธิ์ (ผู้สมัครกดเอง)', 'select', [['', 'ยังไม่ดำเนินการ'], ['CONFIRMED', 'ยืนยันสิทธิ์'], ['WAIVED', 'สละสิทธิ์']]]]
+  },
 ];
 const FILE_FIELDS = [
-  ['photo_url','รูปนักเรียน','fa-user'], ['id_card_url','รูปบัตรประชาชน','fa-id-card'],
-  ['transcript_url','ใบรับรองผลการเรียน','fa-file-lines'], ['pdf_url','ใบสมัคร PDF','fa-file-pdf'],
-  ['card_pdf_url','บัตรประจำตัวผู้เข้าสอบ PDF','fa-id-card'], // 🆕
+  ['photo_url', 'รูปนักเรียน', 'fa-user'], ['id_card_url', 'รูปบัตรประชาชน', 'fa-id-card'],
+  ['transcript_url', 'ใบรับรองผลการเรียน', 'fa-file-lines'], ['pdf_url', 'ใบสมัคร PDF', 'fa-file-pdf'],
+  ['card_pdf_url', 'บัตรประจำตัวผู้เข้าสอบ PDF', 'fa-id-card'], // 🆕
 ];
-const NUM_FIELDS = ['reserve_no','gpa_total','gpa_math','gpa_science','gpa_english','father_income','mother_income','parent_income'];
-const escH = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const NUM_FIELDS = ['reserve_no', 'gpa_total', 'gpa_math', 'gpa_science', 'gpa_english', 'father_income', 'mother_income', 'parent_income'];
+const escH = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const INP = 'w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all';
 
 const LOCKED_BEFORE_APPROVE = ['student_code', 'exam_room', 'exam_seat', 'exam_result', 'reserve_no', 'confirm_status'];
@@ -398,7 +427,7 @@ function fileLinksHTML(d) {
   return FILE_FIELDS.map(([k, label, ic]) => {
     const url = d[k];
     const ok = url && /^https:\/\//.test(url);
-    
+
     let actionBtn = '';
     if (ok) {
       actionBtn = `<a href="${encodeURI(url)}" target="_blank" rel="noopener" class="text-xs text-blue-600 hover:underline"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>เปิดไฟล์</a>`;
@@ -463,7 +492,7 @@ async function initModalWidgets(d) {
 
   // 3) อาชีพ → Tom Select (ตัวเลือกจากตั้งค่าระบบ, พิมพ์เพิ่มเองได้)
   const opts = await getJobOptions();
-  Object.values(modalTS).forEach(t => { try { t.destroy(); } catch (_) {} });
+  Object.values(modalTS).forEach(t => { try { t.destroy(); } catch (_) { } });
   modalTS = {};
   JOB_KEYS.forEach(k => {
     const el = document.getElementById('f_' + k);
@@ -482,7 +511,7 @@ async function openView(appId) {
   const d = allData.find(a => a.app_id === appId);
   if (!d) return;
   currentApp = d;
-  Object.values(modalTS).forEach(t => { try { t.destroy(); } catch (_) {} });
+  Object.values(modalTS).forEach(t => { try { t.destroy(); } catch (_) { } });
   modalTS = {};
 
   document.getElementById('appModalTitle').textContent = `ใบสมัคร ${appId} (${d.grade_level || 'ม.1'})`;
@@ -545,7 +574,7 @@ async function saveApp() {
   if (!data.first_name || !data.last_name || !data.citizen_id) return Swal.fire('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อ นามสกุล และเลขบัตรประชาชน', 'warning');
   if (data.exam_result && currentApp.status !== 'APPROVED') return Swal.fire('บันทึกผลสอบไม่ได้', 'ต้องอนุมัติใบสมัครก่อน จึงจะบันทึกผลสอบได้', 'warning');
   if (data.exam_result && !(data.student_code || currentApp.student_code)) return Swal.fire('บันทึกผลสอบไม่ได้', 'ผู้สมัครยังไม่มีเลขประจำตัวผู้เข้าสอบ', 'warning');
-  
+
   if (currentApp.status === 'APPROVED') {
     if (data.exam_result === 'RESERVE') {
       if (!Number.isInteger(data.reserve_no) || data.reserve_no < 1) return Swal.fire('ข้อมูลไม่ครบ', 'ผลสอบ "สำรอง" ต้องระบุลำดับสำรองเป็นจำนวนเต็มตั้งแต่ 1', 'warning');
@@ -557,14 +586,14 @@ async function saveApp() {
     if ((data.confirm_status || null) !== (currentApp.confirm_status || null)) data.confirm_at = data.confirm_status ? new Date().toISOString() : null;
     if ((data.exam_result || null) !== (currentApp.exam_result || null)) data.exam_result_at = data.exam_result ? new Date().toISOString() : null;
   }
-  
+
   if (data.student_code && !(await Swal.fire({ title: 'ยืนยันบันทึก?', text: 'บันทึกการแก้ไขข้อมูลใบสมัครนี้', icon: 'question', showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก' })).isConfirmed) return;
-  
-  Swal.fire({ title:'กำลังบันทึก...', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
+
+  Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
   try {
     await App.update(currentApp.app_id, data, user.name);
     Swal.close(); closeAppModal(); await loadAll();
-    Swal.fire({ icon:'success', title:'บันทึกแล้ว', timer:1200, showConfirmButton:false });
+    Swal.fire({ icon: 'success', title: 'บันทึกแล้ว', timer: 1200, showConfirmButton: false });
   } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
 }
 
@@ -600,7 +629,7 @@ async function approveModal(appId) {
   });
   if (!r.isConfirmed) return;
 
-  Swal.fire({ title:'กำลังอนุมัติ...', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
+  Swal.fire({ title: 'กำลังอนุมัติ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
   try {
     for (let i = 0; ; i++) {
       try { await App.updateStatus(appId, 'APPROVED', code, user.name, null, { exam_room: r.value.room || null, exam_seat: r.value.seat || null }); break; }
@@ -610,7 +639,7 @@ async function approveModal(appId) {
       }
     }
     closeAppModal(); await loadAll();
-    Swal.fire({ icon:'success', title:'อนุมัติแล้ว', html:`เลขประจำตัวผู้เข้าสอบ: <b class="text-blue-600">${escH(code)}</b>`, timer:2000, showConfirmButton:false });
+    Swal.fire({ icon: 'success', title: 'อนุมัติแล้ว', html: `เลขประจำตัวผู้เข้าสอบ: <b class="text-blue-600">${escH(code)}</b>`, timer: 2000, showConfirmButton: false });
   } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
 }
 
@@ -627,19 +656,19 @@ async function rejectApp(appId) {
   });
 
   if (!reason) return;
-  
+
   try {
     await App.updateStatus(appId, 'REJECTED', '', user.name, reason);
-    closeAppModal(); 
+    closeAppModal();
     await loadAll();
-    Swal.fire({ icon:'success', title:'บันทึกผลการไม่อนุมัติแล้ว', timer:1500, showConfirmButton:false });
+    Swal.fire({ icon: 'success', title: 'บันทึกผลการไม่อนุมัติแล้ว', timer: 1500, showConfirmButton: false });
   } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
 }
 
 async function removeApp(appId) {
-  const r = await Swal.fire({ title:'ลบใบสมัครถาวร?', icon:'warning', showCancelButton:true, confirmButtonColor:'#e11d48', confirmButtonText:'ลบ', cancelButtonText:'ยกเลิก' });
+  const r = await Swal.fire({ title: 'ลบใบสมัครถาวร?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#e11d48', confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก' });
   if (!r.isConfirmed) return;
-  try { await App.delete(appId, user.name); await loadAll(); } 
+  try { await App.delete(appId, user.name); await loadAll(); }
   catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
 }
 
@@ -722,7 +751,7 @@ async function bulkReserve() {
   const r = await Swal.fire({
     icon: 'question', title: 'บันทึกผลสอบ: สำรอง',
     html: `จำนวน <b>${ok.length}</b> รายการ (เรียงตามเลขประจำตัวผู้เข้าสอบ)` + (skipped ? `<br><span class="text-sm text-amber-600">ข้าม ${skipped} รายการ (ไม่ใช่ ${currentGradeFilter} / ยังไม่อนุมัติ / ไม่มีเลขประจำตัวผู้เข้าสอบ)</span>` : '') +
-          `<br><span class="text-sm">เริ่มที่สำรองลำดับที่</span>`,
+      `<br><span class="text-sm">เริ่มที่สำรองลำดับที่</span>`,
     input: 'number', inputValue: start0, inputAttributes: { min: 1, step: 1 },
     showCancelButton: true, confirmButtonText: 'ยืนยัน', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#d97706',
     preConfirm: v => {
