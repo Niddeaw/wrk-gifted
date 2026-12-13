@@ -94,7 +94,7 @@ function barConfig(grade, color) {
       },
       scales: {
         x: { grid: { display: false }, ticks: { maxRotation: 60, autoSkip: true, font: { size: 11 } } },
-        y: { beginAtZero: true, ticks: { precision: 0, stepSize: 1 }, grid: { color: '#f2f4f7' } }
+        y: { beginAtZero: true, ticks: { precision: 0, stepSize: 1 }, grid: { color: document.documentElement.classList.contains('dark') ? '#374151' : '#f2f4f7' } }
       }
     }
   };
@@ -103,9 +103,10 @@ function barConfig(grade, color) {
 function renderCharts() {
   if (typeof Chart === 'undefined') return;
   Chart.defaults.font.family = "'Anuphan', sans-serif";
-  Chart.defaults.color = '#667085';
+  const isDark = document.documentElement.classList.contains('dark');
+  Chart.defaults.color = isDark ? '#9CA3AF' : '#667085';
 
-  [['M1', 'ม.1', '#465fff'], ['M4', 'ม.4', '#0ba5ec']].forEach(([k, grade, color]) => {
+  [['M1', 'ม.1', Theme.rgb(600)], ['M4', 'ม.4', Theme.rgb(400)]].forEach(([k, grade, color]) => {
     const cfg = barConfig(grade, color);
     document.getElementById('empty' + k).classList.toggle('hidden', cfg.data.labels.length > 0);
     upsertChart('bar' + k, 'chart' + k, cfg);
@@ -116,7 +117,7 @@ function renderCharts() {
   const parts = [
     ['อนุมัติแล้ว ม.1', cnt('ม.1', 'APPROVED'), '#12b76a'],
     ['รอตรวจสอบ ม.1', cnt('ม.1', 'PENDING'), '#f79009'],
-    ['อนุมัติแล้ว ม.4', cnt('ม.4', 'APPROVED'), '#0ba5ec'],
+    ['อนุมัติแล้ว ม.4', cnt('ม.4', 'APPROVED'), Theme.rgb(400)],
     ['รอตรวจสอบ ม.4', cnt('ม.4', 'PENDING'), '#7a5af8'],
   ];
   const total = parts.reduce((n, p) => n + p[1], 0);
@@ -128,24 +129,27 @@ function renderCharts() {
       const { ctx, chartArea: a } = chart;
       const x = (a.left + a.right) / 2, y = (a.top + a.bottom) / 2;
       ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#101828'; ctx.font = "700 26px 'Anuphan', sans-serif"; ctx.fillText(total, x, y - 8);
-      ctx.fillStyle = '#667085'; ctx.font = "400 12px 'Anuphan', sans-serif"; ctx.fillText('รายการ', x, y + 14);
+      ctx.fillStyle = isDark ? '#F3F4F6' : '#101828'; ctx.font = "700 26px 'Anuphan', sans-serif"; ctx.fillText(total, x, y - 8);
+      ctx.fillStyle = isDark ? '#9CA3AF' : '#667085'; ctx.font = "400 12px 'Anuphan', sans-serif"; ctx.fillText('รายการ', x, y + 14);
       ctx.restore();
     }
   };
   upsertChart('status', 'chartStatus', {
     type: 'doughnut',
-    data: { labels: parts.map(p => `${p[0]} (${p[1]})`), datasets: [{ data: parts.map(p => p[1]), backgroundColor: parts.map(p => p[2]), borderWidth: 2, borderColor: '#fff' }] },
+    data: { labels: parts.map(p => `${p[0]} (${p[1]})`), datasets: [{ data: parts.map(p => p[1]), backgroundColor: parts.map(p => p[2]), borderWidth: 2, borderColor: isDark ? '#1F2937' : '#fff' }] },
     options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, boxHeight: 12, padding: 12, font: { size: 12 } } } } },
     plugins: [centerText]
   });
 }
 
+// วาดกราฟใหม่เมื่อผู้ใช้เปลี่ยนสีธีม / โหมดสว่าง-มืด
+window.addEventListener('themechange', () => { if (allData && allData.length) renderCharts(); });
+
 // ฟังก์ชันสลับแท็บ ม.1 / ม.4
 function filterTable(grade) {
   currentGradeFilter = grade;
-  document.getElementById('tab-m1').className = grade === 'ม.1' ? 'px-4 py-1.5 rounded-lg font-medium text-sm bg-[#465fff] text-white transition-colors' : 'px-4 py-1.5 rounded-lg font-medium text-sm bg-[#f2f4f7] text-[#344054] hover:bg-gray-200 transition-colors';
-  document.getElementById('tab-m4').className = grade === 'ม.4' ? 'px-4 py-1.5 rounded-lg font-medium text-sm bg-[#465fff] text-white transition-colors' : 'px-4 py-1.5 rounded-lg font-medium text-sm bg-[#f2f4f7] text-[#344054] hover:bg-gray-200 transition-colors';
+  document.getElementById('tab-m1').className = grade === 'ม.1' ? 'px-4 py-1.5 rounded-lg font-medium text-sm bg-blue-600 text-white transition-colors' : 'px-4 py-1.5 rounded-lg font-medium text-sm bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors';
+  document.getElementById('tab-m4').className = grade === 'ม.4' ? 'px-4 py-1.5 rounded-lg font-medium text-sm bg-blue-600 text-white transition-colors' : 'px-4 py-1.5 rounded-lg font-medium text-sm bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors';
 
   if (dt) dt.clear().rows.add(buildRows()).draw();
 }
@@ -184,13 +188,13 @@ function renderTable() {
     columns: [
       {
         data: null, orderable: false, searchable: false, render: (d, t, row) =>
-          `<input type="checkbox" class="row-chk w-4 h-4 accent-[#465fff] cursor-pointer" data-id="${row.app_id}" ${selected.has(row.app_id) ? 'checked' : ''}>`
+          `<input type="checkbox" class="row-chk w-4 h-4 accent-blue-600 cursor-pointer" data-id="${row.app_id}" ${selected.has(row.app_id) ? 'checked' : ''}>`
       },
       { data: 'student_code', render: d => d !== '-' ? `<span class="font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">${d}</span>` : '<span class="text-gray-400">-</span>' },
       { data: 'citizen_id' },
       {
         data: 'full_name', render: (d, t, row) => t !== 'display' ? d :
-          `<span class="font-medium text-[#101828]">${escT(d)}</span>`
+          `<span class="font-medium text-gray-900">${escT(d)}</span>`
       },
       // { data: 'zone_type' },
       { data: 'created_at', render: d => `<span class="text-xs text-gray-500">${Utils.formatThaiDate(d)}</span>` },
@@ -271,7 +275,7 @@ function renderTable() {
   new Btn(dt, {
     buttons: [
       { extend: 'excelHtml5', text: '<i class="fa-solid fa-file-excel"></i> Excel', exportOptions: exp, className: 'bg-emerald-600 hover:bg-emerald-700 text-white px-4 h-10 rounded-lg text-sm font-medium' },
-      { extend: 'print', text: '<i class="fa-solid fa-print"></i> พิมพ์', exportOptions: exp, className: 'bg-white border border-[#d0d5dd] hover:bg-gray-50 text-[#344054] px-4 h-10 rounded-lg text-sm font-medium' }
+      { extend: 'print', text: '<i class="fa-solid fa-print"></i> พิมพ์', exportOptions: exp, className: 'bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 h-10 rounded-lg text-sm font-medium' }
     ]
   });
   dt.buttons().container().appendTo('#exportBox');
@@ -850,7 +854,7 @@ async function handleImportFile(input) {
     const r = await Swal.fire({
       icon: total ? 'question' : 'warning', title: 'ตรวจสอบก่อนนำเข้าผลสอบ',
       html: `<div class="text-left">
-          <p>จะบันทึก <b class="text-[#465fff]">${total}</b> รายการ &nbsp;→&nbsp; <span class="text-emerald-600 font-bold">ผ่าน ${groups.PASS.length}</span> / <span class="text-rose-600 font-bold">ไม่ผ่าน ${groups.FAIL.length}</span> / <span class="text-amber-600 font-bold">สำรอง ${groups.RESERVE.length}</span></p>
+          <p>จะบันทึก <b class="text-blue-600">${total}</b> รายการ &nbsp;→&nbsp; <span class="text-emerald-600 font-bold">ผ่าน ${groups.PASS.length}</span> / <span class="text-rose-600 font-bold">ไม่ผ่าน ${groups.FAIL.length}</span> / <span class="text-amber-600 font-bold">สำรอง ${groups.RESERVE.length}</span></p>
           ${blank ? `<p class="text-xs text-gray-500">ข้าม ${blank} แถวที่ไม่ได้กรอกผลสอบ</p>` : ''}</div>` +
         list('ไม่พบในระบบ', bad.notFound, 'text-rose-600') + list('บันทึกไม่ได้ (ยังไม่อนุมัติ/ไม่มีเลขประจำตัวผู้เข้าสอบ)', bad.notEligible, 'text-amber-600') +
         list('ค่าผลสอบไม่ถูกต้อง (ใช้ ผ่าน / ไม่ผ่าน / สำรองลำดับที่ N)', bad.invalid, 'text-rose-600') + list('ซ้ำในไฟล์ (ใช้แถวแรก)', bad.dup, 'text-amber-600'),

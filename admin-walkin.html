@@ -6,9 +6,11 @@
   <title>เพิ่มผู้สมัคร (Walk-in) | โรงเรียนวัดไร่ขิงวิทยา</title>
   <link rel="icon" type="image/png" href="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }
-  </script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
+  <script>window.THEME_CONFIG = { default: 'blue', storageKey: 'wrk_theme_color', sidebarKey: 'wrk_sidebar_collapsed' }</script>
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/app-theme.css">
   <link rel="stylesheet" href="assets/css/admin-ui.css">
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
@@ -19,19 +21,19 @@
 
   <style>
     body { font-family: 'Anuphan', sans-serif; }
-    input[type=checkbox], input[type=radio] { accent-color: #465fff; }
+    input[type=checkbox], input[type=radio] { accent-color: rgb(var(--p-600)); }
     .ta-input { width: 100%; height: 44px; border: 1px solid #d0d5dd; border-radius: 8px; padding: 0 1rem; background: #fff; font-size: .875rem; color: #101828; outline: none; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); transition: border-color .15s, box-shadow .15s; }
     .ta-input::placeholder { color: #98a2b3; }
-    .ta-input:focus { border-color: #a3b3ff; box-shadow: 0 0 0 4px rgba(70, 95, 255, .12); }
+    .ta-input:focus { border-color: rgb(var(--p-300)); box-shadow: 0 0 0 4px rgb(var(--p-600) / .12); }
     .ta-input[readonly] { background: #f9fafb; }
     select.ta-input { appearance: none; padding-right: 2.5rem; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23667085' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 1rem center; }
     .ta-label { display: block; font-size: .875rem; font-weight: 500; color: #344054; margin-bottom: .375rem; }
     .ts-wrapper .ts-control { min-height: 44px; border: 1px solid #d0d5dd; border-radius: 8px; padding: 0 1rem; font-size: .875rem; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); align-items: center; }
-    .ts-wrapper.focus .ts-control { border-color: #a3b3ff; box-shadow: 0 0 0 4px rgba(70, 95, 255, .12); }
+    .ts-wrapper.focus .ts-control { border-color: rgb(var(--p-300)); box-shadow: 0 0 0 4px rgb(var(--p-600) / .12); }
     .ts-dropdown { border-radius: 8px; border-color: #e4e7ec; box-shadow: 0 8px 24px rgba(16, 24, 40, .1); }
     .form-section { background: #fff; border: 1px solid #e4e7ec; border-radius: 16px; margin-bottom: 24px; }
     .form-section h6 { font-weight: 500; color: #1d2939; font-size: 1rem; margin: 0; display: flex; align-items: center; gap: 8px; }
-    .form-section h6 i { color: #465fff !important; }
+    .form-section h6 i { color: rgb(var(--p-600)) !important; }
     .form-section>h6:first-child, .form-section>div.flex:first-child { padding: 18px 24px; margin: 0 !important; border-bottom: 1px solid #e4e7ec; }
     .form-section>h6:first-child+*, .form-section>div.flex:first-child+* { margin-top: 24px; }
     .form-section>*:not(:first-child) { margin-left: 24px; margin-right: 24px; }
@@ -40,54 +42,42 @@
   </style>
 </head>
 
-<body class="bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200 transition-colors duration-300">
-  <div class="flex h-screen overflow-hidden">
+<body class="min-h-screen">
+  <div class="flex min-h-screen">
     
     <!-- Sidebar -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transition-transform duration-300 transform -translate-x-full lg:translate-x-0 flex flex-col">
-      <div class="flex items-center justify-center h-20 border-b border-gray-100 dark:border-gray-700 px-4 shrink-0">
-        <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" alt="Logo" class="h-10 shrink-0">
-        <span class="text-xl font-bold text-blue-700 dark:text-blue-400 ml-3 whitespace-nowrap overflow-hidden transition-all duration-300">วัดไร่ขิงวิทยา</span>
-      </div>
-      <div class="flex-1 px-3 py-6 space-y-2 overflow-y-auto overflow-x-hidden">
-        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 px-3 transition-opacity">เมนูหลัก</p>
-        <a href="admin.html" class="flex items-center gap-3 px-3 py-3 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl font-medium transition-colors" title="แดชบอร์ด">
-          <i class="fa-solid fa-gauge w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">แดชบอร์ด</span>
-        </a>
-        <a href="admin-walkin.html" class="flex items-center gap-3 px-3 py-3 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-xl font-semibold transition-colors" title="เพิ่มผู้สมัคร (Walk-in)">
-          <i class="fa-solid fa-user-plus w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">เพิ่มผู้สมัคร (Walk-in)</span>
-        </a>
-        <a data-super-only href="admin-staff.html" class="flex items-center gap-3 px-3 py-3 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl font-medium transition-colors" title="จัดการเจ้าหน้าที่">
-          <i class="fa-solid fa-users-gear w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">จัดการเจ้าหน้าที่</span>
-        </a>
-        <a data-super-only href="admin-settings.html" class="flex items-center gap-3 px-3 py-3 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl font-medium transition-colors" title="ตั้งค่าระบบ">
-          <i class="fa-solid fa-sliders w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">ตั้งค่าระบบ</span>
-        </a>
-        <a data-super-only href="admin-logs.html" class="flex items-center gap-3 px-3 py-3 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl font-medium transition-colors" title="บันทึกการใช้งาน">
-          <i class="fa-solid fa-clipboard-list w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">บันทึกการใช้งาน</span>
-        </a>
-      </div>
-    </aside>
+    <aside id="sidebar" class="tk-sidebar sidebar-gradient p-4 gap-2">
+    <div class="flex items-center gap-3 px-1 py-3 border-b border-white/20 mb-2 whitespace-nowrap shrink-0">
+      <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" alt="Logo" class="logo-chip bg-white h-10 w-10 object-contain rounded-xl p-1 shrink-0">
+      <span class="sidebar-label text-lg font-bold">วัดไร่ขิงวิทยา</span>
+    </div>
+    <p class="sidebar-label text-xs font-bold uppercase tracking-wider text-white/60 px-3 mt-2 mb-1">เมนูหลัก</p>
+    <a href="admin.html" class="sidebar-item" title="แดชบอร์ด"><i class="fa-solid fa-gauge w-6 text-center shrink-0"></i><span class="sidebar-label whitespace-nowrap">แดชบอร์ด</span></a>
+    <a href="admin-walkin.html" class="sidebar-item active" title="เพิ่มผู้สมัคร (Walk-in)"><i class="fa-solid fa-user-plus w-6 text-center shrink-0"></i><span class="sidebar-label whitespace-nowrap">เพิ่มผู้สมัคร (Walk-in)</span></a>
+    <a data-super-only href="admin-staff.html" class="sidebar-item" title="จัดการเจ้าหน้าที่"><i class="fa-solid fa-users-gear w-6 text-center shrink-0"></i><span class="sidebar-label whitespace-nowrap">จัดการเจ้าหน้าที่</span></a>
+    <a data-super-only href="admin-settings.html" class="sidebar-item" title="ตั้งค่าระบบ"><i class="fa-solid fa-sliders w-6 text-center shrink-0"></i><span class="sidebar-label whitespace-nowrap">ตั้งค่าระบบ</span></a>
+    <a data-super-only href="admin-logs.html" class="sidebar-item" title="บันทึกการใช้งาน"><i class="fa-solid fa-clipboard-list w-6 text-center shrink-0"></i><span class="sidebar-label whitespace-nowrap">บันทึกการใช้งาน</span></a>
+  </aside>
 
     <!-- Main Content -->
-    <div class="flex flex-col flex-1 w-full lg:ml-64 transition-all duration-300">
-      <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 h-20 flex items-center justify-between px-6 sticky top-0 z-30 transition-colors">
+    <div id="mainContent" class="tk-main flex flex-col">
+      <header class="navbar-hero-bg border-b border-blue-200/80 dark:border-gray-700 h-20 flex items-center justify-between px-4 md:px-6 sticky top-0 z-30">
         <div class="flex items-center gap-4">
-          <button onclick="toggleSidebar()" class="lg:hidden text-gray-500 hover:text-blue-600 dark:text-gray-400 text-xl"><i class="fa-solid fa-bars"></i></button>
-          <h1 class="text-xl font-bold text-gray-800 dark:text-white hidden sm:block">เพิ่มผู้สมัคร (Walk-in)</h1>
+          <button type="button" data-sidebar-toggle class="tk-sb-toggle" aria-label="ย่อ/ขยายเมนู"><i class="fa-solid fa-bars"></i></button>
+          <h1 class="text-xl font-bold title-navy hidden sm:block">เพิ่มผู้สมัคร (Walk-in)</h1>
         </div>
         <div class="flex items-center gap-4">
           <div class="text-right hidden sm:block">
             <p class="text-sm font-bold text-gray-800 dark:text-white" id="adminName">-</p>
-            <p class="text-xs text-[#465fff] dark:text-blue-400 font-medium" id="adminRole">ผู้ดูแลระบบ</p>
+            <p class="text-xs text-blue-600 dark:text-blue-400 font-medium" id="adminRole">ผู้ดูแลระบบ</p>
           </div>
           <button onclick="Auth.changePasswordDialog()" class="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 flex items-center justify-center transition-colors" title="เปลี่ยนรหัสผ่าน"><i class="fa-solid fa-key"></i></button>
           <button onclick="Auth.logout()" class="w-10 h-10 rounded-full bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 flex items-center justify-center transition-colors" title="ออกจากระบบ"><i class="fa-solid fa-power-off"></i></button>
         </div>
       </header>
 
-      <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 dark:bg-gray-900 p-4 md:p-6 transition-colors">
-        <div class="max-w-5xl mx-auto">
+      <main class="tk-content flex-1 min-w-0 overflow-x-hidden">
+        <div>
           <form id="walkinForm" autocomplete="off">
             <!-- 1. ข้อมูลการสมัคร -->
             <div class="form-section">
@@ -196,7 +186,7 @@
                 </div>
               </div>
 
-              <label class="ta-label !text-[#3641f5] dark:!text-blue-400"><i class="fa-solid fa-star"></i> ผลการเรียนเฉลี่ย (ไม่เกิน 4.00)</label>
+              <label class="ta-label !text-blue-700 dark:!text-blue-400"><i class="fa-solid fa-star"></i> ผลการเรียนเฉลี่ย (ไม่เกิน 4.00)</label>
               <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
                 <div><label class="ta-label">GPA รวม <span class="text-rose-500">*</span></label><input type="number" step="0.01" min="0" max="4" name="gpa_total" required class="ta-input"></div>
                 <div><label class="ta-label">คณิตศาสตร์ <span class="text-rose-500">*</span></label><input type="number" step="0.01" min="0" max="4" name="gpa_math" required class="ta-input"></div>
@@ -264,7 +254,7 @@
               <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 
                 <!-- รูปนักเรียน -->
-                <div class="bg-white dark:bg-gray-800 border border-[#e4e7ec] dark:border-gray-700 rounded-xl p-4 flex flex-col">
+                <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4 flex flex-col">
                   <p class="font-bold text-gray-700 dark:text-gray-200 mb-1"><i class="fa-solid fa-user text-blue-500 mr-1"></i> 1. รูปนักเรียน</p>
                   <p class="text-xs text-gray-500 mb-3">รูปถ่ายหน้าตรง สวมชุดนักเรียน/สุภาพ</p>
                   <div class="flex-1 min-h-[150px] border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl flex items-center justify-center overflow-hidden bg-gray-50 dark:bg-gray-900 relative">
@@ -284,7 +274,7 @@
                 </div>
 
                 <!-- บัตรประชาชน -->
-                <div class="bg-white dark:bg-gray-800 border border-[#e4e7ec] dark:border-gray-700 rounded-xl p-4 flex flex-col">
+                <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4 flex flex-col">
                   <p class="font-bold text-gray-700 dark:text-gray-200 mb-1"><i class="fa-solid fa-id-card text-blue-500 mr-1"></i> 2. รูปบัตรประชาชน</p>
                   <p class="text-xs text-gray-500 mb-3">บัตรประชาชนนักเรียน (หรือสูติบัตร)</p>
                   <div class="flex-1 min-h-[150px] border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl flex items-center justify-center overflow-hidden bg-gray-50 dark:bg-gray-900 relative">
@@ -304,7 +294,7 @@
                 </div>
 
                 <!-- ผลการเรียน -->
-                <div class="bg-white dark:bg-gray-800 border border-[#e4e7ec] dark:border-gray-700 rounded-xl p-4 flex flex-col">
+                <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4 flex flex-col">
                   <p class="font-bold text-gray-700 dark:text-gray-200 mb-1"><i class="fa-solid fa-file-lines text-blue-500 mr-1"></i> 3. รูปใบรับรองผลการเรียน</p>
                   <p class="text-xs text-gray-500 mb-3">ใบรับรองการเรียน (ปพ.1)</p>
                   <div class="flex-1 min-h-[150px] border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl flex items-center justify-center overflow-hidden bg-gray-50 dark:bg-gray-900 relative">
@@ -340,7 +330,7 @@
 
               <div class="bg-white dark:bg-gray-900 p-4 rounded-xl border border-blue-200 dark:border-blue-800 transition-colors">
                 <label class="ta-label"><i class="fa-solid fa-key mr-1"></i> เลขประจำตัวผู้เข้าสอบ <span class="text-xs font-normal text-gray-500">(ออกอัตโนมัติตามระดับชั้น)</span></label>
-                <div id="codePreview" class="bg-[#465fff]/10 text-[#465fff] px-5 h-14 inline-flex items-center rounded-lg font-semibold text-2xl">เลือกระดับชั้นก่อน</div>
+                <div id="codePreview" class="bg-blue-600/10 text-blue-600 px-5 h-14 inline-flex items-center rounded-lg font-semibold text-2xl">เลือกระดับชั้นก่อน</div>
               </div>
             </div>
 
@@ -350,8 +340,8 @@
             </div>
 
             <div class="flex justify-end gap-3 pb-10">
-              <a href="admin.html" class="h-11 px-6 inline-flex items-center bg-white dark:bg-gray-800 border border-[#d0d5dd] dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg font-medium text-[#344054] dark:text-gray-200 transition-colors">ยกเลิก</a>
-              <button type="submit" class="h-11 px-8 bg-[#465fff] hover:bg-[#3641f5] text-white font-medium rounded-lg transition-colors">บันทึกและอนุมัติ</button>
+              <a href="admin.html" class="h-11 px-6 inline-flex items-center bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg font-medium text-gray-700 dark:text-gray-200 transition-colors">ยกเลิก</a>
+              <button type="submit" class="h-11 px-8 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors">บันทึกและอนุมัติ</button>
             </div>
           </form>
         </div>
@@ -545,7 +535,7 @@
           await Utils.logAction('เพิ่มผู้สมัคร (Walk-in)', user.name, `สร้างใบสมัคร: ${payload.student_code}`);
           Swal.fire({
             icon: 'success', title: 'บันทึกสำเร็จ!', html: `<p class="mt-2 text-gray-600 dark:text-gray-400">เลขผู้เข้าสอบ: <b class="text-blue-600 text-xl">${payload.student_code}</b></p>`,
-            showCancelButton: true, confirmButtonText: 'เพิ่มคนต่อไป', cancelButtonText: 'กลับ Dashboard', confirmButtonColor: '#2563eb', cancelButtonColor: '#64748b'
+            showCancelButton: true, confirmButtonText: 'เพิ่มคนต่อไป', cancelButtonText: 'กลับ Dashboard', cancelButtonColor: '#64748b'
           }).then(r => r.isConfirmed ? window.location.reload() : window.location.href = 'admin.html');
         } catch (err) { Swal.fire('ผิดพลาด', err.message, 'error'); }
       };
@@ -553,6 +543,5 @@
   </script>
   
   <!-- โหลด UI กลาง (ต้องอยู่ท้ายสุด) -->
-  <script src="assets/js/admin-ui.js"></script>
 </body>
 </html>

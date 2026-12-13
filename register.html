@@ -6,7 +6,11 @@
   <title>ลงทะเบียน ม.1 และ ม.4 | โรงเรียนวัดไร่ขิงวิทยา</title>
   <link rel="icon" type="image/png" href="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
+  <script>window.THEME_CONFIG = { default: 'blue', storageKey: 'wrk_theme_color', sidebarKey: 'wrk_sidebar_collapsed' }</script>
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/app-theme.css">
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   
@@ -16,22 +20,22 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   
   <style>
-    body { font-family: 'Anuphan', sans-serif; background:#f9fafb; color:#101828; }
-    input[type=checkbox], input[type=radio] { accent-color:#465fff; }
+    body { font-family: 'Anuphan', sans-serif;  }
+    input[type=checkbox], input[type=radio] { accent-color:rgb(var(--p-600)); }
     .ta-input { width:100%; height:44px; border:1px solid #d0d5dd; border-radius:8px; padding:0 1rem; background:#fff; font-size:.875rem; color:#101828; outline:none; box-shadow:0 1px 2px rgba(16,24,40,.05); transition:border-color .15s, box-shadow .15s; }
     .ta-input::placeholder { color:#98a2b3; }
-    .ta-input:focus { border-color:#a3b3ff; box-shadow:0 0 0 4px rgba(70,95,255,.12); }
+    .ta-input:focus { border-color:rgb(var(--p-300)); box-shadow:0 0 0 4px rgb(var(--p-600) / .12); }
     .ta-input[readonly] { background:#f9fafb; }
     select.ta-input { appearance:none; padding-right:2.5rem; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23667085' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 1rem center; }
     .ta-label { display:block; font-size:.875rem; font-weight:500; color:#344054; margin-bottom:.375rem; }
     
     .ts-wrapper .ts-control { min-height:44px; border:1px solid #d0d5dd; border-radius:8px; padding:0 1rem; font-size:.875rem; box-shadow:0 1px 2px rgba(16,24,40,.05); align-items:center; }
-    .ts-wrapper.focus .ts-control { border-color:#a3b3ff; box-shadow:0 0 0 4px rgba(70,95,255,.12); }
+    .ts-wrapper.focus .ts-control { border-color:rgb(var(--p-300)); box-shadow:0 0 0 4px rgb(var(--p-600) / .12); }
     .ts-dropdown { border-radius:8px; border-color:#e4e7ec; box-shadow:0 8px 24px rgba(16,24,40,.1); }
     
     .form-section { background:#fff; border:1px solid #e4e7ec; border-radius:16px; margin-bottom:24px; }
     .form-section h6 { font-weight:500; color:#1d2939; font-size:1rem; margin:0; display:flex; align-items:center; gap:8px; }
-    .form-section h6 i { color:#465fff !important; }
+    .form-section h6 i { color:rgb(var(--p-600)) !important; }
     .form-section > h6:first-child, .form-section > div.flex:first-child { padding:18px 24px; margin:0 !important; border-bottom:1px solid #e4e7ec; }
     .form-section > h6:first-child + *, .form-section > div.flex:first-child + * { margin-top:24px; }
     .form-section > *:not(:first-child) { margin-left:24px; margin-right:24px; }
@@ -39,14 +43,14 @@
     .swal2-container { backdrop-filter: blur(4px); }
   </style>
 </head>
-<body class="bg-gray-50 min-h-screen text-gray-800 py-8 px-4">
+<body class="min-h-screen py-8 px-4">
 
   <div class="max-w-5xl mx-auto">
-    <div class="bg-white rounded-2xl border border-[#e4e7ec] p-6 md:p-8 mb-6 text-center relative">
+    <div class="glass-card rounded-2xl p-6 md:p-8 mb-6 text-center relative">
       <div class="relative z-10">
         <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" alt="Logo" class="w-16 h-16 mx-auto mb-3 object-contain">
-        <h1 id="pageTitle" class="text-2xl font-semibold text-[#101828] mb-1">ใบสมัครเข้าศึกษาต่อ โรงเรียนวัดไร่ขิงวิทยา</h1>
-        <p class="text-[#667085]">ชั้นมัธยมศึกษาปีที่ 1 และ 4 (ห้องเรียนพิเศษ) | ปีการศึกษา 2570</p>
+        <h1 id="pageTitle" class="text-2xl font-semibold text-gray-900 mb-1">ใบสมัครเข้าศึกษาต่อ โรงเรียนวัดไร่ขิงวิทยา</h1>
+        <p class="text-gray-500">ชั้นมัธยมศึกษาปีที่ 1 และ 4 (ห้องเรียนพิเศษ) | ปีการศึกษา 2570</p>
       </div>
     </div>
 
@@ -159,7 +163,7 @@
           </div>
         </div>
         
-        <label class="ta-label !text-[#3641f5]"><i class="fa-solid fa-star"></i> ผลการเรียนเฉลี่ย</label>
+        <label class="ta-label !text-blue-700"><i class="fa-solid fa-star"></i> ผลการเรียนเฉลี่ย</label>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
           <div><label class="ta-label">GPA รวม <span class="text-rose-500">*</span></label><input type="number" step="0.01" min="0" max="4" name="gpa_total" required class="ta-input"></div>
           <div><label class="ta-label">คณิตศาสตร์ <span class="text-rose-500">*</span></label><input type="number" step="0.01" min="0" max="4" name="gpa_math" required class="ta-input"></div>
@@ -230,7 +234,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           
           <!-- รูปนักเรียน -->
-          <div class="bg-white border border-[#e4e7ec] rounded-xl p-4 flex flex-col">
+          <div class="bg-white border border-gray-200 rounded-xl p-4 flex flex-col">
             <p class="font-bold text-gray-700 mb-1"><i class="fa-solid fa-user text-blue-500 mr-1"></i> 1. รูปนักเรียน <span class="text-rose-500">*</span></p>
             <p class="text-xs text-gray-500 mb-3">รูปถ่ายหน้าตรง สวมชุดนักเรียน/สุภาพ</p>
             <div class="flex-1 min-h-[150px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center overflow-hidden bg-gray-50 relative">
@@ -251,7 +255,7 @@
           </div>
 
           <!-- บัตรประชาชน -->
-          <div class="bg-white border border-[#e4e7ec] rounded-xl p-4 flex flex-col">
+          <div class="bg-white border border-gray-200 rounded-xl p-4 flex flex-col">
             <p class="font-bold text-gray-700 mb-1"><i class="fa-solid fa-id-card text-blue-500 mr-1"></i> 2. รูปบัตรประชาชน <span class="text-rose-500">*</span></p>
             <p class="text-xs text-gray-500 mb-3">บัตรประชาชนนักเรียน (หรือสูติบัตร)</p>
             <div class="flex-1 min-h-[150px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center overflow-hidden bg-gray-50 relative">
@@ -272,7 +276,7 @@
           </div>
 
           <!-- ใบรับรองผลการเรียน -->
-          <div class="bg-white border border-[#e4e7ec] rounded-xl p-4 flex flex-col">
+          <div class="bg-white border border-gray-200 rounded-xl p-4 flex flex-col">
             <p class="font-bold text-gray-700 mb-1"><i class="fa-solid fa-file-lines text-blue-500 mr-1"></i> 3. รูปใบรับรองผลการเรียน <span class="text-rose-500">*</span></p>
             <p class="text-xs text-gray-500 mb-3">ใบรับรองการเรียน (ปพ.1)</p>
             <div class="flex-1 min-h-[150px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center overflow-hidden bg-gray-50 relative">
@@ -296,10 +300,10 @@
       </div>
 
       <div class="mt-2 mb-10 flex justify-end gap-3">
-        <a id="backLink" href="index.html" class="h-11 px-6 inline-flex items-center bg-white border border-[#d0d5dd] hover:bg-gray-50 text-[#344054] font-medium rounded-lg">
+        <a id="backLink" href="index.html" class="h-11 px-6 inline-flex items-center bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium rounded-lg">
           <i class="fa-solid fa-arrow-left mr-2"></i>กลับ
         </a>
-        <button type="submit" class="h-11 px-8 bg-[#465fff] hover:bg-[#3641f5] text-white font-medium rounded-lg">
+        <button type="submit" class="h-11 px-8 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg">
           <i class="fa-solid fa-paper-plane mr-2"></i><span id="submitLabel">ส่งใบสมัคร</span>
         </button>
       </div>
@@ -509,7 +513,7 @@
     // แจ้งผลเมื่ออัปโหลดล้มเหลว / ผู้ใช้กดยกเลิก
     function uploadFail(err) {
       if (err && err.code === 'UPLOAD_CANCELED') {
-        return Swal.fire({ icon: 'info', title: 'ยกเลิกการอัปโหลดแล้ว', text: 'ใบสมัครยังไม่ถูกบันทึก ข้อมูลในฟอร์มยังอยู่ครบ สามารถกดส่งใหม่ได้', confirmButtonColor: '#465fff' });
+        return Swal.fire({ icon: 'info', title: 'ยกเลิกการอัปโหลดแล้ว', text: 'ใบสมัครยังไม่ถูกบันทึก ข้อมูลในฟอร์มยังอยู่ครบ สามารถกดส่งใหม่ได้', });
       }
       Swal.fire('ผิดพลาด', (err && err.message) || String(err), 'error');
     }
@@ -555,7 +559,7 @@
           }
           const ctl = (files.photo || files.id_card || files.transcript) ? UploadUI.open('กำลังอัปโหลดเอกสาร') : null;
           await App.updateOwn(editApp.app_id, formData, files, gas, msg => { if (ctl) ctl.status(msg); else Swal.update({ title: msg }); }, ctl);
-          await Swal.fire({ icon:'success', title:'บันทึกการแก้ไขแล้ว', confirmButtonText:'กลับหน้าติดตามสถานะ', confirmButtonColor:'#2563eb' });
+          await Swal.fire({ icon:'success', title:'บันทึกการแก้ไขแล้ว', confirmButtonText:'กลับหน้าติดตามสถานะ', });
           window.location.href = 'dashboard.html';
         } catch (err) {
           uploadFail(err);
@@ -586,8 +590,7 @@
         await Swal.fire({
           icon:'success', title:'ส่งใบสมัครสำเร็จ!',
           html:`<p class="text-gray-600 mt-2">รหัสใบสมัครของคุณคือ</p><p class="text-3xl font-bold text-blue-600 my-3">${result.app_id}</p>`,
-          confirmButtonText:'ไปหน้าติดตามสถานะ', confirmButtonColor: '#2563eb'
-        }).then(() => window.location.href = 'dashboard.html');
+          confirmButtonText:'ไปหน้าติดตามสถานะ', }).then(() => window.location.href = 'dashboard.html');
       } catch (err) {
         uploadFail(err);
       }

@@ -1,0 +1,88 @@
+/* app-theme.css — ส่วนเสริมของระบบรับสมัครนักเรียน ที่ทำงานร่วมกับ theme.css
+   1) Dark mode สำหรับคลาส Tailwind ที่เขียนไว้โดยไม่มี dark: (หน้า index / register / dashboard / print ฯลฯ)
+   2) Dark mode + สีธีม ของ SweetAlert2, Tom Select, Flatpickr, Thailand.js, ช่องกรอก .ta-input
+   ทุกสีอ้างอิง --p-* ที่ theme.js ตั้งให้ตามสีที่ผู้ใช้เลือก */
+
+/* ---------- 1) Dark compat ---------- */
+.dark .bg-white { background-color: #1F2937; }
+.dark .bg-gray-50, .dark .bg-slate-50 { background-color: rgba(55,65,81,.35); }
+.dark .bg-gray-100, .dark .bg-slate-100, .dark .bg-gray-200 { background-color: #374151; }
+.dark .hover\:bg-gray-50:hover, .dark .hover\:bg-gray-100:hover { background-color: #374151; }
+.dark .hover\:bg-gray-200:hover, .dark .hover\:bg-gray-300:hover { background-color: #4B5563; }
+
+.dark .text-gray-900, .dark .text-gray-800, .dark .text-slate-800, .dark .text-slate-900 { color: #F3F4F6; }
+.dark .text-gray-700, .dark .text-gray-600, .dark .text-slate-700, .dark .text-slate-600 { color: #D1D5DB; }
+.dark .text-gray-500, .dark .text-gray-400, .dark .text-slate-500, .dark .text-slate-400 { color: #9CA3AF; }
+
+.dark .border-gray-100, .dark .border-gray-200, .dark .border-slate-100, .dark .border-slate-200 { border-color: #374151; }
+.dark .border-gray-300 { border-color: #4B5563; }
+.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) { border-color: #374151; }
+
+/* สีสื่อความหมาย (สำเร็จ/ผิดพลาด/รอ) */
+.dark .bg-emerald-50 { background-color: rgba(16,185,129,.12); }
+.dark .bg-rose-50, .dark .bg-red-50 { background-color: rgba(244,63,94,.12); }
+.dark .bg-amber-50 { background-color: rgba(245,158,11,.12); }
+.dark .text-emerald-600, .dark .text-emerald-700 { color: #34D399; }
+.dark .text-rose-600, .dark .text-rose-700, .dark .text-red-600 { color: #FB7185; }
+.dark .text-amber-600, .dark .text-amber-700 { color: #FBBF24; }
+.dark .border-emerald-100, .dark .border-emerald-200, .dark .border-emerald-300 { border-color: rgba(16,185,129,.35); }
+.dark .border-rose-100, .dark .border-rose-200, .dark .border-rose-300 { border-color: rgba(244,63,94,.35); }
+.dark .border-amber-100, .dark .border-amber-200, .dark .border-amber-300 { border-color: rgba(245,158,11,.35); }
+
+/* สีธีม (blue = สีที่ผู้ใช้เลือก) */
+.dark .bg-blue-50 { background-color: rgb(var(--p-900) / .35); }
+.dark .bg-blue-100 { background-color: rgb(var(--p-900) / .55); }
+.dark .text-blue-600, .dark .text-blue-700, .dark .text-blue-800 { color: rgb(var(--p-300)); }
+.dark .border-blue-100, .dark .border-blue-200 { border-color: rgb(var(--p-800)); }
+
+/* ป้ายโลโก้พื้นขาว (คงสีขาวทั้งโหมดสว่าง/มืด) */
+.logo-chip, .dark .bg-white.logo-chip { background-color: #fff; }
+
+/* ---------- 2) ช่องกรอก (.ta-input) / กล่องฟอร์ม ---------- */
+.ta-input:focus { border-color: rgb(var(--p-400)); box-shadow: 0 0 0 4px rgb(var(--p-600) / .12); }
+.dark .ta-input { background: #111827; border-color: #374151; color: #f3f4f6; }
+.dark .ta-input:focus { border-color: rgb(var(--p-500)); box-shadow: 0 0 0 4px rgb(var(--p-500) / .2); }
+.dark .ta-input::placeholder { color: #6b7280; }
+.dark .ta-input[readonly] { background: #1f2937; }
+.dark select.ta-input { background: #111827 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23667085' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 1rem center; }
+.dark .ta-label { color: #D1D5DB; }
+.dark .form-section { background: #1f2937; border-color: #374151; }
+.dark .form-section h6 { color: #e5e7eb; }
+.dark .form-section > h6:first-child, .dark .form-section > div.flex:first-child { border-bottom-color: #374151; }
+
+/* ---------- Tom Select ---------- */
+.ts-wrapper.focus .ts-control { border-color: rgb(var(--p-400)); box-shadow: 0 0 0 4px rgb(var(--p-600) / .12); }
+.ts-dropdown .active { background: rgb(var(--p-50)); color: rgb(var(--p-900)); }
+.dark .ts-wrapper .ts-control { background: #111827; border-color: #374151; color: #f3f4f6; }
+.dark .ts-wrapper .ts-control input { color: #f3f4f6; }
+.dark .ts-wrapper.focus .ts-control { border-color: rgb(var(--p-500)); box-shadow: 0 0 0 2px rgb(var(--p-500) / .3); }
+.dark .ts-dropdown { background: #1f2937; border-color: #374151; color: #f3f4f6; }
+.dark .ts-dropdown .option:hover, .dark .ts-dropdown .active { background: #374151; color: #fff; }
+
+/* ---------- Flatpickr ---------- */
+.flatpickr-day.selected, .flatpickr-day.selected:hover, .flatpickr-day.startRange, .flatpickr-day.endRange { background: rgb(var(--p-600)); border-color: rgb(var(--p-600)); }
+.flatpickr-day.today { border-color: rgb(var(--p-500)); }
+.dark .flatpickr-calendar { background: #1f2937; border-color: #374151; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.dark .flatpickr-calendar.arrowTop:before, .dark .flatpickr-calendar.arrowTop:after { border-bottom-color: #1f2937; }
+.dark .flatpickr-months .flatpickr-month, .dark .flatpickr-current-month .flatpickr-monthDropdown-months,
+.dark .flatpickr-current-month input.cur-year, .dark span.flatpickr-weekday { background: transparent; color: #e5e7eb; fill: #e5e7eb; }
+.dark .flatpickr-day { color: #e5e7eb; }
+.dark .flatpickr-day:hover { background: #374151; border-color: #374151; }
+.dark .flatpickr-day.prevMonthDay, .dark .flatpickr-day.nextMonthDay, .dark .flatpickr-day.flatpickr-disabled { color: #6b7280; }
+.dark .flatpickr-months .flatpickr-prev-month svg, .dark .flatpickr-months .flatpickr-next-month svg { fill: #e5e7eb; }
+
+/* ---------- Thailand.js (typeahead) ---------- */
+.tt-menu { border-radius: .5rem; overflow: hidden; }
+.tt-suggestion:hover, .tt-suggestion.tt-cursor { background: rgb(var(--p-50)) !important; color: rgb(var(--p-900)) !important; }
+.dark .tt-menu { background: #1f2937 !important; border-color: #374151 !important; color: #f3f4f6; }
+.dark .tt-suggestion { color: #e5e7eb; }
+.dark .tt-suggestion:hover, .dark .tt-suggestion.tt-cursor { background: #374151 !important; color: #fff !important; }
+
+/* ---------- SweetAlert2 ---------- */
+.swal2-container { backdrop-filter: blur(4px); }
+.swal2-popup { font-family: 'Anuphan', sans-serif; }
+.dark .swal2-popup { background: #1f2937; color: #f3f4f6; }
+.dark .swal2-title { color: #f3f4f6; }
+.dark .swal2-html-container { color: #d1d5db; }
+.dark .swal2-input, .dark .swal2-textarea, .dark .swal2-select { background: #111827; color: #f3f4f6; border-color: #374151; }
+.swal2-input:focus, .swal2-textarea:focus { border-color: rgb(var(--p-500)) !important; box-shadow: 0 0 0 3px rgb(var(--p-500) / .2) !important; }

@@ -6,74 +6,64 @@
   <title>ตั้งค่าระบบ | โรงเรียนวัดไร่ขิงวิทยา</title>
   <link rel="icon" type="image/png" href="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }
-  </script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
+  <script>window.THEME_CONFIG = { default: 'blue', storageKey: 'wrk_theme_color', sidebarKey: 'wrk_sidebar_collapsed' }</script>
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/app-theme.css">
   <link rel="stylesheet" href="assets/css/admin-ui.css">
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
   <style>
-    .tab-btn.active { border-bottom-color: #2563eb; color: #2563eb; font-weight: 700; }
-    .dark .tab-btn.active { border-bottom-color: #60a5fa; color: #60a5fa; }
+    .tab-btn.active { border-bottom-color: rgb(var(--p-600)); color: rgb(var(--p-600)); font-weight: 700; }
+    .dark .tab-btn.active { border-bottom-color: rgb(var(--p-400)); color: rgb(var(--p-400)); }
     .system-toggle { width: 60px; height: 32px; border-radius: 999px; background: #cbd5e1; position: relative; cursor: pointer; transition: background .2s; }
     .dark .system-toggle { background: #475569; }
     .system-toggle.on { background: #10b981; }
     .system-toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
     .system-toggle.on::after { transform: translateX(28px); }
     .drag-handle { cursor: grab; color: #94a3b8; }
-    tr.sortable-ghost { background: #eff6ff !important; opacity: .7; }
-    .dark tr.sortable-ghost { background: #1e3a8a !important; }
+    tr.sortable-ghost { background: rgb(var(--p-50)) !important; opacity: .7; }
+    .dark tr.sortable-ghost { background: rgb(var(--p-900)) !important; }
   </style>
 </head>
-<body class="bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200 transition-colors duration-300">
+<body class="min-h-screen">
 
-  <div class="flex h-screen overflow-hidden">
+  <div class="flex min-h-screen">
     <!-- Sidebar -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transition-transform duration-300 transform -translate-x-full lg:translate-x-0 flex flex-col">
-      <div class="flex items-center justify-center h-20 border-b border-gray-100 dark:border-gray-700 px-4 shrink-0">
-        <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" alt="Logo" class="h-10 shrink-0">
-        <span class="text-xl font-bold text-blue-700 dark:text-blue-400 ml-3 whitespace-nowrap overflow-hidden transition-all duration-300">วัดไร่ขิงวิทยา</span>
-      </div>
-      <div class="flex-1 px-3 py-6 space-y-2 overflow-y-auto overflow-x-hidden">
-        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 px-3 transition-opacity">เมนูหลัก</p>
-        <a href="admin.html" class="flex items-center gap-3 px-3 py-3 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl font-medium transition-colors" title="แดชบอร์ด">
-          <i class="fa-solid fa-gauge w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">แดชบอร์ด</span>
-        </a>
-        <a href="admin-walkin.html" class="flex items-center gap-3 px-3 py-3 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl font-medium transition-colors" title="เพิ่มผู้สมัคร (Walk-in)">
-          <i class="fa-solid fa-user-plus w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">เพิ่มผู้สมัคร (Walk-in)</span>
-        </a>
-        <a data-super-only href="admin-staff.html" class="flex items-center gap-3 px-3 py-3 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl font-medium transition-colors" title="จัดการเจ้าหน้าที่">
-          <i class="fa-solid fa-users-gear w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">จัดการเจ้าหน้าที่</span>
-        </a>
-        <a data-super-only href="admin-settings.html" class="flex items-center gap-3 px-3 py-3 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-xl font-semibold transition-colors" title="ตั้งค่าระบบ">
-          <i class="fa-solid fa-sliders w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">ตั้งค่าระบบ</span>
-        </a>
-        <a data-super-only href="admin-logs.html" class="flex items-center gap-3 px-3 py-3 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl font-medium transition-colors" title="บันทึกการใช้งาน">
-          <i class="fa-solid fa-clipboard-list w-6 text-center shrink-0"></i> <span class="whitespace-nowrap transition-opacity">บันทึกการใช้งาน</span>
-        </a>
-      </div>
-    </aside>
+    <aside id="sidebar" class="tk-sidebar sidebar-gradient p-4 gap-2">
+    <div class="flex items-center gap-3 px-1 py-3 border-b border-white/20 mb-2 whitespace-nowrap shrink-0">
+      <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" alt="Logo" class="logo-chip bg-white h-10 w-10 object-contain rounded-xl p-1 shrink-0">
+      <span class="sidebar-label text-lg font-bold">วัดไร่ขิงวิทยา</span>
+    </div>
+    <p class="sidebar-label text-xs font-bold uppercase tracking-wider text-white/60 px-3 mt-2 mb-1">เมนูหลัก</p>
+    <a href="admin.html" class="sidebar-item" title="แดชบอร์ด"><i class="fa-solid fa-gauge w-6 text-center shrink-0"></i><span class="sidebar-label whitespace-nowrap">แดชบอร์ด</span></a>
+    <a href="admin-walkin.html" class="sidebar-item" title="เพิ่มผู้สมัคร (Walk-in)"><i class="fa-solid fa-user-plus w-6 text-center shrink-0"></i><span class="sidebar-label whitespace-nowrap">เพิ่มผู้สมัคร (Walk-in)</span></a>
+    <a data-super-only href="admin-staff.html" class="sidebar-item" title="จัดการเจ้าหน้าที่"><i class="fa-solid fa-users-gear w-6 text-center shrink-0"></i><span class="sidebar-label whitespace-nowrap">จัดการเจ้าหน้าที่</span></a>
+    <a data-super-only href="admin-settings.html" class="sidebar-item active" title="ตั้งค่าระบบ"><i class="fa-solid fa-sliders w-6 text-center shrink-0"></i><span class="sidebar-label whitespace-nowrap">ตั้งค่าระบบ</span></a>
+    <a data-super-only href="admin-logs.html" class="sidebar-item" title="บันทึกการใช้งาน"><i class="fa-solid fa-clipboard-list w-6 text-center shrink-0"></i><span class="sidebar-label whitespace-nowrap">บันทึกการใช้งาน</span></a>
+  </aside>
 
-    <div class="flex flex-col flex-1 w-full lg:ml-64 transition-all duration-300">
-      <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 h-20 flex items-center justify-between px-6 sticky top-0 z-30 transition-colors">
+    <div id="mainContent" class="tk-main flex flex-col">
+      <header class="navbar-hero-bg border-b border-blue-200/80 dark:border-gray-700 h-20 flex items-center justify-between px-4 md:px-6 sticky top-0 z-30">
         <div class="flex items-center gap-4">
-          <button onclick="toggleSidebar()" class="lg:hidden text-gray-500 hover:text-blue-600 dark:text-gray-400 text-xl"><i class="fa-solid fa-bars"></i></button>
-          <h1 class="text-xl font-bold text-gray-800 dark:text-white hidden sm:block">ตั้งค่าระบบ</h1>
+          <button type="button" data-sidebar-toggle class="tk-sb-toggle" aria-label="ย่อ/ขยายเมนู"><i class="fa-solid fa-bars"></i></button>
+          <h1 class="text-xl font-bold title-navy hidden sm:block">ตั้งค่าระบบ</h1>
         </div>
         <div class="flex items-center gap-4">
           <div class="text-right hidden sm:block">
             <p class="text-sm font-bold text-gray-800 dark:text-white" id="adminName">-</p>
-            <p class="text-xs text-[#465fff] dark:text-blue-400 font-medium" id="adminRole">ผู้ดูแลระบบ</p>
+            <p class="text-xs text-blue-600 dark:text-blue-400 font-medium" id="adminRole">ผู้ดูแลระบบ</p>
           </div>
           <button onclick="Auth.changePasswordDialog()" class="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 flex items-center justify-center transition-colors" title="เปลี่ยนรหัสผ่าน"><i class="fa-solid fa-key"></i></button>
           <button onclick="Auth.logout()" class="w-10 h-10 rounded-full bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 flex items-center justify-center transition-colors" title="ออกจากระบบ"><i class="fa-solid fa-power-off"></i></button>
         </div>
       </header>
 
-      <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 dark:bg-gray-900 p-4 md:p-6 transition-colors">
-        <div class="max-w-4xl mx-auto bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden transition-colors">
+      <main class="tk-content flex-1 min-w-0 overflow-x-hidden">
+        <div class="glass-card rounded-2xl overflow-hidden transition-colors">
           <!-- Tabs -->
           <div class="px-6 pt-6 border-b border-gray-200 dark:border-gray-700 flex gap-6 overflow-x-auto">
             <button class="tab-btn active pb-4 font-medium text-gray-500 dark:text-gray-400 border-b-2 border-transparent whitespace-nowrap" data-tab="system"><i class="fa-solid fa-power-off mr-2"></i>ระบบ</button>
@@ -113,7 +103,7 @@
               </div>
 
               <!-- ม.1 -->
-              <div class="border border-gray-200 dark:border-gray-700 rounded-2xl p-5 space-y-4 bg-white dark:bg-gray-800 transition-colors">
+              <div class="glass-card rounded-2xl p-5 space-y-4 transition-colors">
                 <h4 class="font-bold text-blue-700 dark:text-blue-400"><i class="fa-solid fa-graduation-cap mr-2"></i>ชั้น ม.1</h4>
                 <div>
                   <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID โฟลเดอร์อัปโหลด ม.1</label>
@@ -141,7 +131,7 @@
               </div>
 
               <!-- ม.4 -->
-              <div class="border border-gray-200 dark:border-gray-700 rounded-2xl p-5 space-y-4 bg-white dark:bg-gray-800 transition-colors">
+              <div class="glass-card rounded-2xl p-5 space-y-4 transition-colors">
                 <h4 class="font-bold text-blue-700 dark:text-blue-400"><i class="fa-solid fa-graduation-cap mr-2"></i>ชั้น ม.4</h4>
                 <div>
                   <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">ID โฟลเดอร์อัปโหลด ม.4</label>
@@ -192,7 +182,7 @@
               </div>
 
               <div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-xl transition-colors">
-                <table class="w-full text-sm text-left">
+                <table class="themed-table w-full text-sm text-left">
                   <thead class="bg-gray-50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-300 font-bold border-b border-gray-200 dark:border-gray-700 transition-colors">
                     <tr>
                       <th width="40"></th>
@@ -513,6 +503,5 @@
   </script>
 
   <!-- โหลด UI กลาง (ต้องอยู่ท้ายสุด) -->
-  <script src="assets/js/admin-ui.js"></script>
 </body>
 </html>

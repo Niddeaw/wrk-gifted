@@ -247,7 +247,7 @@ document.getElementById('walkinForm').onsubmit = async (e) => {
       showCancelButton: true,
       confirmButtonText: '<i class="bi bi-plus-circle"></i> เพิ่มคนต่อไป',
       cancelButtonText: '<i class="bi bi-arrow-left"></i> กลับ Dashboard',
-      confirmButtonColor: '#0d6efd',
+      
       cancelButtonColor: '#6c757d',
     }).then(r => {
       if (r.isConfirmed) {

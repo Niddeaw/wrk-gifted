@@ -6,19 +6,23 @@
   <title>พิมพ์เอกสาร | โรงเรียนวัดไร่ขิงวิทยา</title>
   <link rel="icon" type="image/png" href="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
+  <script>window.THEME_CONFIG = { default: 'blue', storageKey: 'wrk_theme_color', sidebarKey: 'wrk_sidebar_collapsed' }</script>
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/app-theme.css">
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     body { font-family: 'Anuphan', sans-serif; }
-    .pdf-frame { border: none; background: #f3f4f6; }
+    .pdf-frame { border: none; background: rgb(var(--p-50)); }
   </style>
 </head>
-<body class="bg-gray-100 min-h-screen text-gray-800">
+<body class="min-h-screen">
 
   <!-- Nav -->
-  <nav class="bg-white border-b border-gray-200 sticky top-0 z-30">
+  <nav class="navbar-hero-bg border-b border-blue-200/80 dark:border-gray-700 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
         <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" class="h-9">
@@ -36,7 +40,7 @@
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-4">
 
     <!-- Info Bar -->
-    <div id="infoBar" class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-gray-200">
+    <div id="infoBar" class="glass-card rounded-2xl p-4 md:p-5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-center gap-4 min-w-0">
           <button onclick="window.close()" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center shrink-0" title="ย้อนกลับ">
@@ -63,7 +67,7 @@
     </div>
 
     <!-- PDF Viewer -->
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+    <div class="glass-card rounded-2xl overflow-hidden">
 
       <!-- Loading state -->
       <div id="pdfStateLoading" class="py-20">

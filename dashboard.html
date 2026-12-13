@@ -6,14 +6,18 @@
   <title>ติดตามสถานะ | โรงเรียนวัดไร่ขิงวิทยา</title>
   <link rel="icon" type="image/png" href="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
+  <script>window.THEME_CONFIG = { default: 'blue', storageKey: 'wrk_theme_color', sidebarKey: 'wrk_sidebar_collapsed' }</script>
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/app-theme.css">
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
-<body class="bg-gray-50 min-h-screen text-gray-800">
+<body class="min-h-screen">
 
-  <nav class="bg-white border-b border-gray-200 sticky top-0 z-30">
+  <nav class="navbar-hero-bg border-b border-blue-200/80 dark:border-gray-700 sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 h-20 flex items-center justify-between">
       <div class="flex items-center gap-3">
         <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" class="h-10">
@@ -39,7 +43,7 @@
     <div id="content" class="hidden space-y-6">
 
       <!-- Hero Card -->
-      <div class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-200 relative overflow-hidden">
+      <div class="glass-card rounded-3xl p-6 md:p-8 relative overflow-hidden">
         <div class="absolute top-0 right-0 w-64 h-64 bg-blue-50 rounded-full blur-3xl -mr-20 -mt-20 opacity-60"></div>
 
         <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
@@ -90,7 +94,7 @@
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <!-- Timeline -->
-        <div class="md:col-span-2 bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-200">
+        <div class="glass-card md:col-span-2 rounded-3xl p-6 md:p-8">
           <h3 class="font-bold text-lg text-gray-800 mb-8 pb-3 border-b border-gray-100">ขั้นตอนการดำเนินการ</h3>
 
           <div class="relative flex justify-between items-start">
@@ -125,7 +129,7 @@
         </div>
 
         <!-- School Info -->
-        <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-200">
+        <div class="glass-card rounded-3xl p-6">
           <h3 class="font-bold text-lg text-gray-800 mb-5"><i class="fa-solid fa-school text-blue-500 mr-2"></i>โรงเรียนเดิม</h3>
           <div class="space-y-4">
             <div><p class="text-xs text-gray-500 font-medium">ชื่อโรงเรียน</p><p class="font-bold text-gray-800" id="schoolName">-</p></div>
@@ -420,7 +424,7 @@
       try {
         appData = await App.setConfirmation(appData.app_id, 'WAIVED');
         renderConfirmArea();
-        Swal.fire({ icon: 'success', title: 'บันทึกการสละสิทธิ์แล้ว', confirmButtonColor: '#2563eb' });
+        Swal.fire({ icon: 'success', title: 'บันทึกการสละสิทธิ์แล้ว', });
       } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
     }
   </script>

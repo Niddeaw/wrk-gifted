@@ -132,7 +132,7 @@ const Auth = {
           };
         });
       },
-      focusConfirm: false, showCancelButton: true, confirmButtonColor: '#2563eb',
+      focusConfirm: false, showCancelButton: true, 
       confirmButtonText: 'บันทึกรหัสผ่านใหม่', cancelButtonText: 'ยกเลิก',
       preConfirm: () => {
         const cur = document.getElementById('cp-cur').value;
@@ -150,7 +150,7 @@ const Auth = {
     try {
       await this.changePassword(r.value.cur, r.value.nw);
       await Utils.logAction('เปลี่ยนรหัสผ่าน', u.name, `ผู้ใช้: ${u.citizen_id}`);
-      Swal.fire({ icon: 'success', title: 'เปลี่ยนรหัสผ่านเรียบร้อย', text: 'ใช้รหัสผ่านใหม่ในการเข้าสู่ระบบครั้งต่อไป', confirmButtonColor: '#2563eb' });
+      Swal.fire({ icon: 'success', title: 'เปลี่ยนรหัสผ่านเรียบร้อย', text: 'ใช้รหัสผ่านใหม่ในการเข้าสู่ระบบครั้งต่อไป', });
     } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
   },
 
@@ -190,7 +190,7 @@ const Auth = {
           <p style="font-size:12px;color:#6b7280;margin-top:8px">${isApplicant ? 'ค่าเริ่มต้นคือเลขบัตรประชาชน (รหัสผ่านตอนสมัคร)' : 'แจ้งรหัสนี้ให้เจ้าหน้าที่ และแนะนำให้เปลี่ยนรหัสผ่านเองหลังเข้าสู่ระบบ'} · ผู้ใช้จะถูกออกจากระบบทุกอุปกรณ์</p>
         </div>`,
       didOpen: () => { document.getElementById('rp-gen').onclick = () => { document.getElementById('rp-new').value = rand(); }; },
-      showCancelButton: true, confirmButtonColor: '#2563eb', confirmButtonText: 'รีเซ็ตรหัสผ่าน', cancelButtonText: 'ยกเลิก',
+      showCancelButton: true, confirmButtonText: 'รีเซ็ตรหัสผ่าน', cancelButtonText: 'ยกเลิก',
       preConfirm: () => {
         const v = document.getElementById('rp-new').value.trim();
         if (v.length < 6) { Swal.showValidationMessage('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'); return false; }
@@ -202,7 +202,7 @@ const Auth = {
     try {
       await this.resetPassword(u.id, r.value);
       await Utils.logAction('รีเซ็ตรหัสผ่านผู้ใช้', actor.name, `ผู้ใช้: ${u.citizen_id} (${u.full_name || '-'})`);   // ไม่บันทึกรหัสผ่านลง log
-      Swal.fire({ icon: 'success', title: 'รีเซ็ตรหัสผ่านแล้ว', confirmButtonColor: '#2563eb',
+      Swal.fire({ icon: 'success', title: 'รีเซ็ตรหัสผ่านแล้ว', 
         html: `รหัสผ่านใหม่ของ <b>${esc(u.full_name || u.citizen_id)}</b><br><span style="font-family:monospace;font-size:20px;font-weight:700;user-select:all">${esc(r.value)}</span>` });
     } catch (e) {
       Swal.fire('ผิดพลาด', e.message, 'error');
@@ -242,9 +242,9 @@ const Auth = {
       el.className = 'header-user-name';
       el.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#344054;margin-right:8px;white-space:nowrap';
       el.innerHTML =
-        `<i class="fa-solid fa-circle-user" style="color:#465fff;font-size:16px"></i>` +
+        `<i class="fa-solid fa-circle-user" style="color:rgb(var(--p-600));font-size:16px"></i>` +
         `<span>${displayName}</span>` +
-        `<span style="font-size:11px;font-weight:700;color:#465fff;background:#eef2ff;border:1px solid #c7d2fe;padding:1px 6px;border-radius:6px">${roleLabel}</span>`;
+        `<span style="font-size:11px;font-weight:700;color:rgb(var(--p-600));background:rgb(var(--p-50));border:1px solid rgb(var(--p-200));padding:1px 6px;border-radius:6px">${roleLabel}</span>`;
       parent.insertBefore(el, btn);
     };
 

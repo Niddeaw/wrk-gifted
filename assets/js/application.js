@@ -36,11 +36,11 @@ const UploadUI = {
     Swal.fire({
       title,
       html: `<div class="text-left">
-        <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden mb-2"><div id="upBar" class="h-3 bg-[#465fff] rounded-full" style="width:0%;transition:width .2s"></div></div>
-        <div class="flex justify-between text-sm text-gray-600 mb-4"><span id="upText">เตรียมอัปโหลด...</span><b id="upPct" class="text-[#465fff]">0%</b></div>
+        <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden mb-2"><div id="upBar" class="h-3 bg-blue-600 rounded-full" style="width:0%;transition:width .2s"></div></div>
+        <div class="flex justify-between text-sm text-gray-600 mb-4"><span id="upText">เตรียมอัปโหลด...</span><b id="upPct" class="text-blue-600">0%</b></div>
         <div class="flex gap-2 justify-center">
           <button type="button" id="upPause" class="${btn} bg-amber-500 hover:bg-amber-600 text-white"><i class="fa-solid fa-pause mr-1"></i> หยุดชั่วคราว</button>
-          <button type="button" id="upResume" disabled class="${btn} bg-[#465fff] hover:bg-[#3641f5] text-white"><i class="fa-solid fa-play mr-1"></i> อัปโหลดต่อ</button>
+          <button type="button" id="upResume" disabled class="${btn} bg-blue-600 hover:bg-blue-700 text-white"><i class="fa-solid fa-play mr-1"></i> อัปโหลดต่อ</button>
           <button type="button" id="upCancel" class="${btn} bg-white border border-gray-300 hover:bg-gray-50 text-rose-600"><i class="fa-solid fa-xmark mr-1"></i> ยกเลิก</button>
         </div></div>`,
       showConfirmButton: false, showCancelButton: false, allowOutsideClick: false, allowEscapeKey: false,

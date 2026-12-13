@@ -7,11 +7,11 @@
   <title>ระบบรับสมัครนักเรียนห้องเรียนพิเศษ</title>
   <link rel="icon" type="image/png" href="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } }
-    }
-  </script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
+  <script>window.THEME_CONFIG = { default: 'blue', storageKey: 'wrk_theme_color', sidebarKey: 'wrk_sidebar_collapsed' }</script>
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/app-theme.css">
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -26,7 +26,7 @@
   </style>
 </head>
 
-<body class="bg-slate-50 min-h-screen flex text-slate-800">
+<body class="min-h-screen flex">
 
   <div
     class="hidden lg:flex w-1/2 bg-gradient-to-br from-blue-700 to-blue-900 text-white flex-col justify-center items-center p-12 relative overflow-hidden">
@@ -36,14 +36,14 @@
     </div>
     <div class="relative z-10 text-center">
       <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" alt="WRK Logo"
-        class="w-32 h-32 mx-auto mb-6 bg-white rounded-3xl p-2 shadow-2xl">
+        class="logo-chip w-32 h-32 mx-auto mb-6 bg-white rounded-3xl p-2 shadow-2xl">
       <h1 class="text-4xl font-bold mb-4">ระบบรับสมัครนักเรียนห้องเรียนพิเศษ</h1>
       <p class="text-blue-200 text-lg">โรงเรียนวัดไร่ขิงวิทยา | ปีการศึกษา 2570</p>
     </div>
   </div>
 
   <div class="w-full lg:w-1/2 flex items-center justify-center p-6">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl p-8 border border-slate-100">
+    <div class="glass-card w-full max-w-md rounded-3xl shadow-xl p-8">
 
       <div class="text-center mb-8 lg:hidden">
         <img src="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png" alt="WRK" class="w-20 h-20 mx-auto mb-3">
@@ -60,7 +60,7 @@
               <i class="fa-solid fa-user text-slate-400"></i>
             </div>
             <input type="text" id="loginId" required
-              class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+              class="inp pl-10 pr-4 py-3"
               placeholder="กรอกเลขบัตร ปชช. หรือ Username">
           </div>
         </div>
@@ -72,7 +72,7 @@
               <i class="fa-solid fa-lock text-slate-400"></i>
             </div>
             <input type="password" id="loginPw" required
-              class="w-full pl-10 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+              class="inp pl-10 pr-12 py-3"
               placeholder="••••••••">
             <button type="button" onclick="togglePassword('loginPw', 'eyeIcon')"
               class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-blue-600 transition-colors">
@@ -95,7 +95,7 @@
         </a>
       </div>
       <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500 leading-relaxed">
-        <i class="bx bxs-info-circle text-blue-500"></i>หากเข้าสู่ระบบไม่ได้ กรุณาติดต่อครูจิรศักดิ์ จิรสาโรช | โทร.0806393969
+        <i class="fa-solid fa-circle-info text-blue-500 mr-1"></i>หากเข้าสู่ระบบไม่ได้ กรุณาติดต่อครูจิรศักดิ์ จิรสาโรช | โทร.0806393969
       </div>
     </div>
   </div>
