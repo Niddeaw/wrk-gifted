@@ -8,9 +8,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
   <script>window.THEME_CONFIG = { default: 'blue', storageKey: 'wrk_theme_color', sidebarKey: 'wrk_sidebar_collapsed' }</script>
-  <script src="assets/js/theme.js"></script>
-  <link rel="stylesheet" href="assets/css/theme.css">
-  <link rel="stylesheet" href="assets/css/app-theme.css">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="app-theme.css">
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   
@@ -321,11 +321,11 @@
   <script src="https://earthchie.github.io/jquery.Thailand.js/jquery.Thailand.js/dependencies/typeahead.bundle.js"></script>
   <script src="https://earthchie.github.io/jquery.Thailand.js/jquery.Thailand.js/dist/jquery.Thailand.min.js"></script>
 
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/utils.js"></script>
-  <script src="assets/js/auth.js"></script>
-  <script src="assets/js/application.js"></script>
-  <script src="assets/js/form-helpers.js"></script>
+  <script src="config.js"></script>
+  <script src="utils.js"></script>
+  <script src="auth.js"></script>
+  <script src="application.js"></script>
+  <script src="form-helpers.js"></script>
   
   <script>
     let oldSchoolTS, parentRelationTS, fatherJobTS, motherJobTS, parentJobTS;
@@ -385,10 +385,11 @@
 
         const jobs = await App.getSettings('job');
         const jobOptions = jobs.map(j => ({ value: j.value, text: j.label || j.value }));
-        const jobConfig = { options: jobOptions, create: true, sortField: { field: "text", direction: "asc" } };
-        fatherJobTS = new TomSelect('#fatherJobSelect', jobConfig);
-        motherJobTS = new TomSelect('#motherJobSelect', jobConfig);
-        parentJobTS = new TomSelect('#parentJobSelect', jobConfig);
+        // แต่ละช่องต้องใช้สำเนาตัวเลือกของตัวเอง (Tom Select เขียนข้อมูลลงในออบเจกต์ตัวเลือก)
+        const jobConfig = () => ({ options: jobOptions.map(o => ({ ...o })), create: true, sortField: { field: "text", direction: "asc" } });
+        fatherJobTS = new TomSelect('#fatherJobSelect', jobConfig());
+        motherJobTS = new TomSelect('#motherJobSelect', jobConfig());
+        parentJobTS = new TomSelect('#parentJobSelect', jobConfig());
 
       } catch (err) { console.warn('โหลด Settings ไม่สำเร็จ', err); }
 
