@@ -813,7 +813,8 @@ async function bulkReserve() {
 // ============================================================
 // นำเข้าผลสอบจาก Excel / CSV
 // ============================================================
-function downloadTemplate() {
+async function downloadTemplate() {
+  await loadXLSX();
   const rows = allData
     .filter(a => isEligible(a) && (a.grade_level || 'ม.1') === currentGradeFilter)
     .sort((a, b) => String(a.student_code).localeCompare(String(b.student_code)))
@@ -842,6 +843,7 @@ async function handleImportFile(input) {
   if (!file) return;
   try {
     Swal.fire({ title: 'กำลังอ่านไฟล์...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    await loadXLSX();
     const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
     const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: false });
     if (rows.length < 2) return Swal.fire('ไม่พบข้อมูล', 'ไฟล์ต้องมีหัวตารางและข้อมูลอย่างน้อย 1 แถว', 'warning');

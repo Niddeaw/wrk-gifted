@@ -2,11 +2,13 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://wrujfdzeiisffhnsnrce.supabase.co" crossorigin>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ตั้งค่าระบบ | โรงเรียนวัดไร่ขิงวิทยา</title>
   <link rel="icon" type="image/png" href="https://i.ibb.co/94wLv5v/WRK-PNG-200px.png">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Anuphan', 'sans-serif'] } } } }</script>
   <script>window.THEME_CONFIG = { default: 'blue', storageKey: 'wrk_theme_color', sidebarKey: 'wrk_sidebar_collapsed' }</script>
   <script src="theme.js"></script>
   <link rel="stylesheet" href="theme.css">
@@ -28,6 +30,7 @@
     tr.sortable-ghost { background: rgb(var(--p-50)) !important; opacity: .7; }
     .dark tr.sortable-ghost { background: rgb(var(--p-900)) !important; }
   </style>
+  <link rel="stylesheet" href="tailwind.css">
 </head>
 <body class="min-h-screen">
 
@@ -204,7 +207,6 @@
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="config.js"></script>
   <script src="utils.js"></script>
   <script src="auth.js"></script>
@@ -371,7 +373,7 @@
         handle: '.drag-handle', animation: 150, ghostClass: 'sortable-ghost',
         onEnd: async () => {
           const order = Array.from(tbody.querySelectorAll('tr')).map((tr, idx) => ({ id: parseInt(tr.dataset.id), sort_order: idx + 1 }));
-          for (const item of order) await sb.from('settings').update({ sort_order: item.sort_order }).eq('id', item.id);
+          await Promise.all(order.map(item => sb.from('settings').update({ sort_order: item.sort_order }).eq('id', item.id)));
         }
       });
     }
@@ -428,7 +430,8 @@
       return { items, dupInFile };
     }
 
-    function downloadImportTemplate() {
+    async function downloadImportTemplate() {
+      await loadXLSX();
       const rows = [['ชื่อ (value)', 'ชื่อที่แสดง (label) - ไม่บังคับ']];
       rows.push(['ตัวอย่างรายการที่ 1', ''], ['ตัวอย่างรายการที่ 2', '']);
       const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -446,6 +449,7 @@
 
       try {
         Swal.fire({ title: 'กำลังอ่านไฟล์...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        await loadXLSX();
         const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });

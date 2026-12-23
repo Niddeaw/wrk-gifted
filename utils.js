@@ -80,3 +80,15 @@ const Utils = {
     await sb.from('system_config').upsert({ key:'SYSTEM_OPEN', value: isOpen ? 'TRUE':'FALSE', updated_at: new Date().toISOString() });
   }
 };
+// โหลดไลบรารี Excel เฉพาะตอนใช้งาน
+let xlsxPromise;
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return xlsxPromise || (xlsxPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    s.onload = resolve;
+    s.onerror = () => { xlsxPromise = null; s.remove(); reject(new Error('โหลดตัวอ่าน Excel ไม่สำเร็จ กรุณาลองใหม่')); };
+    document.head.appendChild(s);
+  }));
+}
