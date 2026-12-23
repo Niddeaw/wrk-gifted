@@ -538,6 +538,10 @@ async function openView(appId) {
     h += `<button class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-bold transition-colors" onclick="rejectApp('${appId}')"><i class="fa-solid fa-xmark mr-1"></i> ไม่อนุมัติ</button>
           <button class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition-colors" onclick="approveModal('${appId}')"><i class="fa-solid fa-check mr-1"></i> อนุมัติ</button>`;
   }
+  // อนุมัติไปแล้ว → ยกเลิกอนุมัติเพื่อพิจารณาใหม่ได้
+  if (d.status === 'APPROVED') {
+    h += `<button class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold transition-colors" onclick="cancelApproval('${appId}')"><i class="fa-solid fa-rotate-left mr-1"></i> ยกเลิกอนุมัติ</button>`;
+  }
   actions.innerHTML = h;
   await initModalWidgets(d);
   const gSel = document.getElementById('f_grade_level');
@@ -670,6 +674,38 @@ async function rejectApp(appId) {
     closeAppModal();
     await loadAll();
     Swal.fire({ icon: 'success', title: 'บันทึกผลการไม่อนุมัติแล้ว', timer: 1500, showConfirmButton: false });
+  } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
+}
+
+async function cancelApproval(appId) {
+  const d = allData.find(a => a.app_id === appId);
+  if (!d || d.status !== 'APPROVED') return;
+  // มีผลสอบแล้ว ให้เฉพาะ SUPERUSER ยกเลิก (ข้อมูลผลสอบจะถูกล้าง)
+  if (d.exam_result && user.role !== 'SUPERUSER') {
+    return Swal.fire('ยกเลิกอนุมัติไม่ได้', 'ใบสมัครนี้บันทึกผลสอบแล้ว กรุณาติดต่อ Super Admin', 'warning');
+  }
+
+  const { value: reason } = await Swal.fire({
+    title: 'ยกเลิกการอนุมัติ',
+    html: 'สถานะจะกลับเป็น <b>รอตรวจสอบ</b> และผู้สมัครจะแก้ไขใบสมัครได้อีกครั้ง<br>เลขประจำตัวผู้เข้าสอบ ห้องสอบ และที่นั่งยังคงเดิม'
+      + (d.exam_result ? '<br><b class="text-rose-600">ผลสอบและการยืนยันสิทธิ์จะถูกล้าง</b>' : '')
+      + '<br><span class="text-xs text-gray-500">ข้อมูลในฟอร์มที่ยังไม่กดบันทึกจะไม่ถูกเก็บ</span>',
+    input: 'textarea',
+    inputPlaceholder: 'ระบุเหตุผลที่ยกเลิกอนุมัติ',
+    showCancelButton: true,
+    confirmButtonColor: '#f59e0b',
+    confirmButtonText: 'ยืนยันยกเลิกอนุมัติ',
+    cancelButtonText: 'ปิด',
+    inputValidator: (v) => { if (!v || !v.trim()) return 'กรุณากรอกเหตุผล'; }
+  });
+  if (!reason) return;
+
+  Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  try {
+    await App.updateStatus(appId, 'PENDING', null, user.name, null, { cancel_reason: reason.trim() });
+    await loadAll();
+    Swal.close();
+    openView(appId);   // เปิดใบสมัครเดิมต่อ เพื่อพิจารณาแก้ไขได้ทันที
   } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
 }
 

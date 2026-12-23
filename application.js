@@ -407,6 +407,12 @@ const App = {
       updates.reject_reason = null;
       updates.student_code = studentCode;
       Object.assign(updates, extra || {});   // เช่น exam_room, exam_seat
+    } else if (status === 'PENDING') {
+      // ยกเลิกอนุมัติ: คงเลขประจำตัวผู้เข้าสอบ ห้องสอบ ที่นั่งไว้ / ล้างผลสอบ การยืนยันสิทธิ์ และบัตรเดิม
+      updates.reject_reason = null;
+      updates.exam_result = null; updates.exam_result_at = null; updates.reserve_no = null;
+      updates.confirm_status = null; updates.confirm_at = null;
+      updates.card_pdf_url = null;
     }
 
     if (studentCode) {
@@ -417,7 +423,7 @@ const App = {
     const { data, error } = await sb.from('applications').update(updates).eq('app_id', appId).select().single();
     if (error) throw new Error(error.message);
 
-    const logDetail = status === 'REJECTED' ? `${appId} → ${status} (เหตุผล: ${rejectReason})` : `${appId} → ${status}`;
+    const logDetail = status === 'REJECTED' ? `${appId} → ${status} (เหตุผล: ${rejectReason})` : `${appId} → ${status}${extra && extra.cancel_reason ? ` (ยกเลิกอนุมัติ: ${extra.cancel_reason})` : ''}`;
     await Utils.logAction('เปลี่ยนสถานะใบสมัคร', adminName || 'SYSTEM', logDetail);
     return data;
   },
