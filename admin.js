@@ -269,18 +269,132 @@ function renderTable() {
     }
   });
 
-  // ปุ่ม Excel / พิมพ์ (ส่งออกเฉพาะคอลัมน์ข้อมูล ไม่รวมช่องติ๊กและปุ่มจัดการ)
+  // ปุ่ม Excel (เลือกระดับชั้น ส่งออกทุกฟิลด์) / พิมพ์ (เฉพาะคอลัมน์ในตาราง)
   const exp = { columns: [1, 2, 3, 4, 5, 6, 7, 8, 9] };
   const Btn = DataTable.Buttons || $.fn.dataTable.Buttons;
   new Btn(dt, {
     buttons: [
-      { extend: 'excelHtml5', text: '<i class="fa-solid fa-file-excel"></i> Excel', exportOptions: exp, className: 'bg-emerald-600 hover:bg-emerald-700 text-white px-4 h-10 rounded-lg text-sm font-medium' },
+      { text: '<i class="fa-solid fa-file-excel"></i> Excel', action: () => exportExcelByGrade(), className: 'bg-emerald-600 hover:bg-emerald-700 text-white px-4 h-10 rounded-lg text-sm font-medium' },
       { extend: 'print', text: '<i class="fa-solid fa-print"></i> พิมพ์', exportOptions: exp, className: 'bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 h-10 rounded-lg text-sm font-medium' }
     ]
   });
   dt.buttons().container().appendTo('#exportBox');
 
   bindBulkEvents();
+}
+
+// ============================================================
+// ส่งออก Excel แยกระดับชั้น (ทุกฟิลด์ + คอลัมน์เพศ)
+// ============================================================
+// ลำดับและชื่อหัวคอลัมน์ — ฟิลด์ใหม่ในฐานข้อมูลที่ไม่อยู่ในรายการนี้จะถูกต่อท้ายให้อัตโนมัติ
+const EXPORT_COLUMNS = [
+  ['app_id', 'รหัสใบสมัคร'], ['student_code', 'เลขประจำตัวผู้เข้าสอบ'], ['grade_level', 'ระดับชั้น'], ['room_type', 'ห้องเรียน'], ['zone_type', 'เขตพื้นที่'],
+  ['prefix', 'คำนำหน้า'], ['first_name', 'ชื่อ'], ['last_name', 'นามสกุล'], ['_male', 'ชาย'], ['_female', 'หญิง'],
+  ['citizen_id', 'เลขบัตรประชาชน'], ['dob', 'วันเกิด'], ['race', 'เชื้อชาติ'], ['nationality', 'สัญชาติ'], ['religion', 'ศาสนา'], ['student_phone', 'โทรศัพท์นักเรียน'],
+  ['house_no', 'บ้านเลขที่ (ทะเบียนบ้าน)'], ['moo', 'หมู่'], ['soi', 'ถนน/ซอย'], ['sub_district', 'ตำบล'], ['district', 'อำเภอ'], ['province', 'จังหวัด'], ['zipcode', 'รหัสไปรษณีย์'],
+  ['current_house_no', 'บ้านเลขที่ (ปัจจุบัน)'], ['current_moo', 'หมู่ (ปัจจุบัน)'], ['current_soi', 'ถนน/ซอย (ปัจจุบัน)'], ['current_sub_district', 'ตำบล (ปัจจุบัน)'], ['current_district', 'อำเภอ (ปัจจุบัน)'], ['current_province', 'จังหวัด (ปัจจุบัน)'], ['current_zipcode', 'รหัสไปรษณีย์ (ปัจจุบัน)'],
+  ['old_school', 'โรงเรียนเดิม'], ['old_school_type', 'ประเภทโรงเรียนเดิม'], ['old_school_sub_district', 'ตำบล (ร.ร.เดิม)'], ['old_school_district', 'อำเภอ (ร.ร.เดิม)'], ['old_school_province', 'จังหวัด (ร.ร.เดิม)'], ['old_school_zipcode', 'รหัสไปรษณีย์ (ร.ร.เดิม)'],
+  ['gpa_total', 'GPA รวม'], ['gpa_math', 'GPA คณิตศาสตร์'], ['gpa_science', 'GPA วิทยาศาสตร์'], ['gpa_english', 'GPA ภาษาอังกฤษ'],
+  ['father_name', 'ชื่อ-สกุล บิดา'], ['father_job', 'อาชีพบิดา'], ['father_income', 'รายได้บิดา/ปี'], ['father_phone', 'โทรศัพท์บิดา'],
+  ['mother_name', 'ชื่อ-สกุล มารดา'], ['mother_job', 'อาชีพมารดา'], ['mother_income', 'รายได้มารดา/ปี'], ['mother_phone', 'โทรศัพท์มารดา'],
+  ['parent_name', 'ชื่อ-สกุล ผู้ปกครอง'], ['parent_job', 'อาชีพผู้ปกครอง'], ['parent_relation', 'ความเกี่ยวข้อง'], ['parent_income', 'รายได้ผู้ปกครอง/ปี'], ['parent_phone', 'โทรศัพท์ผู้ปกครอง'],
+  ['status', 'สถานะใบสมัคร'], ['reject_reason', 'เหตุผลที่ไม่อนุมัติ'], ['exam_room', 'ห้องสอบที่'], ['exam_seat', 'ลำดับที่นั่งสอบ'],
+  ['exam_result', 'ผลสอบ'], ['reserve_no', 'สำรองลำดับที่'], ['exam_result_at', 'วันที่บันทึกผลสอบ'], ['confirm_status', 'การยืนยันสิทธิ์'], ['confirm_at', 'วันที่ยืนยัน/สละสิทธิ์'],
+  ['photo_url', 'ลิงก์รูปนักเรียน'], ['id_card_url', 'ลิงก์รูปบัตรประชาชน'], ['transcript_url', 'ลิงก์ใบรับรองผลการเรียน'], ['pdf_url', 'ลิงก์ใบสมัคร PDF'], ['card_pdf_url', 'ลิงก์บัตรประจำตัวผู้เข้าสอบ PDF'],
+  ['recorded_by', 'ผู้บันทึกล่าสุด'], ['created_at', 'วันที่สมัคร'], ['updated_at', 'อัปเดตล่าสุด'],
+];
+const EXPORT_SKIP = ['photo_thumb'];   // รูปย่อแบบ base64 ไม่ใช่ข้อมูลที่อ่านได้
+const MALE_PREFIXES = ['เด็กชาย', 'นาย'];
+const FEMALE_PREFIXES = ['เด็กหญิง', 'นางสาว', 'นาง'];
+
+function genderOf(r) {
+  const p = String(r.prefix || '').trim();
+  if (MALE_PREFIXES.includes(p)) return 'M';
+  if (FEMALE_PREFIXES.includes(p)) return 'F';
+  return '';
+}
+
+function exportValue(key, r) {
+  if (key === '_male') return genderOf(r) === 'M' ? 1 : '';
+  if (key === '_female') return genderOf(r) === 'F' ? 1 : '';
+  if (key === 'grade_level') return gradeOf(r);
+  const v = r[key];
+  if (v == null || v === '') return '';
+  if (key === 'status') return { PENDING: 'รอตรวจสอบ', APPROVED: 'อนุมัติแล้ว', REJECTED: 'ไม่อนุมัติ' }[v] || v;
+  if (key === 'exam_result') return { PASS: 'ผ่าน', FAIL: 'ไม่ผ่าน', RESERVE: 'สำรอง' }[v] || v;
+  if (key === 'confirm_status') return Utils.confirmText(v) || v;
+  if (key === 'dob') {
+    const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}/${m[2]}/${Number(m[1]) + 543}` : v;
+  }
+  if (['created_at', 'updated_at', 'exam_result_at', 'confirm_at'].includes(key)) return Utils.formatThaiDateTime(v);
+  return typeof v === 'object' ? JSON.stringify(v) : v;   // ข้อความคงเป็นข้อความ เลข 0 นำหน้าไม่หาย
+}
+
+// ดึงใหม่จากฐานข้อมูลทีละหน้า (Supabase จำกัดจำนวนแถวต่อครั้ง ค่าเริ่มต้น 1,000)
+async function fetchAllForExport() {
+  const all = [];
+  for (;;) {
+    const { data, error } = await sb.from('applications').select('*')
+      .order('created_at', { ascending: true }).order('app_id', { ascending: true })
+      .range(all.length, all.length + 999);
+    if (error) throw new Error(error.message);
+    if (!data || !data.length) return all;
+    all.push(...data);
+  }
+}
+
+async function exportExcelByGrade() {
+  const choice = await Swal.fire({
+    title: 'ส่งออก Excel',
+    text: 'เลือกระดับชั้นที่ต้องการส่งออก',
+    icon: 'question',
+    input: 'radio',
+    inputOptions: { 'ม.1': 'ม.1', 'ม.4': 'ม.4' },
+    inputValue: currentGradeFilter,
+    inputValidator: v => v ? undefined : 'กรุณาเลือกระดับชั้น',
+    showCancelButton: true,
+    confirmButtonText: 'ส่งออก',
+    cancelButtonText: 'ยกเลิก',
+    confirmButtonColor: '#059669',
+  });
+  if (!choice.isConfirmed) return;
+  const grade = choice.value;
+
+  try {
+    Swal.fire({ title: 'กำลังเตรียมไฟล์...', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading() });
+    const [all] = await Promise.all([fetchAllForExport(), loadXLSX()]);
+    const list = all.filter(r => gradeOf(r) === grade)
+      .sort((a, b) => String(a.student_code || '\uffff').localeCompare(String(b.student_code || '\uffff')));   // ยังไม่มีเลขสอบอยู่ท้าย
+    if (!list.length) return Swal.fire('ไม่มีข้อมูล', `ยังไม่มีผู้สมัคร ${grade}`, 'info');
+
+    const keys = new Set(list.flatMap(r => Object.keys(r)));
+    const known = new Set(EXPORT_COLUMNS.map(c => c[0]));
+    const cols = [
+      ...EXPORT_COLUMNS.filter(([k]) => k.startsWith('_') || keys.has(k)),
+      ...[...keys].filter(k => !known.has(k) && !EXPORT_SKIP.includes(k)).map(k => [k, k]),
+    ];
+    const rows = [
+      ['ลำดับ', ...cols.map(c => c[1])],
+      ...list.map((r, i) => [i + 1, ...cols.map(([k]) => exportValue(k, r))]),
+    ];
+
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = rows[0].map((h, i) => ({
+      wch: Math.min(45, rows.reduce((w, row) => Math.max(w, String(row[i]).length), 4) + 2)
+    }));
+    ws['!autofilter'] = { ref: ws['!ref'] };
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, grade.replace('.', ''));
+    XLSX.writeFile(wb, `ผู้สมัคร_${grade.replace('.', '')}_${CONFIG.SCHOOL_YEAR}_${dayKey(new Date())}.xlsx`);
+
+    const male = list.filter(r => genderOf(r) === 'M').length;
+    const female = list.filter(r => genderOf(r) === 'F').length;
+    const other = list.length - male - female;
+    Swal.fire('ส่งออกสำเร็จ', `${grade} จำนวน ${list.length} คน (ชาย ${male} / หญิง ${female}${other ? ` / ไม่ระบุ ${other}` : ''})`, 'success');
+  } catch (e) {
+    Swal.fire('ส่งออกไม่สำเร็จ', e.message, 'error');
+  }
 }
 
 let pdfRefreshPending = false;
