@@ -45,7 +45,51 @@ function renderStats() {
   });
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   Object.entries(c).forEach(([k, [m1, m4]]) => { set('stat' + k, m1 + m4); set('stat' + k + 'M1', m1); set('stat' + k + 'M4', m4); });
+  renderGradeCards();
   renderCharts();
+}
+
+// การ์ดสรุปแยกระดับชั้นรายวัน (นับผู้สมัครทุกสถานะ ตามวันที่สมัคร)
+const REPORT_DAYS = ['2027-02-18', '2027-02-19', '2027-02-20', '2027-02-21', '2027-02-22'];   // 18–22 ก.พ. 2570
+
+function renderGradeCards() {
+  const zone = r => String(r.zone_type || '').trim();
+  const school = r => String(r.old_school || '').replace(/\s+/g, '');
+  const isSame = r => school(r).includes('ไร่ขิงวิทยา');
+  const gender = [['ชาย', r => genderOf(r) === 'M'], ['หญิง', r => genderOf(r) === 'F']];
+  // [ชื่อแถว, เงื่อนไข, แสดงเฉพาะเมื่อมีข้อมูล]
+  const groups = {
+    M1: ['ม.1', [...gender,
+      ['ในเขต', r => zone(r) === 'ในเขต'], ['นอกเขต', r => zone(r) === 'นอกเขต'],
+      ['ไม่ระบุเพศ', r => !genderOf(r), true], ['ไม่ระบุเขต', r => !['ในเขต', 'นอกเขต'].includes(zone(r)), true]]],
+    M4: ['ม.4', [...gender,
+      ['โรงเรียนเดิม', isSame], ['โรงเรียนอื่น', r => school(r) && !isSame(r)],
+      ['ไม่ระบุเพศ', r => !genderOf(r), true], ['ไม่ระบุโรงเรียน', r => !school(r), true]]],
+  };
+  const dateOf = r => { const d = new Date(r.created_at); return r.created_at && !isNaN(d) ? dayKey(d) : ''; };
+  const headers = REPORT_DAYS.map(k => { const [, m, d] = k.split('-').map(Number); return `${d} ${TH_MON[m - 1]}`; });
+
+  Object.entries(groups).forEach(([k, [grade, rows]]) => {
+    const table = document.getElementById(`grp${k}Table`);
+    if (!table) return;
+    const all = allData.filter(r => gradeOf(r) === grade);
+    const byDay = REPORT_DAYS.map(day => all.filter(r => dateOf(r) === day));
+    const inRange = byDay.flat();
+
+    const line = (label, fn) => {
+      const cells = [...byDay.map(list => list.filter(fn).length), inRange.filter(fn).length];
+      return `<tr><td>${label}</td>${cells.map(n => `<td>${n || '–'}</td>`).join('')}</tr>`;
+    };
+    const body = rows.filter(([, fn, optional]) => !optional || inRange.some(fn)).map(([label, fn]) => line(label, fn));
+    body.push(line('รวมสมัคร', () => true));
+    table.innerHTML = `<thead><tr><th>รายการ</th>${headers.map(h => `<th>${h}</th>`).join('')}<th>รวม</th></tr></thead><tbody>${body.join('')}</tbody>`;
+
+    // แจ้งจำนวนใบสมัครที่อยู่นอกช่วงวัน เพื่อไม่ให้ยอดหายโดยไม่รู้ตัว
+    const outside = all.length - inRange.length;
+    const note = document.getElementById(`grp${k}Outside`);
+    note.textContent = `มีใบสมัคร ${grade} อีก ${outside} รายการที่สมัครนอกช่วง 18–22 ก.พ. 2570 (ไม่นับในตาราง)`;
+    note.classList.toggle('hidden', !outside);
+  });
 }
 
 // ============================================================

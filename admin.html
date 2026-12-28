@@ -63,6 +63,17 @@
     .ts-dropdown { z-index: 300 !important; border-radius: .5rem; }
     #appModal .tt-menu { z-index: 150 !important; }
     #exportBox .dt-buttons { display: flex; gap: 8px; }
+    /* การ์ดสรุปแยกระดับชั้น: ม.1 เขียวมรกต / ม.4 ม่วง */
+    .glass-card.grade-card-m1 { --g: 13 148 136; background: linear-gradient(150deg, #ccfbf1, #f0fdfa 70%); border-color: #5eead4; }
+    .glass-card.grade-card-m4 { --g: 124 58 237; background: linear-gradient(150deg, #ede9fe, #f8f7ff 70%); border-color: #c4b5fd; }
+    .dark .glass-card.grade-card-m1 { background: linear-gradient(150deg, #134e4a, #1f2937 75%); border-color: #115e59; }
+    .dark .glass-card.grade-card-m4 { background: linear-gradient(150deg, #4c1d95, #1f2937 75%); border-color: #5b21b6; }
+    .grade-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; color: #fff; background: rgb(var(--g)); }
+    .grade-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: .875rem; }
+    .grade-table th, .grade-table td { padding: 9px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid rgb(var(--g) / .2); }
+    .grade-table th:first-child, .grade-table td:first-child { text-align: left; }
+    .grade-table th:last-child, .grade-table td:last-child { font-weight: 700; }
+    .grade-table tbody tr:last-child td { font-weight: 700; background: rgb(var(--g) / .1); }
   </style>
 </head>
 
@@ -157,6 +168,25 @@
             <div class="relative h-64"><canvas id="chartStatus"></canvas><p id="emptyStatus" class="hidden absolute inset-0 flex items-center justify-center text-sm text-gray-400">ยังไม่มีข้อมูล</p></div>
           </div>
         </div>
+
+        <!-- สรุปแยกระดับชั้น -->
+        <div class="mb-4">
+          <h2 class="text-lg font-bold text-gray-900 dark:text-white">ตารางสรุปผลการรับสมัครนักเรียนห้องเรียนพิเศษ</h2>
+          <p class="text-sm text-gray-600 dark:text-gray-400">ประจำปีการศึกษา 2570 ระหว่างวันที่ 18–22 กุมภาพันธ์ 2570</p>
+        </div>
+        <div class="grid grid-cols-1 gap-6 mb-3">
+          <div class="glass-card grade-card-m1 rounded-2xl p-5 transition-colors min-w-0">
+            <h3 class="flex items-center gap-3 mb-3 text-lg font-bold text-gray-900 dark:text-white"><span class="grade-icon"><i class="fa-solid fa-child-reaching"></i></span>1. ระดับชั้นมัธยมศึกษาปีที่ 1</h3>
+            <div class="overflow-x-auto"><table class="grade-table text-gray-700 dark:text-gray-200" id="grpM1Table"></table></div>
+            <p class="hidden mt-3 text-xs text-gray-600 dark:text-gray-400" id="grpM1Outside"></p>
+          </div>
+          <div class="glass-card grade-card-m4 rounded-2xl p-5 transition-colors min-w-0">
+            <h3 class="flex items-center gap-3 mb-3 text-lg font-bold text-gray-900 dark:text-white"><span class="grade-icon"><i class="fa-solid fa-user-graduate"></i></span>2. ระดับชั้นมัธยมศึกษาปีที่ 4</h3>
+            <div class="overflow-x-auto"><table class="grade-table text-gray-700 dark:text-gray-200" id="grpM4Table"></table></div>
+            <p class="hidden mt-3 text-xs text-gray-600 dark:text-gray-400" id="grpM4Outside"></p>
+          </div>
+        </div>
+        <p class="text-xs text-gray-600 dark:text-gray-400 mb-8"><b>หมายเหตุ:</b> ยอดรวมรายวันเป็นจำนวนผู้สมัครใหม่ในแต่ละวัน ส่วนยอดรวมสุดท้ายเป็นยอดสมัครสะสมตลอด 5 วัน</p>
 
         <!-- Table Card -->
         <div class="glass-card rounded-2xl overflow-hidden transition-colors">
